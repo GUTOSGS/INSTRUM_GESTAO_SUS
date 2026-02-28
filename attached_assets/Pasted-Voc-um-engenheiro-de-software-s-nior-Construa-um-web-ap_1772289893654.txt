@@ -1,0 +1,68 @@
+Você é um engenheiro de software sênior. Construa um web app + API no Replit para coleta de resultados por período (Q1, Q2, Q3, RAG) em Diretriz -> Objetivo, com login e permissões.
+
+STACK:
+- Next.js (App Router) + TypeScript
+- Prisma ORM
+- Banco: usar Postgres se existir DATABASE_URL; senão usar SQLite local.
+- Autenticação: cookie de sessão httpOnly (não usar localStorage).
+- Hash de senha: bcrypt.
+
+REQUISITOS FUNCIONAIS (MVP):
+1) Taxonomia fixa (seed):
+- ATENÇÃO BÁSICA: OBJ1 APS MUNICIPAL, OBJ2 SAÚDE BUCAL, OBJ3 PICS
+- MÉDIA E ALTA COMPLEXIDADE: OBJ1 SAÚDE MENTAL, OBJ2 ATENDIMENTOS SM, OBJ3 QUALIFICAÇÃO SM, OBJ4 ATENDIMENTO ESPECIALIZADO, OBJ5 REGULAÇÃO/CONTROLE/AUDITORIA, OBJ6 FISIOTERAPIA, OBJ7 UPA, OBJ8 HOSPITAL BOM PASTOR
+- ASSISTÊNCIA FARMACÊUTICA: OBJ1 QUALIFICAÇÃO DA FARMÁCIA
+- VIGILÂNCIA EM SAÚDE: OBJ1 VIGILÂNCIA EM SAÚDE/EPID/SITUAÇÃO, OBJ2 VIGILÂNCIA AMBIENTAL, OBJ3 SAÚDE DO TRABALHADOR, OBJ4 ZOONOSES, OBJ5 VIGILÂNCIA SANITÁRIA
+- ADMINISTRAÇÃO GERAL: OBJ1 QUALIFICAÇÃO DO PLANEJAMENTO
+
+2) Credenciais (todas com senha inicial "saude123"):
+- semus_ab13: pode editar Atenção Básica OBJ1 e OBJ3
+- semus_ab2: pode editar Atenção Básica OBJ2
+- semus_mac123: pode editar MAC OBJ1, OBJ2, OBJ3
+- semus_mac4: pode editar MAC OBJ4
+- semus_mac5: pode editar MAC OBJ5
+- semus_mac6: pode editar MAC OBJ6
+- semus_mac7: pode editar MAC OBJ7
+- semus_mac8: pode editar MAC OBJ8
+- semus_af1: pode editar Assistência Farmacêutica OBJ1
+- semus_vs124: pode editar Vigilância OBJ1, OBJ2, OBJ4
+- semus_vs3: pode editar Vigilância OBJ3
+- semus_vs5: pode editar Vigilância OBJ5
+- semus_adm1: pode editar Administração Geral OBJ1
+(As senhas devem ser armazenadas com hash, nunca em texto puro.)
+
+3) UI:
+- Página inicial: lista Diretrizes e seus Objetivos.
+- Usuário pode navegar sem login, mas ao clicar em "Preencher Q1/Q2/Q3/RAG" deve abrir modal/tela de login.
+- Após login, só permitir editar Objetivos autorizados. Os demais ficam somente leitura.
+- Tela de objetivo: abas/botões Q1/Q2/Q3/RAG + seletor de ano (default ano atual).
+- Formulário genérico por período com campos:
+  - status (enum: NAO_INICIADO | EM_ANDAMENTO | CONCLUIDO)
+  - resultado (texto longo)
+  - evidencias (texto/links)
+  - observacoes (texto)
+
+4) API:
+- POST /api/auth/login, POST /api/auth/logout, GET /api/me
+- GET /api/directives (retornar árvore e canEdit por objetivo)
+- GET /api/objectives/:id/entries?year=YYYY
+- PUT /api/objectives/:id/entries/:period?year=YYYY (upsert)
+- Registrar updatedBy e updatedAt.
+
+5) Banco (Prisma):
+- Directive, Objective, Account, Permission, Entry, AuditLog.
+- Entry com unique (objectiveId, year, period).
+
+6) Qualidade:
+- Criar seed inicial para taxonomia + contas + permissões.
+- README com: instalar deps, rodar, migrar prisma, seed, como logar.
+- Checklist de testes manuais.
+
+ENTREGUE EM FATIAS:
+Passo 1: scaffold do projeto + prisma + migration + seed + health page.
+Passo 2: auth (login/logout/me) + session cookie.
+Passo 3: árvore Diretrizes/Objetivos + permissões.
+Passo 4: tela do objetivo + CRUD Entry por período.
+Passo 5: acabamento (mensagens de erro, loading, proteção de rotas).
+
+Ao final de cada passo: liste arquivos alterados e como testar.
