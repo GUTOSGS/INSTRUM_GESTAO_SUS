@@ -1,0 +1,93 @@
+import { createContext, useContext, useCallback } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "./queryClient";
+import { getQueryFn } from "./queryClient";
+
+interface AuthUser {
+  id: number;
+  username: string;
+  permissions: number[];
+}
+
+interface AuthContextType {
+  user: AuthUser | null;
+  isLoading: boolean;
+  login: (username: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  canEdit: (objectiveId: number) => boolean;
+}
+
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  isLoading: true,
+  login: async () => {},
+  logout: async () => {},
+  canEdit: () => false,
+});
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { data: user, isLoading } = useQuery<AuthUser | null>({
+    queryKey: ["/api/me"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
+
+  const loginMutation = useMutation({
+    mutationFn: async ({
+      username,
+      password,
+    }: {
+      username: string;
+      password: string;
+    }) => {
+      const res = await apiRequest("POST", "/api/auth/login", {
+        username,
+        password,
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directives"] });
+    },
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/auth/logout");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/directives"] });
+    },
+  });
+
+  const login = useCallback(
+    async (username: string, password: string) => {
+      await loginMutation.mutateAsync({ username, password });
+    },
+    [loginMutation]
+  );
+
+  const logout = useCallback(async () => {
+    await logoutMutation.mutateAsync();
+  }, [logoutMutation]);
+
+  const canEdit = useCallback(
+    (objectiveId: number) => {
+      return user?.permissions?.includes(objectiveId) ?? false;
+    },
+    [user]
+  );
+
+  return (
+    <AuthContext.Provider
+      value={{ user: user ?? null, isLoading, login, logout, canEdit }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}

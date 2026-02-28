@@ -1,16 +1,168 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { upsertEntrySchema, loginSchema } from "@shared/schema";
+import bcrypt from "bcrypt";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import { seed } from "./seed";
+
+declare module "express-session" {
+  interface SessionData {
+    accountId?: number;
+  }
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  await seed();
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  const PgStore = connectPgSimple(session);
+  app.use(
+    session({
+      store: new PgStore({
+        conString: process.env.DATABASE_URL,
+        createTableIfMissing: true,
+      }),
+      secret: process.env.SESSION_SECRET || "semus-fallback-secret",
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        secure: false,
+        maxAge: 24 * 60 * 60 * 1000,
+        sameSite: "lax",
+      },
+    })
+  );
+
+  app.post("/api/auth/login", async (req, res) => {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Usuário e senha são obrigatórios." });
+    }
+
+    const account = await storage.getAccountByUsername(parsed.data.username);
+    if (!account) {
+      return res.status(401).json({ message: "Credenciais inválidas." });
+    }
+
+    const valid = await bcrypt.compare(parsed.data.password, account.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ message: "Credenciais inválidas." });
+    }
+
+    req.session.accountId = account.id;
+    const perms = await storage.getPermissionsByAccountId(account.id);
+    return res.json({
+      id: account.id,
+      username: account.username,
+      permissions: perms.map((p) => p.objectiveId),
+    });
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy(() => {
+      res.clearCookie("connect.sid");
+      return res.json({ ok: true });
+    });
+  });
+
+  app.get("/api/me", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+    const account = await storage.getAccountById(req.session.accountId);
+    if (!account) {
+      return res.status(401).json({ message: "Conta não encontrada." });
+    }
+    const perms = await storage.getPermissionsByAccountId(account.id);
+    return res.json({
+      id: account.id,
+      username: account.username,
+      permissions: perms.map((p) => p.objectiveId),
+    });
+  });
+
+  app.get("/api/directives", async (req, res) => {
+    const tree = await storage.getDirectivesWithObjectives();
+    let editableObjectiveIds: number[] = [];
+
+    if (req.session.accountId) {
+      const perms = await storage.getPermissionsByAccountId(req.session.accountId);
+      editableObjectiveIds = perms.map((p) => p.objectiveId);
+    }
+
+    const result = tree.map((d) => ({
+      ...d,
+      objectives: d.objectives.map((o) => ({
+        ...o,
+        canEdit: editableObjectiveIds.includes(o.id),
+      })),
+    }));
+
+    return res.json(result);
+  });
+
+  app.get("/api/objectives/:id/entries", async (req, res) => {
+    const objectiveId = parseInt(req.params.id, 10);
+    const year = parseInt(req.query.year as string, 10) || new Date().getFullYear();
+
+    const objective = await storage.getObjectiveById(objectiveId);
+    if (!objective) {
+      return res.status(404).json({ message: "Objetivo não encontrado." });
+    }
+
+    const entryList = await storage.getEntriesByObjective(objectiveId, year);
+    return res.json(entryList);
+  });
+
+  app.put("/api/objectives/:id/entries/:period", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+
+    const objectiveId = parseInt(req.params.id, 10);
+    const period = req.params.period as "Q1" | "Q2" | "Q3" | "RAG";
+    const year = parseInt(req.query.year as string, 10) || new Date().getFullYear();
+
+    if (!["Q1", "Q2", "Q3", "RAG"].includes(period)) {
+      return res.status(400).json({ message: "Período inválido." });
+    }
+
+    const perms = await storage.getPermissionsByAccountId(req.session.accountId);
+    const canEdit = perms.some((p) => p.objectiveId === objectiveId);
+    if (!canEdit) {
+      return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
+    }
+
+    const parsed = upsertEntrySchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: parsed.error.flatten() });
+    }
+
+    const account = await storage.getAccountById(req.session.accountId);
+    const entry = await storage.upsertEntry(
+      objectiveId,
+      year,
+      period,
+      parsed.data,
+      account?.username || "unknown"
+    );
+
+    await storage.createAuditLog({
+      accountId: req.session.accountId,
+      objectiveId,
+      period,
+      year,
+      action: "UPSERT_ENTRY",
+      details: JSON.stringify(parsed.data),
+    });
+
+    return res.json(entry);
+  });
 
   return httpServer;
 }
