@@ -1,4 +1,4 @@
-import { eq, and } from "drizzle-orm";
+import { eq, and, asc } from "drizzle-orm";
 import { db } from "./db";
 import {
   directives,
@@ -47,7 +47,7 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   async getDirectivesWithObjectives() {
     const allDirectives = await db.select().from(directives);
-    const allObjectives = await db.select().from(objectives);
+    const allObjectives = await db.select().from(objectives).orderBy(asc(objectives.orderNum));
     return allDirectives.map((d) => ({
       ...d,
       objectives: allObjectives.filter((o) => o.directiveId === d.id),

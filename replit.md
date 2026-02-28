@@ -1,7 +1,7 @@
-# SEMUS - Plano Municipal de Saúde
+# SEMUS - Relatórios de Gestão
 
 ## Overview
-Web application for collecting health plan results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Features authentication with role-based permissions for editing specific objectives.
+Web application for collecting health management report results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Fixed to year 2025. Features authentication with role-based permissions for editing specific objectives.
 
 ## Architecture
 - **Frontend**: React + Vite + TypeScript + Tailwind CSS + shadcn/ui

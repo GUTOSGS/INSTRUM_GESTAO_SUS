@@ -10,13 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -30,6 +23,13 @@ import {
   Clock,
   CircleDashed,
 } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { Entry, UpsertEntry } from "@shared/schema";
 
 interface DirectiveTree {
@@ -45,15 +45,13 @@ interface DirectiveTree {
   }[];
 }
 
+const REPORT_YEAR = 2025;
 const PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
 const STATUSES = [
   { value: "NAO_INICIADO", label: "Não Iniciado", icon: CircleDashed, color: "text-muted-foreground" },
   { value: "EM_ANDAMENTO", label: "Em Andamento", icon: Clock, color: "text-amber-500" },
   { value: "CONCLUIDO", label: "Concluído", icon: CheckCircle2, color: "text-emerald-500" },
 ] as const;
-
-const currentYear = new Date().getFullYear();
-const years = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i);
 
 export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
@@ -62,7 +60,6 @@ export default function ObjectivePage() {
   const { user, canEdit: userCanEdit } = useAuth();
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
-  const [year, setYear] = useState(currentYear);
   const [activePeriod, setActivePeriod] = useState<string>("Q1");
   const [formData, setFormData] = useState<Record<string, UpsertEntry>>({});
 
@@ -71,7 +68,7 @@ export default function ObjectivePage() {
   });
 
   const { data: entries, isLoading: entriesLoading } = useQuery<Entry[]>({
-    queryKey: ["/api/objectives", objectiveId.toString(), `entries?year=${year}`],
+    queryKey: ["/api/objectives", objectiveId.toString(), `entries?year=${REPORT_YEAR}`],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
@@ -101,7 +98,7 @@ export default function ObjectivePage() {
     mutationFn: async ({ period, data }: { period: string; data: UpsertEntry }) => {
       const res = await apiRequest(
         "PUT",
-        `/api/objectives/${objectiveId}/entries/${period}?year=${year}`,
+        `/api/objectives/${objectiveId}/entries/${period}?year=${REPORT_YEAR}`,
         data
       );
       return res.json();
@@ -213,24 +210,11 @@ export default function ObjectivePage() {
           </div>
         )}
 
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-2 mb-6">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
-          <Label className="text-sm text-muted-foreground">Ano:</Label>
-          <Select
-            value={year.toString()}
-            onValueChange={(v) => setYear(parseInt(v, 10))}
-          >
-            <SelectTrigger className="w-28" data-testid="select-year">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {years.map((y) => (
-                <SelectItem key={y} value={y.toString()}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Badge variant="secondary" data-testid="badge-year">
+            Ano {REPORT_YEAR}
+          </Badge>
         </div>
 
         <Tabs value={activePeriod} onValueChange={setActivePeriod}>

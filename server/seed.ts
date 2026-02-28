@@ -8,48 +8,48 @@ const TAXONOMY = [
     name: "ATENÇÃO BÁSICA",
     slug: "atencao-basica",
     objectives: [
-      { code: "OBJ1", name: "APS MUNICIPAL" },
-      { code: "OBJ2", name: "SAÚDE BUCAL" },
-      { code: "OBJ3", name: "PICS" },
+      { code: "OBJ1", name: "APS MUNICIPAL", slug: "atencao-basica__aps-municipal", order: 1 },
+      { code: "OBJ2", name: "SAÚDE BUCAL", slug: "atencao-basica__saude-bucal", order: 2 },
+      { code: "OBJ3", name: "PICS", slug: "atencao-basica__pics", order: 3 },
     ],
   },
   {
     name: "MÉDIA E ALTA COMPLEXIDADE",
     slug: "media-alta-complexidade",
     objectives: [
-      { code: "OBJ1", name: "SAÚDE MENTAL" },
-      { code: "OBJ2", name: "ATENDIMENTOS SM" },
-      { code: "OBJ3", name: "QUALIFICAÇÃO SM" },
-      { code: "OBJ4", name: "ATENDIMENTO ESPECIALIZADO" },
-      { code: "OBJ5", name: "REGULAÇÃO/CONTROLE/AUDITORIA" },
-      { code: "OBJ6", name: "FISIOTERAPIA" },
-      { code: "OBJ7", name: "UPA" },
-      { code: "OBJ8", name: "HOSPITAL BOM PASTOR" },
+      { code: "OBJ1", name: "SAÚDE MENTAL", slug: "media-alta-complexidade__saude-mental", order: 1 },
+      { code: "OBJ2", name: "ATENDIMENTOS DE SAÚDE MENTAL", slug: "media-alta-complexidade__atendimentos-saude-mental", order: 2 },
+      { code: "OBJ3", name: "QUALIFICAÇÃO DA SAÚDE MENTAL", slug: "media-alta-complexidade__qualificacao-saude-mental", order: 3 },
+      { code: "OBJ4", name: "ATENDIMENTO ESPECIALIZADO", slug: "media-alta-complexidade__atendimento-especializado", order: 4 },
+      { code: "OBJ5", name: "REGULAÇÃO, CONTROLE, AUDITORIA", slug: "media-alta-complexidade__regulacao-controle-auditoria", order: 5 },
+      { code: "OBJ6", name: "FISIOTERAPIA", slug: "media-alta-complexidade__fisioterapia", order: 6 },
+      { code: "OBJ7", name: "UPA", slug: "media-alta-complexidade__upa", order: 7 },
+      { code: "OBJ8", name: "HOSPITAL BOM PASTOR", slug: "media-alta-complexidade__hospital-bom-pastor", order: 8 },
     ],
   },
   {
     name: "ASSISTÊNCIA FARMACÊUTICA",
     slug: "assistencia-farmaceutica",
     objectives: [
-      { code: "OBJ1", name: "QUALIFICAÇÃO DA FARMÁCIA" },
+      { code: "OBJ1", name: "QUALIFICAÇÃO DA FARMÁCIA", slug: "assistencia-farmaceutica__qualificacao-farmacia", order: 1 },
     ],
   },
   {
     name: "VIGILÂNCIA EM SAÚDE",
     slug: "vigilancia-saude",
     objectives: [
-      { code: "OBJ1", name: "VIGILÂNCIA EM SAÚDE/EPID/SITUAÇÃO" },
-      { code: "OBJ2", name: "VIGILÂNCIA AMBIENTAL" },
-      { code: "OBJ3", name: "SAÚDE DO TRABALHADOR" },
-      { code: "OBJ4", name: "ZOONOSES" },
-      { code: "OBJ5", name: "VIGILÂNCIA SANITÁRIA" },
+      { code: "OBJ1", name: "VIGILÂNCIA EM SAÚDE/ EPIDEMIOLÓGICA/ SITUAÇÃO DE SAÚDE", slug: "vigilancia-saude__vigilancia-epidemiologica", order: 1 },
+      { code: "OBJ2", name: "VIGILÂNCIA AMBIENTAL", slug: "vigilancia-saude__vigilancia-ambiental", order: 2 },
+      { code: "OBJ3", name: "SAÚDE DO TRABALHADOR", slug: "vigilancia-saude__saude-trabalhador", order: 3 },
+      { code: "OBJ4", name: "ZOONOSES", slug: "vigilancia-saude__zoonoses", order: 4 },
+      { code: "OBJ5", name: "VIGILÂNCIA SANITÁRIA", slug: "vigilancia-saude__vigilancia-sanitaria", order: 5 },
     ],
   },
   {
     name: "ADMINISTRAÇÃO GERAL",
     slug: "administracao-geral",
     objectives: [
-      { code: "OBJ1", name: "QUALIFICAÇÃO DO PLANEJAMENTO" },
+      { code: "OBJ1", name: "QUALIFICAÇÃO DO PLANEJAMENTO", slug: "administracao-geral__qualificacao-planejamento", order: 1 },
     ],
   },
 ];
@@ -78,8 +78,33 @@ const ACCOUNTS: PermissionMapping[] = [
 
 export async function seed() {
   const existingDirectives = await db.select().from(directives);
+
   if (existingDirectives.length > 0) {
-    console.log("Seed: data already exists, skipping.");
+    console.log("Seed: updating existing data (upsert)...");
+    for (const dir of TAXONOMY) {
+      const existing = existingDirectives.find((d) => d.slug === dir.slug);
+      if (existing) {
+        await db
+          .update(directives)
+          .set({ name: dir.name })
+          .where(eq(directives.id, existing.id));
+
+        for (const obj of dir.objectives) {
+          const existingObjs = await db
+            .select()
+            .from(objectives)
+            .where(eq(objectives.directiveId, existing.id));
+          const existingObj = existingObjs.find((o) => o.code === obj.code);
+          if (existingObj) {
+            await db
+              .update(objectives)
+              .set({ name: obj.name, slug: obj.slug, orderNum: obj.order })
+              .where(eq(objectives.id, existingObj.id));
+          }
+        }
+      }
+    }
+    console.log("Seed: upsert complete.");
     return;
   }
 
@@ -100,6 +125,8 @@ export async function seed() {
           directiveId: inserted.id,
           code: obj.code,
           name: obj.name,
+          slug: obj.slug,
+          orderNum: obj.order,
         })
         .returning();
       objectiveMap.set(`${dir.slug}:${obj.code}`, insertedObj.id);

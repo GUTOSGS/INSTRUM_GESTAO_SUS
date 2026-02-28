@@ -19,7 +19,7 @@ export function Header() {
             <div className="flex flex-col">
               <h1 className="text-base font-semibold leading-tight">SEMUS</h1>
               <span className="text-xs text-muted-foreground leading-tight">
-                Plano Municipal de Saúde
+                Relatórios de Gestão
               </span>
             </div>
           </div>

@@ -22,6 +22,8 @@ export const objectives = pgTable("objectives", {
   directiveId: integer("directive_id").notNull().references(() => directives.id),
   code: text("code").notNull(),
   name: text("name").notNull(),
+  slug: text("slug").notNull().default(""),
+  orderNum: integer("order_num").notNull().default(1),
 });
 
 export const accounts = pgTable("accounts", {

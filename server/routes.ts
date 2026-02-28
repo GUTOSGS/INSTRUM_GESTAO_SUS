@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { upsertEntrySchema, loginSchema } from "@shared/schema";
+import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -108,14 +109,18 @@ export async function registerRoutes(
 
   app.get("/api/objectives/:id/entries", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const year = parseInt(req.query.year as string, 10) || new Date().getFullYear();
+    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
+
+    if (yearParam !== REPORT_YEAR) {
+      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
+    }
 
     const objective = await storage.getObjectiveById(objectiveId);
     if (!objective) {
       return res.status(404).json({ message: "Objetivo não encontrado." });
     }
 
-    const entryList = await storage.getEntriesByObjective(objectiveId, year);
+    const entryList = await storage.getEntriesByObjective(objectiveId, REPORT_YEAR);
     return res.json(entryList);
   });
 
@@ -126,7 +131,13 @@ export async function registerRoutes(
 
     const objectiveId = parseInt(req.params.id, 10);
     const period = req.params.period as "Q1" | "Q2" | "Q3" | "RAG";
-    const year = parseInt(req.query.year as string, 10) || new Date().getFullYear();
+    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
+
+    if (yearParam !== REPORT_YEAR) {
+      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
+    }
+
+    const year = REPORT_YEAR;
 
     if (!["Q1", "Q2", "Q3", "RAG"].includes(period)) {
       return res.status(400).json({ message: "Período inválido." });

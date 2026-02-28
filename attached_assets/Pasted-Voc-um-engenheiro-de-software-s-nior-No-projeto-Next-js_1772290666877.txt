@@ -1,0 +1,82 @@
+Você é um engenheiro de software sênior. No projeto Next.js + Prisma já existente, implemente as mudanças abaixo com alterações mínimas e testáveis.
+
+OBJETIVO:
+- Semear (seed) no banco a tabela DIRETRIZES e OBJETIVOS.
+- Renomear qualquer ocorrência de “Plano de Saúde” para “Relatórios de Gestão”.
+- Fixar o sistema para o ANO 2025 (metas e resultados são especificamente 2025).
+- Períodos de lançamento continuam: Q1, Q2, Q3, RAG.
+
+1) SEED: Diretrizes e Objetivos (criar/atualizar)
+Crie/ajuste o seed (prisma/seed.ts ou prisma/seed.mjs, conforme o projeto) para inserir/upsert:
+Diretrizes:
+1. ATENÇÃO BÁSICA
+2. MÉDIA E ALTA COMPLEXIDADE
+3. ASSISTÊNCIA FARMACÊUTICA
+4. VIGILÂNCIA EM SAÚDE
+5. ADMINISTRAÇÃO GERAL
+
+Objetivos por Diretriz (com campo "order" começando em 1):
+ATENÇÃO BÁSICA:
+- (1) APS MUNICIPAL
+- (2) SAÚDE BUCAL
+- (3) PICS
+
+MÉDIA E ALTA COMPLEXIDADE:
+- (1) SAÚDE MENTAL
+- (2) ATENDIMENTOS DE SAÚDE MENTAL
+- (3) QUALIFICAÇÃO DA SAÚDE MENTAL
+- (4) ATENDIMENTO ESPECIALIZADO
+- (5) REGULAÇÃO, CONTROLE, AUDITORIA
+- (6) FISIOTERAPIA
+- (7) UPA
+- (8) HOSPITAL BOM PASTOR
+
+ASSISTÊNCIA FARMACÊUTICA:
+- (1) QUALIFICAÇÃO DA FARMÁCIA
+
+VIGILÂNCIA EM SAÚDE:
+- (1) VIGILÂNCIA EM SAÚDE/ EPIDEMIOLÓGICA/ SITUAÇÃO DE SAÚDE
+- (2) VIGILÂNCIA AMBIENTAL
+- (3) SAÚDE DO TRABALHADOR
+- (4) ZOONOSES
+- (5) VIGILÂNCIA SANITÁRIA
+
+ADMINISTRAÇÃO GERAL:
+- (1) QUALIFICAÇÃO DO PLANEJAMENTO
+
+Regras do seed:
+- Use "slug" único por Directive e Objective (ex: atencao-basica; atencao-basica__aps-municipal).
+- Use upsert para permitir rodar seed várias vezes sem duplicar.
+- Garanta ordering consistente.
+- Após rodar seed, a home deve listar as diretrizes/objetivos corretamente.
+
+2) ANO FIXO = 2025
+- Crie um config único (ex: src/config.ts) com:
+  export const REPORT_YEAR = 2025 as const;
+  export const PERIODS = ["Q1","Q2","Q3","RAG"] as const;
+- Ajuste API e UI para:
+  - Se query param year não vier, usar 2025.
+  - Se vier year diferente de 2025, retornar 400 com mensagem clara (“Este sistema está configurado para 2025.”).
+  - Remover o seletor de ano da UI OU deixar desabilitado mostrando 2025.
+
+3) RENOMEAR “PLANO DE SAÚDE” -> “RELATÓRIOS DE GESTÃO”
+- Encontre no frontend (navbar, título, heading, breadcrumbs, etc.) e backend (strings de resposta) e substitua.
+- O título principal do app (Home/Layout) deve ficar “Relatórios de Gestão”.
+
+4) API: contratos esperados
+- GET /api/directives deve retornar árvore com directives + objectives (ordenados) e o canEdit (se já existir).
+- GET /api/objectives/:id/entries deve assumir year=2025.
+- PUT /api/objectives/:id/entries/:period deve validar period ∈ {Q1,Q2,Q3,RAG} e year=2025.
+
+5) CHECKLIST DE TESTE (manual)
+- Rodar migração + seed.
+- Abrir Home e ver “Relatórios de Gestão”.
+- Ver a lista completa de Diretrizes/Objetivos.
+- Entrar num objetivo e ver Q1/Q2/Q3/RAG.
+- Salvar um resultado em Q1 e recarregar: deve persistir.
+- Tentar chamar API com year=2024: deve dar 400.
+
+ENTREGA:
+- Liste os arquivos alterados.
+- Inclua comandos exatos para rodar: migrate/seed/dev.
+- Se algo falhar, diagnostique e corrija com mudanças mínimas.

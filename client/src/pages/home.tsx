@@ -111,8 +111,9 @@ export default function Home() {
           <div className="flex items-center gap-3 mb-2">
             <ClipboardList className="h-7 w-7 text-primary" />
             <h2 className="text-2xl font-bold" data-testid="text-page-title">
-              Diretrizes e Objetivos
+              Relatórios de Gestão
             </h2>
+            <Badge variant="secondary">2025</Badge>
           </div>
           <p className="text-muted-foreground text-sm max-w-2xl">
             Selecione um objetivo para visualizar ou preencher os resultados
