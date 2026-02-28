@@ -11,6 +11,12 @@ export const statusEnum = pgEnum("entry_status", [
 
 export const periodEnum = pgEnum("period", ["Q1", "Q2", "Q3", "RAG"]);
 
+export const objectiveStatusEnum = pgEnum("objective_status", [
+  "DRAFT",
+  "FINALIZED",
+  "REVIEWED",
+]);
+
 export const directives = pgTable("directives", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
@@ -104,6 +110,24 @@ export const goalResults = pgTable(
   ]
 );
 
+export const objectiveStatuses = pgTable(
+  "objective_statuses",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    objectiveId: integer("objective_id").notNull().references(() => objectives.id),
+    year: integer("year").notNull().default(2025),
+    status: objectiveStatusEnum("status").notNull().default("DRAFT"),
+    finalizedAt: timestamp("finalized_at"),
+    finalizedByAccountId: integer("finalized_by_account_id").references(() => accounts.id),
+    reviewedAt: timestamp("reviewed_at"),
+    reviewedByAccountId: integer("reviewed_by_account_id").references(() => accounts.id),
+    notes: text("notes"),
+  },
+  (table) => [
+    unique("objective_status_unique").on(table.objectiveId, table.year),
+  ]
+);
+
 export const insertEntrySchema = createInsertSchema(entries).omit({
   id: true,
   updatedAt: true,
@@ -136,6 +160,7 @@ export type Entry = typeof entries.$inferSelect;
 export type AuditLogEntry = typeof auditLog.$inferSelect;
 export type GoalTemplate = typeof goalTemplates.$inferSelect;
 export type GoalResult = typeof goalResults.$inferSelect;
+export type ObjectiveStatus = typeof objectiveStatuses.$inferSelect;
 export type InsertEntry = z.infer<typeof insertEntrySchema>;
 export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

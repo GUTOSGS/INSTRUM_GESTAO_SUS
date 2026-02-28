@@ -1,0 +1,140 @@
+Você é um engenheiro de software sênior. No projeto Next.js + Prisma (Relatórios de Gestão 2025), implemente para CADA OBJETIVO: (1) finalização/lock, (2) modo de conferência (validação visual), (3) exportação em .txt e .pdf, disponíveis APENAS após finalizar.
+
+CONTEXTO:
+- O sistema é fixo para 2025.
+- Cada objetivo tem uma tabela de metas (GoalTemplate) e resultados por período (GoalResult: Q1, Q2, Q3, RAG).
+- Somente os resultados são editáveis (metas são read-only).
+
+1) BANCO (Prisma): status do Objetivo em 2025
+Crie uma tabela para controle de finalização/conferência por objetivo/ano:
+
+- ObjectiveStatus
+  - id (uuid)
+  - objectiveId (FK -> Objective)
+  - year (int) = 2025
+  - status (enum: DRAFT | FINALIZED | REVIEWED)
+  - finalizedAt (datetime nullable)
+  - finalizedByAccountId (FK -> Account nullable)
+  - reviewedAt (datetime nullable)
+  - reviewedByAccountId (FK -> Account nullable)
+  - notes (text nullable)
+  - unique: (objectiveId, year)
+
+Regras:
+- Default é DRAFT.
+- FINALIZED trava edição dos resultados (Q1/Q2/Q3/RAG) daquele objetivo.
+- REVIEWED é opcional: marca que já foi conferido (mas também trava).
+
+2) API: endpoints de status
+Adicionar endpoints (ano sempre 2025):
+- GET /api/objectives/:id/status
+  Retorna { year: 2025, status, finalizedAt, reviewedAt }
+
+- POST /api/objectives/:id/finalize
+  - Requer usuário logado com permissão naquele objetivo.
+  - Se já FINALIZED/REVIEWED, retornar ok idempotente.
+  - Setar status=FINALIZED, finalizedAt=now, finalizedBy=account.
+
+- POST /api/objectives/:id/unfinalize
+  - Requer permissão.
+  - Reverte para DRAFT (permite editar novamente). Limpar finalizedAt/by e reviewedAt/by.
+
+- POST /api/objectives/:id/review
+  - Requer permissão.
+  - Só permite se status=FINALIZED.
+  - Setar status=REVIEWED, reviewedAt=now, reviewedBy=account.
+  (Se você preferir “conferência” sem papel específico, deixe qualquer usuário autorizado fazer.)
+
+Integração:
+- GET /api/objectives/:id/goals deve incluir também objectiveStatus no payload.
+- PUT /api/objectives/:id/goals/results deve BLOQUEAR quando status != DRAFT (retornar 423 Locked ou 400 com mensagem “Objetivo finalizado/conferido; desfazer finalização para editar.”).
+
+3) UI: Finalizar + Conferência + Exportar
+Na tela do Objetivo:
+- Mostrar um badge com status:
+  - DRAFT: “Em edição”
+  - FINALIZED: “Finalizado”
+  - REVIEWED: “Conferido”
+- Mostrar botões conforme status:
+  - Se DRAFT:
+    - Botão “Finalizar Objetivo”
+  - Se FINALIZED:
+    - Botão “Conferir”
+    - Botão “Exportar TXT”
+    - Botão “Exportar PDF”
+    - Botão secundário “Desfazer finalização”
+    - (Opcional) Botão “Marcar como Conferido” (chama /review)
+  - Se REVIEWED:
+    - Botão “Exportar TXT”
+    - Botão “Exportar PDF”
+    - Botão secundário “Desfazer conferência/finalização” (pode chamar unfinalize para voltar ao DRAFT)
+
+Modo Conferência:
+- Crie uma rota/página: /objectives/:id/conferencia
+- Nessa página:
+  - Exibir a tabela completa (metas + resultados) somente leitura.
+  - Mostrar um resumo no topo:
+    - Total de linhas (metas)
+    - Quantos resultados preenchidos em Q1/Q2/Q3/RAG (contagem de não vazios)
+    - Lista rápida de pendências: linhas que têm algum período vazio (ex.: “Meta 2 – faltando Q2 e RAG”)
+  - Botões: Exportar TXT / Exportar PDF / Voltar
+
+4) EXPORTAÇÃO (.txt e .pdf) — apenas após FINALIZED/REVIEWED
+Criar endpoints:
+- GET /api/objectives/:id/export/txt
+- GET /api/objectives/:id/export/pdf
+
+Validações:
+- Só permitir exportação se status for FINALIZED ou REVIEWED.
+- Se status=DRAFT: retornar 400 com “Finalize o objetivo para exportar.”
+
+Conteúdo do export (ambos):
+- Cabeçalho:
+  - “RELATÓRIOS DE GESTÃO — 2025”
+  - Diretriz: <nome>
+  - Objetivo: <nome>
+  - Status: FINALIZADO/CONFERIDO
+  - Data/Hora de exportação (ISO)
+- Tabela com colunas:
+  metaNo | Descrição da Meta | Ações | Indicador para monitoramento e avaliação | Indicador (Linha-Base) | Meta Plano (2022-2025) | Unidade de Medida | Q1 | Q2 | Q3 | RAG
+
+TXT:
+- Formato TAB-separated (TSV) para fácil colar em Excel:
+  - Primeira linha: cabeçalhos
+  - Demais linhas: valores com quebras de linha sanitizadas (trocar \n por “ ” ou “ / ”)
+- Headers HTTP:
+  - Content-Type: text/plain; charset=utf-8
+  - Content-Disposition: attachment; filename="relatorios_gestao_2025_<slugObjetivo>.txt"
+
+PDF:
+- Gerar PDF server-side com dependência leve:
+  - Preferir "pdfkit" (streaming) para não depender de browser headless.
+- Layout:
+  - Título e metadados no topo
+  - Tabela com quebra de linha em células longas
+  - Paginação automática (quando chegar no fim da página, addPage)
+- Headers HTTP:
+  - Content-Type: application/pdf
+  - Content-Disposition: attachment; filename="relatorios_gestao_2025_<slugObjetivo>.pdf"
+
+5) PERMISSÕES
+- Exportar e Conferir: exigir login + permissão no objetivo.
+- Visualização sem login continua permitida, mas:
+  - Sem export
+  - Sem finalizar/conferir
+
+6) TESTES (manual)
+- Carregar um objetivo e editar resultados (DRAFT).
+- Clicar “Finalizar Objetivo”:
+  - status muda para FINALIZED
+  - inputs travam (não salva mais)
+- Abrir “Conferir” e ver contagens/pêndencias.
+- Exportar TXT: baixar e validar TSV (colunas corretas).
+- Exportar PDF: baixar e validar com tabela e quebras de página.
+- Clicar “Desfazer finalização” e voltar a editar (DRAFT).
+- Tentar exportar em DRAFT: deve negar com mensagem.
+
+ENTREGA:
+- Liste arquivos alterados.
+- Inclua comandos para rodar/migrar/seed.
+- Faça mudanças em passos pequenos e verificáveis.

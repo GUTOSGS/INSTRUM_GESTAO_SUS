@@ -9,6 +9,7 @@ import {
   auditLog,
   goalTemplates,
   goalResults,
+  objectiveStatuses,
   type Directive,
   type Objective,
   type Account,
@@ -17,6 +18,7 @@ import {
   type UpsertEntry,
   type GoalTemplate,
   type GoalResult,
+  type ObjectiveStatus,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -55,6 +57,13 @@ export interface IStorage {
     resultValue: string,
     accountId: number
   ): Promise<GoalResult>;
+  getObjectiveStatus(objectiveId: number, year: number): Promise<ObjectiveStatus | undefined>;
+  upsertObjectiveStatus(
+    objectiveId: number,
+    year: number,
+    data: Partial<ObjectiveStatus>
+  ): Promise<ObjectiveStatus>;
+  getDirectiveForObjective(objectiveId: number): Promise<Directive | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -235,6 +244,55 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return created;
+  }
+  async getObjectiveStatus(objectiveId: number, year: number) {
+    const [status] = await db
+      .select()
+      .from(objectiveStatuses)
+      .where(
+        and(
+          eq(objectiveStatuses.objectiveId, objectiveId),
+          eq(objectiveStatuses.year, year)
+        )
+      );
+    return status;
+  }
+
+  async upsertObjectiveStatus(
+    objectiveId: number,
+    year: number,
+    data: Partial<ObjectiveStatus>
+  ) {
+    const existing = await this.getObjectiveStatus(objectiveId, year);
+
+    if (existing) {
+      const [updated] = await db
+        .update(objectiveStatuses)
+        .set(data)
+        .where(eq(objectiveStatuses.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const [created] = await db
+      .insert(objectiveStatuses)
+      .values({
+        objectiveId,
+        year,
+        ...data,
+      })
+      .returning();
+    return created;
+  }
+
+  async getDirectiveForObjective(objectiveId: number) {
+    const obj = await this.getObjectiveById(objectiveId);
+    if (!obj) return undefined;
+    const [dir] = await db
+      .select()
+      .from(directives)
+      .where(eq(directives.id, obj.directiveId));
+    return dir;
   }
 }
 

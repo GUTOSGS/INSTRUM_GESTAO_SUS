@@ -7,6 +7,7 @@ import { AuthProvider } from "@/lib/auth";
 import { Header } from "@/components/header";
 import Home from "@/pages/home";
 import ObjectivePage from "@/pages/objective";
+import ConferenciaPage from "@/pages/conferencia";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/objective/:id" component={ObjectivePage} />
+      <Route path="/objective/:id/conferencia" component={ConferenciaPage} />
       <Route component={NotFound} />
     </Switch>
   );

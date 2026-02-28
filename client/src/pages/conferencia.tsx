@@ -1,0 +1,238 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useParams, useLocation } from "wouter";
+import { getQueryFn } from "@/lib/queryClient";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ArrowLeft,
+  FileDown,
+  AlertTriangle,
+  CheckCircle2,
+  Target,
+} from "lucide-react";
+import type { GoalTemplate, GoalResult } from "@shared/schema";
+
+interface DirectiveTree {
+  id: number;
+  name: string;
+  objectives: {
+    id: number;
+    code: string;
+    name: string;
+  }[];
+}
+
+interface GoalsData {
+  templates: GoalTemplate[];
+  results: GoalResult[];
+  objectiveStatus: {
+    status: string;
+  };
+}
+
+const PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
+
+export default function ConferenciaPage() {
+  const params = useParams<{ id: string }>();
+  const objectiveId = parseInt(params.id, 10);
+  const [, navigate] = useLocation();
+
+  const { data: tree } = useQuery<DirectiveTree[]>({ queryKey: ["/api/directives"] });
+
+  const { data: goalsData, isLoading } = useQuery<GoalsData>({
+    queryKey: ["/api/objectives", objectiveId, "goals"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
+
+  const objective = tree
+    ?.flatMap((d) => d.objectives.map((o) => ({ ...o, directiveName: d.name })))
+    .find((o) => o.id === objectiveId);
+
+  const stats = useMemo(() => {
+    if (!goalsData?.templates) return null;
+    const totalRows = goalsData.templates.length;
+    const counts: Record<string, number> = { Q1: 0, Q2: 0, Q3: 0, RAG: 0 };
+    const pendencias: { metaNo: string; actions: string; missing: string[] }[] = [];
+
+    for (const tmpl of goalsData.templates) {
+      const missing: string[] = [];
+      for (const p of PERIODS) {
+        const result = goalsData.results?.find(
+          (r) => r.goalTemplateId === tmpl.id && r.period === p
+        );
+        if (result?.resultValue && result.resultValue.trim() !== "") {
+          counts[p]++;
+        } else {
+          missing.push(p);
+        }
+      }
+      if (missing.length > 0) {
+        pendencias.push({
+          metaNo: tmpl.metaNo || "?",
+          actions: tmpl.actions || tmpl.metaDescription || "",
+          missing,
+        });
+      }
+    }
+
+    return { totalRows, counts, pendencias };
+  }, [goalsData]);
+
+  const handleExport = (format: "txt" | "pdf") => {
+    window.open(`/api/objectives/${objectiveId}/export/${format}`, "_blank");
+  };
+
+  const isDraft = goalsData?.objectiveStatus?.status === "DRAFT" || (!goalsData?.objectiveStatus);
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-6">
+        <Skeleton className="h-8 w-64 mb-4" />
+        <Skeleton className="h-48 w-full mb-4" />
+        <Skeleton className="h-96 w-full" />
+      </div>
+    );
+  }
+
+  if (isDraft && !isLoading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+        <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
+        <h2 className="text-xl font-bold mb-2">Objetivo ainda não finalizado</h2>
+        <p className="text-muted-foreground mb-4">Finalize o objetivo para acessar a página de conferência.</p>
+        <Button variant="secondary" onClick={() => navigate(`/objective/${objectiveId}`)} data-testid="button-back-draft">
+          <ArrowLeft className="h-4 w-4 mr-1" /> Voltar ao Objetivo
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6">
+      <Button variant="ghost" size="sm" onClick={() => navigate(`/objective/${objectiveId}`)} className="mb-4" data-testid="button-back-conferencia">
+        <ArrowLeft className="h-4 w-4 mr-1" /> Voltar ao Objetivo
+      </Button>
+
+      {objective && (
+        <div className="mb-6">
+          <p className="text-sm text-muted-foreground mb-1">{objective.directiveName}</p>
+          <h2 className="text-xl font-bold mb-2" data-testid="text-conferencia-title">
+            Conferência — {objective.name}
+          </h2>
+        </div>
+      )}
+
+      {stats && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <Card className="p-4">
+            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+              <Target className="h-4 w-4" /> Resumo
+            </h4>
+            <div className="space-y-2 text-sm">
+              <p>Total de linhas (metas): <span className="font-bold" data-testid="text-total-rows">{stats.totalRows}</span></p>
+              <div className="grid grid-cols-4 gap-2">
+                {PERIODS.map((p) => (
+                  <div key={p} className="text-center p-2 rounded bg-muted/50">
+                    <p className="text-xs text-muted-foreground">{p}</p>
+                    <p className="font-bold" data-testid={`text-filled-${p}`}>
+                      {stats.counts[p]}/{stats.totalRows}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-4">
+            <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+              {stats.pendencias.length > 0 ? (
+                <><AlertTriangle className="h-4 w-4 text-amber-500" /> Pendências ({stats.pendencias.length})</>
+              ) : (
+                <><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Sem pendências</>
+              )}
+            </h4>
+            {stats.pendencias.length > 0 ? (
+              <div className="max-h-48 overflow-y-auto space-y-1.5 text-xs" data-testid="list-pendencias">
+                {stats.pendencias.slice(0, 30).map((p, i) => (
+                  <div key={i} className="flex items-start gap-2 p-1.5 rounded bg-amber-50 dark:bg-amber-950/30">
+                    <Badge variant="outline" className="text-[10px] shrink-0">Meta {p.metaNo}</Badge>
+                    <span className="text-muted-foreground truncate">{p.actions.substring(0, 80)}</span>
+                    <span className="shrink-0 font-medium text-amber-600">faltando {p.missing.join(", ")}</span>
+                  </div>
+                ))}
+                {stats.pendencias.length > 30 && (
+                  <p className="text-muted-foreground text-center">...e mais {stats.pendencias.length - 30}</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-emerald-600">Todos os períodos estão preenchidos.</p>
+            )}
+          </Card>
+        </div>
+      )}
+
+      <div className="flex items-center gap-2 mb-4">
+        <Button onClick={() => handleExport("txt")} variant="outline" size="sm" data-testid="button-export-txt-conf">
+          <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
+        </Button>
+        <Button onClick={() => handleExport("pdf")} variant="outline" size="sm" data-testid="button-export-pdf-conf">
+          <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
+        </Button>
+      </div>
+
+      <div className="overflow-x-auto border rounded-lg">
+        <table className="w-full text-sm" data-testid="table-conferencia">
+          <thead>
+            <tr className="bg-muted/50 border-b">
+              <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
+              <th className="text-left px-3 py-2 font-medium min-w-[200px]">Meta / Ações</th>
+              <th className="text-left px-3 py-2 font-medium min-w-[120px]">Indicador</th>
+              <th className="text-left px-3 py-2 font-medium w-24">Linha-Base</th>
+              <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
+              <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
+              <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q1</th>
+              <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q2</th>
+              <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q3</th>
+              <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">RAG</th>
+            </tr>
+          </thead>
+          <tbody>
+            {goalsData?.templates.map((tmpl) => {
+              const getVal = (p: string) => {
+                const r = goalsData.results?.find(
+                  (gr) => gr.goalTemplateId === tmpl.id && gr.period === p
+                );
+                return r?.resultValue || "";
+              };
+
+              return (
+                <tr key={tmpl.id} className="border-b hover:bg-muted/30" data-testid={`row-conf-${tmpl.id}`}>
+                  <td className="px-3 py-2 text-muted-foreground">{tmpl.metaNo}</td>
+                  <td className="px-3 py-2">
+                    {tmpl.metaDescription && <p className="font-medium text-xs text-primary mb-0.5">{tmpl.metaDescription}</p>}
+                    {tmpl.actions && <p className="text-xs">{tmpl.actions}</p>}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{tmpl.monitoringIndicator}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{tmpl.baselineIndicator}</td>
+                  <td className="px-3 py-2 text-xs font-medium">{tmpl.planTarget}</td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">{tmpl.unitOfMeasure}</td>
+                  {PERIODS.map((p) => {
+                    const val = getVal(p);
+                    return (
+                      <td key={p} className={`px-3 py-2 text-center text-xs ${val ? "bg-blue-50/50 dark:bg-blue-950/30" : "bg-amber-50/50 dark:bg-amber-950/30"}`}>
+                        {val || <span className="text-muted-foreground">—</span>}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

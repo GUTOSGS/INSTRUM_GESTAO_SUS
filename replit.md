@@ -1,7 +1,7 @@
 # SEMUS - Relatórios de Gestão
 
 ## Overview
-Web application for collecting health management report results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Fixed to year 2025. Features authentication with role-based permissions for editing specific objectives. Includes a Goals/Metas system where each objective has goal templates extracted from a DOCX document, and users can fill in result values per period.
+Web application for collecting health management report results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Fixed to year 2025. Features authentication with role-based permissions for editing specific objectives. Includes a Goals/Metas system where each objective has goal templates extracted from a DOCX document, and users can fill in result values per period. Supports an ObjectiveStatus workflow (DRAFT → FINALIZED → REVIEWED) with conference/review page and TXT/PDF exports.
 
 ## Architecture
 - **Frontend**: React + Vite + TypeScript + Tailwind CSS + shadcn/ui
@@ -9,6 +9,7 @@ Web application for collecting health management report results by period (Q1, Q
 - **Database**: PostgreSQL via Drizzle ORM
 - **Authentication**: Cookie-based sessions with bcrypt password hashing
 - **Routing**: wouter (frontend), Express (backend)
+- **PDF Export**: pdfkit
 
 ## Data Model
 - **Directives**: Top-level categories (Atenção Básica, MAC, etc.)
@@ -18,18 +19,20 @@ Web application for collecting health management report results by period (Q1, Q
 - **Entries**: Results per objective/year/period with status, resultado, evidencias, observacoes
 - **GoalTemplates**: Goal rows extracted from DOCX per objective (metaNo, metaDescription, actions, indicator, baseline, planTarget, unitOfMeasure)
 - **GoalResults**: User-entered result values per goal template per period (Q1/Q2/Q3/RAG)
+- **ObjectiveStatuses**: Status tracking per objective/year (DRAFT/FINALIZED/REVIEWED) with timestamps and who finalized/reviewed
 - **AuditLog**: Tracks all changes
 
 ## Key Files
 - `shared/schema.ts` - Drizzle schema and Zod validation
 - `shared/config.ts` - REPORT_YEAR constant (2025)
-- `server/routes.ts` - API routes with session auth
+- `server/routes.ts` - API routes with session auth, finalize/unfinalize/review endpoints, TXT/PDF exports
 - `server/storage.ts` - Database CRUD operations
 - `server/seed.ts` - Initial data: taxonomy, accounts, permissions, goal templates
 - `server/db.ts` - Database connection
 - `client/src/lib/auth.tsx` - Auth context provider
 - `client/src/pages/home.tsx` - Directives/Objectives listing
-- `client/src/pages/objective.tsx` - Objective detail with goals table and period tabs
+- `client/src/pages/objective.tsx` - Objective detail with goals table, period tabs, status badges, finalize/review actions
+- `client/src/pages/conferencia.tsx` - Conference/review page with summary stats, pendencias, and export buttons
 - `client/src/components/header.tsx` - App header with login/logout
 - `client/src/components/login-modal.tsx` - Login dialog
 - `scripts/extract_goals.mjs` - DOCX parser that extracts goals to data/goals_2025.json
@@ -41,9 +44,20 @@ Web application for collecting health management report results by period (Q1, Q
 - `GET /api/me` - Current user info
 - `GET /api/directives` - Full directive/objective tree with canEdit flags
 - `GET /api/objectives/:id/entries?year=YYYY` - Entries for objective
-- `PUT /api/objectives/:id/entries/:period?year=YYYY` - Upsert entry
-- `GET /api/objectives/:id/goals` - Goal templates and results for objective
-- `PUT /api/objectives/:id/goals` - Save goal result values (batch update)
+- `PUT /api/objectives/:id/entries/:period?year=YYYY` - Upsert entry (locked if FINALIZED/REVIEWED)
+- `GET /api/objectives/:id/goals` - Goal templates, results, and objectiveStatus
+- `PUT /api/objectives/:id/goals` - Save goal result values (locked if FINALIZED/REVIEWED)
+- `GET /api/objectives/:id/status` - Current objective status
+- `POST /api/objectives/:id/finalize` - Finalize objective (locks editing)
+- `POST /api/objectives/:id/unfinalize` - Revert to DRAFT (unlocks editing)
+- `POST /api/objectives/:id/review` - Mark as reviewed (requires FINALIZED)
+- `GET /api/objectives/:id/export/txt` - Export as TXT (requires FINALIZED/REVIEWED)
+- `GET /api/objectives/:id/export/pdf` - Export as PDF (requires FINALIZED/REVIEWED)
+
+## ObjectiveStatus Workflow
+1. **DRAFT** (default): Editing allowed. User can finalize.
+2. **FINALIZED**: Editing locked. User can review, export TXT/PDF, or unfinalize.
+3. **REVIEWED**: Editing locked. User can export TXT/PDF or unfinalize.
 
 ## Default Credentials
 All accounts use password: `saude123`
