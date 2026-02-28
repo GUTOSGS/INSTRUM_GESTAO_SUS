@@ -1,0 +1,3698 @@
+[
+  {
+    "directive": "ATENÇÃO BÁSICA",
+    "objective": "APS MUNICIPAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "11",
+        "metaDescription": "Aumentar a cobertura da Estratégia Saúde da Família (ESF)",
+        "actions": "1 - implantar mais Equipes de Saúde da Família",
+        "monitoringIndicator": "% de cobertura de ESF",
+        "baselineIndicator": "58.23 (2021) - Porcentagem",
+        "planTarget": "71.24",
+        "unitOfMeasure": "Porcentagem",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Melhorar o acesso às unidades de atenção primária à saúde",
+        "actions": "1 - Construir unidades de Saúde da Família, melhorando o acesso da população aos serviços de saúde, dependendo de recursos disponíveis",
+        "monitoringIndicator": "Número de unidades construídas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "≥1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Melhorar o acesso às unidades de atenção primária à saúde",
+        "actions": "2 - Adequar/ Ampliar, as unidades de Saúde da Família, melhorando o acesso da população aos serviços de saúde",
+        "monitoringIndicator": "Número de unidades adequadas / ampliadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "≥1",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Garantir infra- estrutura necessária ao bom funcionamento das UBS, dotando-as de recursos materiais, equipamentos e insumos suficientes para o conjunto de ações propostas para o serviço",
+        "actions": "1 - Manter as unidades com equipamentos e insumos necessários ao bom andamento dos serviços",
+        "monitoringIndicator": "% de unidades adequadas (relatórios quadrimestrais)",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 4
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Implantar 5 regiões de saúde no município de varginha integrada com a divisão estabelecida no plano diretor municipal",
+        "actions": "1 - Estabelecer os limites geográficos dos núcleos, conforme perfil epidemiológico e demográfico com definição das Unidades referências das regiões e Equipes de Saúde da Família adstritas;",
+        "monitoringIndicator": "Mapa confeccionado com as delimitações e pontos de atenção identificados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Monitorar os indicadores relacionados à APS",
+        "actions": "1 - monitorar os indicadores do Previne Brasil",
+        "monitoringIndicator": "Relatórios quadrimestrais",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Monitorar os indicadores relacionados à APS",
+        "actions": "2 - promover reuniões para avaliação dos resultados",
+        "monitoringIndicator": "Reuniões quadrimestrais",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Manter a informatização das Unidades Básicas de Saúde(UBS/PSF), implantando sistema de prontuário eletrônico (governo federal- PEC)",
+        "actions": "1 - Todas unidades utilizando o PEC",
+        "monitoringIndicator": "% de equipes utilizando o PEC",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 8
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Adequar a frota de veículos do Programa Saúde da Família conforma a necessidade.",
+        "actions": "1 - ampliar a frota de veículos conforme a necessidade e disponibilidade de recursos",
+        "monitoringIndicator": "Númer de véculos aquiridos para APS",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "≥1",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Utilizar a referência e contra referência na assistência a saúde no município, com implantação e aprimoramento do sistema de referência e contra referência nos diversos níveis da atenção á saúde para aprimorar o plano terapêutico do paciente;",
+        "actions": "1 - Realizar diagnóstico situacional e revisar os protocolos;",
+        "monitoringIndicator": "Diagnóstico realizado e protocolos revisados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Utilizar a referência e contra referência na assistência a saúde no município, com implantação e aprimoramento do sistema de referência e contra referência nos diversos níveis da atenção á saúde para aprimorar o plano terapêutico do paciente;",
+        "actions": "2 - Exigir a referência e contra referência para os profissionais e educar a população sobre esse instrumento.",
+        "monitoringIndicator": "Número de capacitações realizadas aos profissionais (sempre que for atualizado o protocolo)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "≥1",
+        "unitOfMeasure": "Número",
+        "order": 11
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Utilizar a referência e contra referência na assistência a saúde no município, com implantação e aprimoramento do sistema de referência e contra referência nos diversos níveis da atenção á saúde para aprimorar o plano terapêutico do paciente;",
+        "actions": "3 – Buscar implantar o Sistema Nacional de Regulação (SISREG), fornecido pelo Ministério da Saúde, sem custo para o Município.",
+        "monitoringIndicator": "Sistema Implantado",
+        "baselineIndicator": "0 (2021) - Número e % de Unidades Básicas de Saúde utilizando o SISREG",
+        "planTarget": "100%",
+        "unitOfMeasure": "Número de unidades usando o sistema / porcentagem",
+        "order": 12
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Implantar carteira de serviço com protocolos e padronização das atividades desenvolvidas pelas Unidades Atenção Primaria e Secundaria.",
+        "actions": "1 - implantação da carteira com monitorização dos procedimentos realizados",
+        "monitoringIndicator": "Carteira implantada, monitoramento quadrimestral dos procedimentos",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração de protocolo para que o enfermeiro possa prescrever medicações conforme diretivas do Ministério da Saúde para abordagem sindrômica das queixas ginecológicas, aprovado pelo COREN.",
+        "actions": "1 - Confecção de protocolo junto aos profissionais da APS",
+        "monitoringIndicator": "Protocolo confeccionado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração de protocolo para que o enfermeiro possa prescrever medicações conforme diretivas do Ministério da Saúde para abordagem sindrômica das queixas ginecológicas, aprovado pelo COREN.",
+        "actions": "2 - Apresentação e validação do protocolo junto à rede, Conselho Municipal de Saúde e Câmara Municipal de Vereadores",
+        "monitoringIndicator": "Apresentação realizada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 15
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração de protocolo para que o enfermeiro possa prescrever medicações conforme diretivas do Ministério da Saúde para abordagem sindrômica das queixas ginecológicas, aprovado pelo COREN.",
+        "actions": "3 - Utilização do protocolo com institucionalização e treinamento da equipe",
+        "monitoringIndicator": "Protocolo institucionalizado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 16
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Favorecer a ampliação do acesso a consulta medica em todo ciclo de vida.",
+        "actions": "1 - Manter médico de família em unidades tradicionais para atender os usuários também na lógica de cuidado integral.",
+        "monitoringIndicator": "% de unidades com médicos da família integrados",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 17
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Atender as solicitações de treinamento e capacitação dos profissionais por classe profissional",
+        "actions": "1 - Cronograma construído com consenso entre gestão e equipes de profissionais.",
+        "monitoringIndicator": "Cronograma anual apresentado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "2 - Reuniões realizadas conforme cronograma com especialistas e própria equipe",
+        "actions": "% das reuniões programadas, realizadas",
+        "monitoringIndicator": "0",
+        "baselineIndicator": "2021 (Porcentagem) - 100",
+        "planTarget": "Porcentagem",
+        "unitOfMeasure": "",
+        "order": 19
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Tornar o atendimento e o acolhimento mais humanizado para os usuários",
+        "actions": "1 - Treinamento de toda a equipe sobre acolhimento",
+        "monitoringIndicator": "Treinamento realizado (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 20
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Tornar o atendimento e o acolhimento mais humanizado para os usuários",
+        "actions": "2 - monitoramento da satisfação dos usuários",
+        "monitoringIndicator": "% das unidades com sistema de monitoramento implantado",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 21
+      },
+      {
+        "metaNo": "15",
+        "metaDescription": "Adequar o sistema de informação para as necessidades de agendamento de especialista com lista de espera por classificação de prioridade e capaz de oferecer a regulação informações precisas",
+        "actions": "1 - Agilizar processo de marcação de consultas com sistema operacional interligado às unidades.",
+        "monitoringIndicator": "Sistema operacional em funcionamento",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 22
+      },
+      {
+        "metaNo": "15",
+        "metaDescription": "Adequar o sistema de informação para as necessidades de agendamento de especialista com lista de espera por classificação de prioridade e capaz de oferecer a regulação informações precisas",
+        "actions": "2 - Criar lista de espera por especialidade pelo sistema eletrônico. Desenvolver lista por classificação de prioridades.",
+        "monitoringIndicator": "Lista criada no sistema (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 23
+      },
+      {
+        "metaNo": "16",
+        "metaDescription": "Estabelecer protocolo assistenciais do PADI para regulamentar suas atividades.no atendimento a pacientes do SUS. Ampliar o programa EnvelheSer, para oferecer maior acesso à população.",
+        "actions": "1 - Reestruturação do programa EnvelheSer, oferecendo melhor acesso com novo protocolo de encaminhamento",
+        "monitoringIndicator": "Protocolo atualizado conforme orientações do MS",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 24
+      },
+      {
+        "metaNo": "17",
+        "metaDescription": "Trabalho padronizado do serviço do ACS. Oferecer transparência da produção individual.",
+        "actions": "1 - Rever processos de trabalho e padronizar o serviço do ACS. Inserção de aplicativos e tabletes",
+        "monitoringIndicator": "Relatórios quadrimestrais de monitoramento das visitas dos ACS",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 25
+      },
+      {
+        "metaNo": "18",
+        "metaDescription": "Melhorar o retorno das avaliações de especialidades, contra referência, para as unidades de Atenção Básica. Utilizar impresso próprio.",
+        "actions": "1 - Implantar PEC na Policlínica Central e nos consultórios de referência",
+        "monitoringIndicator": "Sistema implantado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 26
+      },
+      {
+        "metaNo": "19",
+        "metaDescription": "Parcerias com a secretaria de transporte e educação para facilitar o deslocamento dos usuários da zona rural.",
+        "actions": "1 - Oferecer transporte coletivo na zona rural, para facilitar o acesso às UBS",
+        "monitoringIndicator": "Transporte instituído",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 27
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Melhorar a parceria entre as secretarias de comunicação e saúde para tornar as informações mais claras e precisas.",
+        "actions": "1 - Criar um canal com informações claras e precisas, para conscientizar a população e aumentar o acesso da mesma sobre os serviços de saúde.",
+        "monitoringIndicator": "Canal criado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 28
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Melhorar a parceria entre as secretarias de comunicação e saúde para tornar as informações mais claras e precisas.",
+        "actions": "Vídeos e áudios informativos gravados e veiculados midia e nos canais internos da prefeitura.",
+        "monitoringIndicator": "0",
+        "baselineIndicator": "2021 (Número) - 1",
+        "planTarget": "Número",
+        "unitOfMeasure": "",
+        "order": 29
+      },
+      {
+        "metaNo": "21",
+        "metaDescription": "Rever o Dimensionamento dos profissionais e organizar o calendário de férias em parceria com o Departamento de Recursos Humanos. Fazer um dimensionamento da equipe assistencial com base nos serviços oferecidos na APS",
+        "actions": "1 - Manter a continuidade dos serviços prestados",
+        "monitoringIndicator": "Calendários de férias estabelecido",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 30
+      },
+      {
+        "metaNo": "22",
+        "metaDescription": "Manter a capacitação e educação permanente com revisão dos protocolos. Valorizar a assistência integral do indivíduo com suporte da equipe multiprofissional",
+        "actions": "1 - Criar cronograma de educação permanente conforme demanda dos profissionais",
+        "monitoringIndicator": "Cronograma criado (semestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 31
+      },
+      {
+        "metaNo": "23",
+        "metaDescription": "Valorização profissional com base real e humanista. Avaliação de desempenho anual",
+        "actions": "1 - Elaborar proposta para valorizar servidor com postura humanizada, alto desempenho e criatividade para desenvolver suas atribuições.",
+        "monitoringIndicator": "Proposta elaborada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 32
+      },
+      {
+        "metaNo": "24",
+        "metaDescription": "Ampliar o posto de coleta de sangue. (PACE)",
+        "actions": "1 - Ampliar nossa equipe para o atendimento de novos dias.",
+        "monitoringIndicator": "Equipe ampliada (portaria de nomeação e/ou registro da alocação",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 33
+      },
+      {
+        "metaNo": "25",
+        "metaDescription": "Implantar vagas de residência multiprofissional e médica no âmbito da atenção básica municipal",
+        "actions": "1 - Realizar projeto de residência a ser submetido ao MEC e executivo Municipal. Instituir comissão local de residência multiprofissional e medicina de família e comunidade",
+        "monitoringIndicator": "Programa de residência criado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 34
+      },
+      {
+        "metaNo": "26",
+        "metaDescription": "Ampliar a oferta das Práticas Integrativas e Complementares pelas Equipes de Atenção Primária à Saúde.",
+        "actions": "1 - Ofertar as PICS nas unidades de saúde",
+        "monitoringIndicator": "% de unidades ofertando PICS",
+        "baselineIndicator": "10 (2021) - Porcentagem",
+        "planTarget": "80",
+        "unitOfMeasure": "Porcentagem",
+        "order": 35
+      },
+      {
+        "metaNo": "27",
+        "metaDescription": "Manutenção do programa Saúde na Hora e buscar ampliar oferta de horários alternativos para população trabalhadora",
+        "actions": "1 - Formalizar estratégias para inclusão de horários alternativos para trabalhadores.",
+        "monitoringIndicator": "Estratégia formalizada e implantada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 36
+      },
+      {
+        "metaNo": "28",
+        "metaDescription": "Incluir a atenção a população LGBTQIA+ na programação da Atenção Primária à Saúde.",
+        "actions": "1 - Inclusão da atenção a população LGBTQIA+ na programação da Atenção Primária à Saúde.",
+        "monitoringIndicator": "Inclusão formalizada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 37
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Coletar exame citopatológico nas mulheres de 25 a 64 anos, a cada 03 anos.",
+        "monitoringIndicator": "Razão de exames citopatológicos do colo do útero em mulheres de 25 a 64 anos na população residente, a cada 03 anos.",
+        "baselineIndicator": "0.15 (2021) - Razão",
+        "planTarget": ">0.4",
+        "unitOfMeasure": "razão",
+        "order": 38
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Ofertar vacinas de poliomielite inativada e de pentavalente para menores de 01 ano.",
+        "monitoringIndicator": "Cobertura vacinal de poliomielite inativada e de pentavalente.",
+        "baselineIndicator": "42% (2021) - Porcentagem",
+        "planTarget": ">95%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 39
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Aferir a pressão arterial de pessoas com Hipertensão Arterial.",
+        "monitoringIndicator": "Percentual de pessoas hipertensas com pressão arterial aferidas em cada semestre.",
+        "baselineIndicator": "7% (2021) - Porcentagem",
+        "planTarget": ">50%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 40
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Solicitar hemoglobina glicada para diabéticos.",
+        "monitoringIndicator": "Percentual de diabéticos com solicitação de hemoglobina glicada.",
+        "baselineIndicator": "32% (2021) - Porcentagem",
+        "planTarget": ">50%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 41
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Atualizar e realizar o cadastro individual da população adscrita.",
+        "monitoringIndicator": "Percentual de cadastros individualizados da população adscrita realizados pelas equipes homologadas",
+        "baselineIndicator": "89% (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 42
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Realizar as consultas de pré-natal sendo a 1ª até a 20ª semana de gestação.",
+        "monitoringIndicator": "Proporção das gestantes com pelo menos 6 (seis) consultas de pré-natal realizadas, sendo a 1ª até a 20ª semana de gestação.",
+        "baselineIndicator": "0.31 (2021) - Razão",
+        "planTarget": ">0.6",
+        "unitOfMeasure": "Razão",
+        "order": 43
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Realizar os exames para sífilis e HIV em gestantes.",
+        "monitoringIndicator": "Proporção de gestantes com realização de exames para sífilis e HIV.",
+        "baselineIndicator": "0.36 (2021) - Razão",
+        "planTarget": ">0.6",
+        "unitOfMeasure": "Razão",
+        "order": 44
+      },
+      {
+        "metaNo": "29",
+        "metaDescription": "Monitorar os indicadores do Previne Brasil",
+        "actions": "Realizar atendimento odontológico nas gestantes",
+        "monitoringIndicator": "Proporção de gestantes com atendimento odontológico realizado",
+        "baselineIndicator": "0.4 (2021) - Razão",
+        "planTarget": ">0.6",
+        "unitOfMeasure": "Razão",
+        "order": 45
+      },
+      {
+        "metaNo": "30",
+        "metaDescription": "Trabalhar as condicionalidades de saúde do Bolsa Família",
+        "actions": "Aumentar a cobertura de acompanhamento das condicionalidades de Saúde do Programa Bolsa Família (PBF)",
+        "monitoringIndicator": "Cobertura de acompanhamento das condicionalidades de Saúde do Programa Bolsa Família (PBF)",
+        "baselineIndicator": "15.4 (2021) - Porcentagem",
+        "planTarget": "90%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 46
+      },
+      {
+        "metaNo": "31",
+        "metaDescription": "Buscar diminuição do tabagismo na população",
+        "actions": "Ofertar \"Cessação do Tabagismo\" nas Unidades de Atenção Primária à Saúde com vistas à prevenção de morbimortalidade relacionadas ao consumo de tabaco.",
+        "monitoringIndicator": "Número de grupos realizando tratamento de cessação do tabagismo na Atenção Primária à Saúde anualmente.",
+        "baselineIndicator": "4 (2021) - Número",
+        "planTarget": "5",
+        "unitOfMeasure": "Número",
+        "order": 47
+      },
+      {
+        "metaNo": "32",
+        "metaDescription": "Desenvolver a atenção materno infantil (NAMI)",
+        "actions": "1 – Construir sede própria para melhorar a ambiência no atendimento de puericultura",
+        "monitoringIndicator": "Sede construída",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 48
+      },
+      {
+        "metaNo": "33",
+        "metaDescription": "Ampliar o acesso a exames complementares para as Unidades de APS, em cada quadrante, com equipamentos próprios",
+        "actions": "1 – Adquirir aparelhos de eletrocardiograma, espirometria e outros que forem necessários para cada quadrante",
+        "monitoringIndicator": "Aparelhos adquiridos",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "≥1",
+        "unitOfMeasure": "Número",
+        "order": 49
+      }
+    ]
+  },
+  {
+    "directive": "ATENÇÃO BÁSICA",
+    "objective": "SAÚDE BUCAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "2 - Substituir os profissionais aposentados",
+        "metaDescription": "Número de profissionais nomeados / número de profissionais aposentados",
+        "actions": "0",
+        "monitoringIndicator": "2021",
+        "baselineIndicator": "Razão (1) - Razão",
+        "planTarget": "",
+        "unitOfMeasure": "",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Revisar as normativas da saúde bucal municipal adequando às realidades das normativas nacionais e estaduais",
+        "actions": "1 - Revisão do Protocolo Municipal de Saúde Bucal de dois em 2 anos",
+        "monitoringIndicator": "Protocolo Municipal de Saúde Bucal revisado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Revisar as normativas da saúde bucal municipal adequando às realidades das normativas nacionais e estaduais",
+        "actions": "2 - Revisão dos POP de 2 em dois anos, com as rotinas de biossegurançaseguindo a legislação vigente",
+        "monitoringIndicator": "POP Revisado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter os consultórios odontológicos em condições operacionais de funcionamento",
+        "actions": "1- Adquirir equipamentos e periféricos à medida da necessidade para manutenção dos serviços existentes e dos que estão para ser inaugurados além de garantir o serviço de manutenção;",
+        "monitoringIndicator": "Relatório de equipamentos adquiridos (anualmente)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter os consultórios odontológicos em condições operacionais de funcionamento",
+        "actions": "2 - Garantir insumos de boa qualidade e em quantidade suficiente para a manutenção dos serviços.",
+        "monitoringIndicator": "Relatório de equipamentos adquiridos (anualmente)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter os consultórios odontológicos em condições operacionais de funcionamento",
+        "actions": "3 - Garantir contrato de manutenção vigente e operante",
+        "monitoringIndicator": "Contrato de manutenção dos equipamentos odontológico vigente",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Realizar ações preventivas em saúde bucal e de promoção da saúde",
+        "actions": "1 - Todas unidades com programação anual de procedimentos coletivos em saúde bucal",
+        "monitoringIndicator": "Programação confeccionada semestralmente",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Realizar ações preventivas em saúde bucal e de promoção da saúde",
+        "actions": "2 - Comprar escovas, cremes dentais e fio dentais na quantidade adequada para ser distribuído (anualmente)",
+        "monitoringIndicator": "AF da compra das escovas",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Realizar ações preventivas em saúde bucal e de promoção da saúde",
+        "actions": "3 - Monitoramento quadrimestral das ações realizadas",
+        "monitoringIndicator": "Relatório de ações realizadas",
+        "baselineIndicator": "12 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Adequar as estruturas dos consultórios odondontológicos",
+        "actions": "1 - Levantamento de todas as necessidades dos consultórios",
+        "monitoringIndicator": "Relatório do levantamento",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Adequar as estruturas dos consultórios odondontológicos",
+        "actions": "2 - Adequar as deficiências encontradas",
+        "monitoringIndicator": "% das deficiências adequadas",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 11
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Monitorar as ações realizadas pelos profissionais e equipes de forma quadrimestral",
+        "actions": "1 - Fazer relatórios bimensais de feedback aos profissionais e equipes",
+        "monitoringIndicator": "Relatórios bimensais",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "24",
+        "unitOfMeasure": "Número",
+        "order": 12
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Monitorar as ações realizadas pelos profissionais e equipes de forma quadrimestral",
+        "actions": "2 - Confeccionar relatórios quadrimestrais para apresentação e transparência conforme LC 141",
+        "monitoringIndicator": "Relatórios quadrimestrais",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Transportar os pacientes com necessidades especiais utilizando a VAN adquirida via emenda impositiva",
+        "actions": "1 - Fazer parceria com o departamento de transportes da secretaria de saúde",
+        "monitoringIndicator": "% do número de pacientes com necessidades de transporte, devidamente transportados",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 14
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Atingir a meta do indicador do previne Brasil (Proporção de gestantes com atendimento odontológico realizado)",
+        "actions": "1 - Fazer as consultas das gestantes de modo presencial ou online, buscando atingir a meta.",
+        "monitoringIndicator": "% do número de gestantes com atendimento odontológico",
+        "baselineIndicator": "34.00 (2021) - Porcentagem",
+        "planTarget": "80%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 15
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Atingir a meta do indicador do previne Brasil (Proporção de gestantes com atendimento odontológico realizado)",
+        "actions": "2 - monitorar quadrimestralmente esse indicador",
+        "monitoringIndicator": "Relatórios quadrimestrais",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "3",
+        "unitOfMeasure": "Número",
+        "order": 16
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Promover levantamento epidemiológico no município",
+        "actions": "1- planejar a calibrar os profissionais para o levantamento",
+        "monitoringIndicator": "Reunião com os profissionais realizada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 17
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Promover levantamento epidemiológico no município",
+        "actions": "2 - realizar o levantamento epidemiológico utilizando o índice CPO-D para avaliação",
+        "monitoringIndicator": "Levantamento epidemiológico realizado",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Promover tratamento fora da unidade de saúde aos escolares de maior risco",
+        "actions": "1 - realizar tratamento restaurador atraumático (ART-TRA) nas escolas com maior CPO-D",
+        "monitoringIndicator": "Número de ARTs realizados / Número de crianças identificadas com necessidade",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 19
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Discutir resultados, processos de trabalho, rotinas de forma contínua.",
+        "actions": "1 - Instituir reuniões de forma quadrimestral",
+        "monitoringIndicator": "Número de reuniões realizadas",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 20
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Manutenção do quadro de profissionais respeitando as normas do Ministério da Saúde",
+        "actions": "1- Substituir profissionais que saírem por motivos diversos (aposentadoria, exoneração, etc)",
+        "monitoringIndicator": "Número de profissionais substituídos / número de profissionais realocados",
+        "baselineIndicator": "0 (2021) - Razão",
+        "planTarget": "1",
+        "unitOfMeasure": "razão",
+        "order": 21
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Adequar as estruturas dos consultórios odondontológicos",
+        "actions": "1 - Levantamento de todas as necessidades dos consultórios",
+        "monitoringIndicator": "Relatório do levantamento",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 22
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Adequar as estruturas dos consultórios odondontológicos",
+        "actions": "2 - Adequar as deficiências encontradas",
+        "monitoringIndicator": "% das deficiências adequadas",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 23
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Buscar parcerias para emendas parlamentares para equipar o CEO",
+        "actions": "1 - procurar os veradores para que destinem emendas ao CEO",
+        "monitoringIndicator": "Número de emendas conseguidas",
+        "baselineIndicator": "1.00 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 24
+      },
+      {
+        "metaNo": "15",
+        "metaDescription": "Compras de equipamentos e materiais para que o serviço não seja interrompido",
+        "actions": "1 - equipamentos e materiais necessários adquiridos de forma a respeitar a eficiciência, economia de escala e escopo",
+        "monitoringIndicator": "Listagem de materiais e equipamentos adquiridos (quadrimestral)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 25
+      },
+      {
+        "metaNo": "16",
+        "metaDescription": "Continuar atingindo as metas propostas pelo Ministério da Saúde para o CEO e Laboratório Regional de Prótese Dentária (LRPD)",
+        "actions": "1 - monitoramento mensal das metas por especialidade (consolidar por quadrimestre)",
+        "monitoringIndicator": "Relatório quadrimestral das metas do CEO e LRPD",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 26
+      },
+      {
+        "metaNo": "17",
+        "metaDescription": "Avaliar a possibilidade de instalar consultório da Unidade de Pronto Atendimento (UPA) para finais de semana",
+        "actions": "1 - confecionar estudo de viabilidade da instalação do consultório com impacto financeiro do deslocamento dos profissionais ou criação de cargo.",
+        "monitoringIndicator": "Estudo de viabilidade",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 27
+      },
+      {
+        "metaNo": "18",
+        "metaDescription": "Avaliar a possibilidade de incluir a Implantodontia no rol de procedimentos do CEO Varginha",
+        "actions": "1 - fazer análise de impacto financeiro da inserção da implantdodontia nas rotinas do CEO",
+        "monitoringIndicator": "Relatórios de viabilidade e impacto finaceiro",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 28
+      },
+      {
+        "metaNo": "19",
+        "metaDescription": "Avaliar a possibilidade de incluir a a rebilitação por prótese fixa no rol de procedimentos do CEO Varginha",
+        "actions": "1 - fazer análise de viabilidade e impacto financeiro da inserção da prótese fixa nas rotinas do CEO",
+        "monitoringIndicator": "Relatórios de viabilidade e impacto finaceiro",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 29
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Inserir rotinas de educação permanente aos profissionais com encontros semestrais",
+        "actions": "1 - cursos (em formato remoto ou presencial) das demandas levantadas com os profissionais",
+        "monitoringIndicator": "Número de cursos realizados",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 30
+      },
+      {
+        "metaNo": "21",
+        "metaDescription": "Discutir resultados, processos de trabalho, rotinas de forma contínua.",
+        "actions": "1 - Instituir reuniões de forma quadrimestral",
+        "monitoringIndicator": "Número de reuniões realizadas",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 31
+      },
+      {
+        "metaNo": "22",
+        "metaDescription": "Regulação informatizada ao CEO",
+        "actions": "1 - Informatizar a regulação de acesso às especialidades odontológicas com protocolo próprio",
+        "monitoringIndicator": "Protocolo de regulação criado e sendo utilizado pelas ESBs",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 32
+      },
+      {
+        "metaNo": "23",
+        "metaDescription": "Firmar a odontologia hospitalar no município com a parceria junto ao HBP",
+        "actions": "1 - manter profissionais no quadro de membros do núcleo de qualidade da odontologia hospitalar (NQOH)",
+        "monitoringIndicator": "Número de profissionais da rede municipal membros do NQOH",
+        "baselineIndicator": "3 (2021) - Número",
+        "planTarget": "3",
+        "unitOfMeasure": "Número",
+        "order": 33
+      }
+    ]
+  },
+  {
+    "directive": "ATENÇÃO BÁSICA",
+    "objective": "PICS",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "1-Participar de capacitações oferecidas pelo MS , SES e outros parceiros;",
+        "monitoringIndicator": "Participação nas capacitações / capacitações ofertadas (%)",
+        "baselineIndicator": "0 (100) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "%",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "2-Aumentar o número de Práticas ofertadas verificando o quadro funcional disponível para realização das PIC’S (ACS’s ,Enfermeiros,Farmacêuticos,Médicos e equipe",
+        "monitoringIndicator": "% de aumento do número de práticas ofertadas",
+        "baselineIndicator": "0 (50) - Porcentagem",
+        "planTarget": "50",
+        "unitOfMeasure": "%",
+        "order": 2
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "3-Fortalecer a implantação da Farmácia Viva conforme edital do SCTIE/MS Nº2 de 14 de Outubro de 2020;",
+        "monitoringIndicator": "Farmácia Viva implantada",
+        "baselineIndicator": "0 (1) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "4- Revisar o Plano de desenvolvimento municipal das PIC’s;",
+        "monitoringIndicator": "Plano Revisado",
+        "baselineIndicator": "0 (1) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "5- Regulamentar e ampliar o Centro Municipal de PIC’s;",
+        "monitoringIndicator": "Centro regulamentado e ampliado (projeto executado)",
+        "baselineIndicator": "0 (1) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Implantar novas práticas adequando ao período da pandemia COVID-19 e tratamentos complementares as sequelas pós COVID-19",
+        "actions": "6- Atualizar a lei municipal 6.467 de 24 de Julho de 2018;",
+        "monitoringIndicator": "Lei atualizada e publicada",
+        "baselineIndicator": "0 (1) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 6
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "SAÚDE MENTAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Construir sede própria do CAPS Adulto, de acordo com as diretrizes normativas e RDCs, já adaptado para CAPS III.",
+        "actions": "Captação de recurso para construção e licitação para execução da obra.",
+        "monitoringIndicator": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+        "baselineIndicator": "1.200,000,00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Construir sede própria do CAPS Álcool e Drogas de acordo com as diretrizes normativas e RDCs, já adaptado para CAPS ad III.",
+        "actions": "Captação de recurso para construção e licitação para execução da obra.",
+        "monitoringIndicator": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+        "baselineIndicator": "1.200,000,00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Construir sede própria do CAPS Infantil de acordo com as diretrizes normativas e RDCs.",
+        "actions": "Captação de recurso para construção e licitação para execução da obra.",
+        "monitoringIndicator": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+        "baselineIndicator": "1.200,000,00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 3
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "ATENDIMENTOS DE SAÚDE MENTAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Atualização do Protocolo de Saúde Mental",
+        "actions": "1 - Reunião com os profissionais buscando atualizar o protocolo de forma participativa dentro das normativas do MS",
+        "monitoringIndicator": "Protocolo atualizado e revisto anualmente",
+        "baselineIndicator": "0 (2021) - Não se aplica",
+        "planTarget": "4",
+        "unitOfMeasure": "Percentual",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Reorganizar o fluxo de atendimento de Psicologia",
+        "actions": "1 - Diminuição do tempo de espera de atendimento para a psiocologia",
+        "monitoringIndicator": "Relatório qaudrimestral da diferença entre o tempo de espera em 2021 e no período avaliado (2022-2025)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter as supervisões clinicas dos CAPS’s",
+        "actions": "1 - Contratação dos supervisores clínicos",
+        "monitoringIndicator": "Supervisores contratados para 100% dos CAPS",
+        "baselineIndicator": "R$ 255,000 (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Fortalecer e melhorar os matriciamentos em saúde mental",
+        "actions": "1 – promover maior participação dos servidotres da AB nas ações de matriciamento",
+        "monitoringIndicator": "% de trabalhadores solicitados que participaram das ações de matriciamento (quadrimestral)",
+        "baselineIndicator": "Sem custo (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Realização de duas capacitações por ano para os trabalhadores de saúde mental",
+        "actions": "1 – realizar atividades de educação 2 vezes ao ano.",
+        "monitoringIndicator": "Ações planejadas / Ações executadas",
+        "baselineIndicator": "1 (2021) - Razão",
+        "planTarget": "1",
+        "unitOfMeasure": "Razão",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Manter a oferta de estágio remunerado",
+        "actions": "Contratação de 8 estagiários para saúde mental",
+        "monitoringIndicator": "% de estagiários planejados x contratados",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100.00",
+        "unitOfMeasure": "Percentual",
+        "order": 6
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "QUALIFICAÇÃO DA SAÚDE MENTAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Qualificação do CAPS AD para CAPS AD III",
+        "actions": "1 – Requalificar para CAPS AD III",
+        "monitoringIndicator": "CAPS AD III requalificado e funcionando; habilitado",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Qualificação do CAPS Adulto para CAPS III",
+        "actions": "Requalificar para CAPS III",
+        "monitoringIndicator": "CAPS III requalificado e funcionando; habilitado",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Implantação de Centro de Convivência em parceria com órgãos públicos",
+        "actions": "1 – Criar centro de convivência em parceria (arte, cultura e geração de renda)",
+        "monitoringIndicator": "Centro criado (% do que planejado x o que foi criado)",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Habilitação de duas equipes especializadas em saúde mental",
+        "actions": "1 – Implantação e habilitação das equipes especializadas de saúde mental",
+        "monitoringIndicator": "Implantação e habilitação das equipes especializadas de saúde mental",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100.00",
+        "unitOfMeasure": "Percentual",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Nomeação de servidores efetivos, três enfermeiros e cinco técnicos de Enfermagem para CAPS ADIII 24 horas",
+        "actions": "1 – Nomear de servidores efetivos",
+        "monitoringIndicator": "Servidores efetivados (% de efetivados conforme planejamento)",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100.00",
+        "unitOfMeasure": "Percentual",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Pagamento de adicional aos funcionários lotados nos CAPS’s, melhorando dessa maneira o interesse de permanência dos servidores nos CAPS’s (30% valor do salário mínimo)",
+        "actions": "1 -Inluir pagamento adicional",
+        "monitoringIndicator": "Efetivo pagamento de adicional (100% do planejado)",
+        "baselineIndicator": "100.00 (2022) - Percentual",
+        "planTarget": "100.00",
+        "unitOfMeasure": "Percentual",
+        "order": 6
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "ATENDIMENTO ESPECIALIZADO",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Manter convênio com o Consórcio Intermunicipal de Saúde – CISSUL",
+        "actions": "1 – Manter convenio e pactuação com o CISSUL com cartela dos serviços ofertados de acordo com as necessidades da SEMUS",
+        "monitoringIndicator": "Convênio firmado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Ofertar consultas especializadas observando o caráter epidemiológico da população",
+        "actions": "1 – Atender as demandas da APS",
+        "monitoringIndicator": "% de demandas atendidas por serviços próprios ou contratados (relatório quadrimestral)",
+        "baselineIndicator": "- (2021) - número",
+        "planTarget": "12",
+        "unitOfMeasure": "número",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Organizar e estruturar o tratamento fora do domicílio TFD",
+        "actions": "1 – Estrutura do TFD reorganizada conforme necessidade",
+        "monitoringIndicator": "Estrutura publicizada com as devidas responsabilidades",
+        "baselineIndicator": "- (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Ampliar o número de cirurgias eletivas em parceria com Hospital Bom Pastor e Hospital Regional do Sul de Minas.",
+        "actions": "1 – estabelecer convênio para atender a demanda reprimida devido a Pandemia Coronavírus. Procedimentos cadastrados com Prioridade A assim que forem liberadas pelo órgão regulador.",
+        "monitoringIndicator": "Convênio estabelecido",
+        "baselineIndicator": "- (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Ampliar o serviço de próteses auditivas",
+        "actions": "1 – buscar ampliação do serviço com o trabalho da junta reguladora",
+        "monitoringIndicator": "% de aumento dos serviços",
+        "baselineIndicator": "- (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Habilitar Serviço de Cirurgia Bariátrica no Município de Varginha.",
+        "actions": "1 – Criar Grupo de Trabalho para estudo de viabilização do Serviço de Cirurgia Bariátrica no Município de Varginha.",
+        "monitoringIndicator": "Grupo de trabalho criado",
+        "baselineIndicator": "(2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "",
+        "order": 6
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Realizar pactuações para execução do serviço de cirurgia bariátrica",
+        "actions": "1 – Atendimento dos pacientes que necessitam do serviço, nos serviços pactuados por meio da PPI.",
+        "monitoringIndicator": "% dos pacientes que necessitam do serviço, nos serviços pactuados por meio da PPI (relatórios quadrimestrais)",
+        "baselineIndicator": "- (2021) - Percentual",
+        "planTarget": "90",
+        "unitOfMeasure": "Percentual",
+        "order": 7
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Credenciamento de Serviços de Oftalmologia para atendimento de Média e Alta Complexidade.",
+        "actions": "1 – Elaboração e apresentação do projeto de habilitação do serviço.",
+        "monitoringIndicator": "Projeto apresentado para apreciação",
+        "baselineIndicator": "(2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "",
+        "order": 8
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Realizar estudo para Credenciamento de Serviço de Alta Complexidade em Ortopedia Cirurgia e Traumatologia",
+        "actions": "1 – Criar Grupo de Trabalho para estudo de viabilização do Serviço de Alta Complexidade em Ortopedia Cirurgia e Traumatologia no Município de Varginha.",
+        "monitoringIndicator": "Projeto apresentado para apreciação",
+        "baselineIndicator": "(2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "",
+        "order": 9
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Aumentar o número de Consultas Médicas em especialidades;",
+        "actions": "1 – Aumentar as consultas nas especialidades com maior necessidade",
+        "monitoringIndicator": "% de aumento tendo como referência o ano de 2021",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "35",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Incrementar a atenção hospitalar à criança no município de Varginha",
+        "actions": "1 – Finalizar ala anexa ao Hospital Bom Pastor para melhor atenção aos quadros de urgência e emergência para o público infantil desafogando a UPA",
+        "monitoringIndicator": "Ala hospitalar da criança em funcionamento",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 11
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Incrementar as especialidades disponíveis para atendimento",
+        "actions": "1 – Estabelecer contratos/convênios para referência dos serviços especializados (oftalmologia, otorrinolaringologia e ortopedia);",
+        "monitoringIndicator": "% dos Contratos necessários, estabelecidos",
+        "baselineIndicator": "66% (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 12
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Melhorar a resolutividade da APS",
+        "actions": "1 – Realizar ações de matriciamento sistemático com as equipes de Atenção Primária à Saúde.",
+        "monitoringIndicator": "Número de ações de matriciamento realizadas (relatório quadrimestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 13
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "REGULAÇÃO, CONTROLE, AUDITORIA",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Realização de Auditorias nos Serviços Contratados visando Avaliar a Assistência prestada aos Usuários do SUS.",
+        "actions": "1 – Elaborar roteiro e realizar visitas de auditoria dos prestadores de Serviços contratados.",
+        "monitoringIndicator": "% dos prestadores de Serviços contratados auditados",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Rever todos os contratos pactuados com prestadores de Serviços.",
+        "actions": "1 – Criar grupo de trabalho para avaliação dos contratos firmados.",
+        "monitoringIndicator": "Grupo de trabalho criado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter todos os cadastros no Sistema Nacional de Estabelecimentos de Saúde atualizados anualmente (SCNES).",
+        "actions": "1 – Emissão de relatório / planilha com os registros atualizados e conferidos (mensais, com consolidação quadrimestral)",
+        "monitoringIndicator": "Relatórios emitidos (quadrimestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Realizar inserção informações nos sistemas oficiais (SIA, SIHD, CIHA, SCNES, FPO, BPA, APAC).",
+        "actions": "1 – Monitorar os lançamentos de dados no sistema, com relatórios mensais e consolidação quadrimestral",
+        "monitoringIndicator": "Relatórios emitidos (quadrimestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Conferência, e autorização de repasses dos Planos Operativos Assistenciais.",
+        "actions": "1 – Auditoria das contas apresentadas pelos prestadores",
+        "monitoringIndicator": "Relatório de autorização de pagamento após conferência",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "48",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Implantar sistema de distribuição de cotas de exames complementares através de sistema de gestão.",
+        "actions": "1 – Realizar a contratação de Sistema de Informatização para a Secretaria de Saúde para distribuir cotas digitalmente",
+        "monitoringIndicator": "Sistema implantado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Apresentação de relatórios de gestão por meio do sistema de Informação contratado e demais mecanismos de auditoria disponíveis.",
+        "actions": "1 – utilizar o sistema para gerar os relatórios assistenciais para conferência",
+        "monitoringIndicator": "Emissão de relatório quadrimestral.",
+        "baselineIndicator": "0 (2021) - número",
+        "planTarget": "12",
+        "unitOfMeasure": "número",
+        "order": 7
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Autorização de laudos de internação de Cirurgias Eletivas.",
+        "actions": "1 – Apresentação de relatórios de autorizações feitas via sistema SUSFácil.",
+        "monitoringIndicator": "Emissão de relatório quadrimestral.",
+        "baselineIndicator": "0 (2021) - número",
+        "planTarget": "12",
+        "unitOfMeasure": "número",
+        "order": 8
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Responder demandas administrativas e Judiciais enviadas pelas autoridades Públicas e PGM.",
+        "actions": "1 – Respostas dentro dos prazos pré estabelecidos.",
+        "monitoringIndicator": "% de demandas respondidas",
+        "baselineIndicator": "100 (2021) - Percentual",
+        "planTarget": "0",
+        "unitOfMeasure": "Percentual",
+        "order": 9
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Autorizar e Monitorar os recursos oriundos das PPI.",
+        "actions": "1 – Orientar e auditar dos processos de liberação de procedimentos.",
+        "monitoringIndicator": "Emissão de relatório quadrimestral.",
+        "baselineIndicator": "0 (2021) - número",
+        "planTarget": "12",
+        "unitOfMeasure": "número",
+        "order": 10
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Avaliar e autorizar exames de médica complexidade solicitados pela atenção Primária e Secundária.",
+        "actions": "1 – Avaliar os pedidos de exames e autorizar quando forem relacionados com a clínica do paciente",
+        "monitoringIndicator": "% de exames avaliados (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 11
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Promover a descentralização da emissão do Cartão Nacional de Saúde (Cartão SUS) por meio de cadastro na unidades de Saúde.",
+        "actions": "1 – Recadastramento e auditoria dos processos de emissão do cartão.",
+        "monitoringIndicator": "% de unidades ofertando a emissão do CNS",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "100,00",
+        "unitOfMeasure": "Percentual",
+        "order": 12
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Promover a transparência dos recursos aplicados nos prestadores hospitalares",
+        "actions": "1 – Implantar a prestação de contas quadrimestral dos prestadores hospitalares que recebem recursos SUS",
+        "monitoringIndicator": "Relatórios quadrimestrais apresentados ao conselho",
+        "baselineIndicator": "0 (2021) - número",
+        "planTarget": "12",
+        "unitOfMeasure": "número",
+        "order": 13
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Ampliar a oferta de exames complementares através do SUS, via laboratório municipal para as Unidades Básicas de Saúde",
+        "actions": "1 – Realizar estudo de viabilidade junto a técnicos do setor, diretoria da PHOMUV, CMSV, SRS, DRCAA, convidado externo (município com rede própria instalada)",
+        "monitoringIndicator": "Estudo de viabilidade realizado e apresentado junto ao CMSV",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Ampliar a oferta de exames complementares através do SUS, via laboratório municipal para as Unidades Básicas de Saúde",
+        "actions": "2 – Estudar a ampliação da estrutura do Laboratório Municipal, tanto de RH como insumos / equipamentos",
+        "monitoringIndicator": "Aumento do número de profissionais alocados para o setor (Laboratório Municipal)",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "80",
+        "unitOfMeasure": "Percentual",
+        "order": 15
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "FISIOTERAPIA",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Aumentar gradativamente o número de profissionais no Centro Municipal de Fisioterapia para atender a demanda reprimida.",
+        "actions": "1 – Nomear Técnicos de Nível Superior na área da saúde.",
+        "monitoringIndicator": "Fisioterapeutas nomeados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "5",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Aumentar gradativamente o número de profissionais no Centro Municipal de Fisioterapia para atender a demanda reprimida.",
+        "actions": "2 – Manter a parceria junto à Universidade para campo de estágio",
+        "monitoringIndicator": "Parceria mantida",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Capacitação contínua da equipe técnica especializada.",
+        "actions": "1 – Promover reuniões técnicas periódicas para discussão do processo de trabalho e temas de relevância.",
+        "monitoringIndicator": "Reuniões realizadas (1 por quadrimestre)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Capacitação contínua da equipe técnica especializada.",
+        "actions": "2 – Disponibilizar pessoal para realização de capacitação técnica promovida por outros órgãos, com o aval do Setor Administrativo/Financeiro.",
+        "monitoringIndicator": "Número de capacitações realizadas (sob demanda)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Prover equipamentos/insumos necessários para o bom desenvolvimento das ações da fisioterapia.",
+        "actions": "1 – Adquirir novos equipamentos.",
+        "monitoringIndicator": "Relatório de equipamentos adquiridos (semestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Prover equipamentos/insumos necessários para o bom desenvolvimento das ações da fisioterapia.",
+        "actions": "2 – Manter os equipamentos em bom estado de funcionamento e em quantidade suficiente.",
+        "monitoringIndicator": "Relatório de calibração dos equipamentos (semestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "3 – Prover equipamentos e materiais de consumo e permanentes necessários ao desenvolvimento das ações da fisioterapia.",
+        "actions": "Relação de insumos e equipamentos adquiridos (semestral)",
+        "monitoringIndicator": "0",
+        "baselineIndicator": "2021 (Número) - 8",
+        "planTarget": "Número",
+        "unitOfMeasure": "",
+        "order": 7
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Reduzir o tempo de espera dos pacientes para atendimento de fisioterapia.",
+        "actions": "1 – Aumentar o número de atendimentos através de estagiários do curso de Fisioterapia do UNIS, com supervisores de estágio.",
+        "monitoringIndicator": "Tempo de espera após início da atividade (relatório quadrimestral)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Capacitação de cuidadores de pacientes neurológicos (AVC, AVE, PC,etc).",
+        "actions": "1 – Promover palestras técnicas periódicas e temas de relevância para capacitar cuidadores de pacientes neurológicos",
+        "monitoringIndicator": "Número de palestras realizadas anualmente (1 por semestre)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Melhorar serviço de recepção.",
+        "actions": "1 – Equipe de 1 secretária e 2 estagiários Propac (um por turno).",
+        "monitoringIndicator": "Equipe atuando",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "3",
+        "unitOfMeasure": "Número",
+        "order": 10
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "UPA",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Conscientização dos funcionários para realizar as notificações dos eventos adversos",
+        "actions": "1 - Manter atualizado o cadastro no NOTIVISA;",
+        "monitoringIndicator": "Cadastro no NOTIVISA atualizado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Conscientização dos funcionários para realizar as notificações dos eventos adversos",
+        "actions": "2 - Promover a vigilância, notificação e investigação dos incidentes/eventos adversos ocorridos na instituição",
+        "monitoringIndicator": "Notificações constantes no sistema",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Conscientização dos funcionários para realizar as notificações dos eventos adversos",
+        "actions": "3 - Promover ações corretivas e preventivas para a segurança do paciente;",
+        "monitoringIndicator": "Ações realizadas (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Conscientização dos funcionários para realizar as notificações dos eventos adversos",
+        "actions": "4 - Promover educação continuada específicas para a segurança dos pacientes.",
+        "monitoringIndicator": "Ações realizadas (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "1 - Implementar Gestão de Riscos Assistenciais em todos os pacientes atendidos na Unidade de Pronto Atendimento – UPA;",
+        "monitoringIndicator": "Gestão de riscos implantado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "2 - Adquirir pulseira para avaliação dos riscos assistenciais;",
+        "monitoringIndicator": "Pulseira adquirida e implantada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "3 - Realizar avaliação permanente e proativa dos riscos em todas as unidades assistenciais;",
+        "monitoringIndicator": "Ações realizadas (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "4 - Reorganizar e reorientar as práticas de monitoramento e investigação dos eventos adversos;",
+        "monitoringIndicator": "% de eventos adversos investigados",
+        "baselineIndicator": "100% (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 8
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "5 - Atualizar os protocolos de segurança do paciente anualmente ou quando surgir alterações especificas;",
+        "monitoringIndicator": "Número de atualizações",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de segurança do paciente",
+        "actions": "6 - Elaborar ações preventivas e corretivas como foco na melhoria dos processos assistenciais.",
+        "monitoringIndicator": "Ações realizadas (relatórios quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter servidores exclusivos para o desenvolvimento dos serviços de infecção hospitalar",
+        "actions": "1 - Realizar investigação epidemiológica de surtos e implantar medidas de controle;",
+        "monitoringIndicator": "% de surtos investigados",
+        "baselineIndicator": "100% (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 11
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "% de controle das infecções nas áreas da instituição",
+        "monitoringIndicator": "100%",
+        "baselineIndicator": "2021 (Porcentagem) - 100%",
+        "planTarget": "Porcentagem",
+        "unitOfMeasure": "",
+        "order": 12
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "3 - Promover a implementação e o fortalecimento dos programas de prevenção e controle de IRAS, em todas as unidades assistenciais;",
+        "monitoringIndicator": "Programa implementado",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "4 - Implementar às diretrizes nacionais e os protocolos de prevenção e controle de infecção relacionada a assistência a saúde. Prevenção de Pneumonia, Infecção do Trato Urinário e Infecção da Corrente Sanguínea;",
+        "monitoringIndicator": "Diretrizes implementadas",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "5 - Reduzir as incidências das IRAS na instituição;",
+        "monitoringIndicator": "% de diminuição de IRAS",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "80%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 15
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "6 - Prevenir e controlar a disseminação de microrganismos multirresistentes (MoM);",
+        "monitoringIndicator": "Relatório de controle de MoM (semestral)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 16
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "2 - Manter o controle das infecções em todas as áreas da instituição;",
+        "actions": "7 - Promover a educação e a qualificação em prevenção e controle de infecções para a equipe multiprofissional.",
+        "monitoringIndicator": "Ações realizadas (relatórios quadrimestrais)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 17
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Automatizar os atendimentos/ rotinas prestadas aos pacientes com a implantação do prontuário eletrônico",
+        "actions": "1 - Solicitar à empresa de informática a disponibilização do programa para ser usado em Tablet, visando a otimização do serviço, pois em alguns setores da Unidade o programa será utilizado somente para checar os procedimentos realizados, visto que não temos espaço físico para comportar computadores desktop.",
+        "monitoringIndicator": "Programa disponibilizado e instalado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Automatizar os atendimentos/ rotinas prestadas aos pacientes com a implantação do prontuário eletrônico",
+        "actions": "2 - Solicitar capacitação da referida empresa para equipe;",
+        "monitoringIndicator": "Capacitação realizada",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 19
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Automatizar os atendimentos/ rotinas prestadas aos pacientes com a implantação do prontuário eletrônico",
+        "actions": "3 - Elaborar POPs das rotinas",
+        "monitoringIndicator": "POP confeccionado",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 20
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar o Sistema de Gestão de Documentos para controle e segurança dos documentos da Unidade",
+        "actions": "1 - Compilar todos os documentos da Unidade;",
+        "monitoringIndicator": "Documentos compilados",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 21
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar o Sistema de Gestão de Documentos para controle e segurança dos documentos da Unidade",
+        "actions": "2 - Padronizar os modelos para revisão;",
+        "monitoringIndicator": "Modelos padronizados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 22
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar o Sistema de Gestão de Documentos para controle e segurança dos documentos da Unidade",
+        "actions": "3 - Definir os servidores com permissão para acesso e alterações;",
+        "monitoringIndicator": "Servidores definidos (relatório)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 23
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar o Sistema de Gestão de Documentos para controle e segurança dos documentos da Unidade",
+        "actions": "4 - Migrar os documentos para “nuvem”.",
+        "monitoringIndicator": "Documentos migrados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 24
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Elaborar o Plano de Combate à Incêndio com AVCB para regularizar a situação da Unidade junto a VISA",
+        "actions": "1 - Solicitar ao Setor de Planejamento profissional capacitado para elaboração do plano;",
+        "monitoringIndicator": "Plano elaborado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 25
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Elaborar o Plano de Combate à Incêndio com AVCB para regularizar a situação da Unidade junto a VISA",
+        "actions": "2 - Solicitar visita do Corpo de Bombeiros para Emissão do AVC;",
+        "monitoringIndicator": "Visita do Corpo de Bombeiros",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 26
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Elaborar o Plano de Combate à Incêndio com AVCB para regularizar a situação da Unidade junto a VISA",
+        "actions": "3 - Enviar à VISA o plano elaborado.",
+        "monitoringIndicator": "Plano enviado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 27
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Adequar o quadro de servidores dos setores",
+        "actions": "1 - Contratação/nomeação/ remanejamento de 03 (três) farmacêuticos para atender a Deliberação nº 001 de 20 de janeiro de 2017;",
+        "monitoringIndicator": "Profissionais alocados na UPA (farmacêuticos)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "3",
+        "unitOfMeasure": "Número",
+        "order": 28
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Adequar o quadro de servidores dos setores",
+        "actions": "2 - Contratação/nomeação/ remanejamento de 04 Oficiais Administrativos para cobrir setores de Farmácia e Arquivo, em substituição aos servidores que foram exonerados/transferidos;",
+        "monitoringIndicator": "Profissionais alocados na UPA (oficiais administrativos)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 29
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Adequar o quadro de servidores dos setores",
+        "actions": "3 - Contratação/nomeação/ remanejamento de 02 Bioquímicos (01 para completar o quadro do Laboratório, devido a grande demanda de exames e 01 para substituir férias da equipe do Laboratório e Farmácia",
+        "monitoringIndicator": "Profissionais alocados na UPA (bioquímicos)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 30
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Adequar o quadro de servidores dos setores",
+        "actions": "4 - Contratação/nomeação de 02 Assistentes Sociais para prestar assistência aos pacientes.",
+        "monitoringIndicator": "Profissionais alocados na UPA (assistentes sociais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 31
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Otimizar os atendimentos da Unidade para os pacientes que não podem ser locomovidos",
+        "actions": "1 - Adquirir aparelho de rx portátil",
+        "monitoringIndicator": "Aparelho adquirido",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 32
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Construir o Centro de Estudos",
+        "actions": "1 - Solicitar ao Setor de Planejamento profissional capacitado para elaboração de Projeto Arquitetônico e Planilha de Gastos de Materiais;",
+        "monitoringIndicator": "Projeto arquitetônico confeccionado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 33
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Construir o Centro de Estudos",
+        "actions": "2 - Realizar cotação de materiais e mão-de-obra;",
+        "monitoringIndicator": "Cotações levantadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 34
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Construir o Centro de Estudos",
+        "actions": "3 - Realizar Termo de Referência licitação do serviço.",
+        "monitoringIndicator": "Edital publicado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 35
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Adequar a estrutura física reformando o almoxarifado",
+        "actions": "1 - Solicitar ao Setor de Planejamento profissional capacitado para elaboração de Projeto Arquitetônico e Planilha de Gastos de Materiais;",
+        "monitoringIndicator": "Projeto arquitetônico confeccionado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 36
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Adequar a estrutura física reformando o almoxarifado",
+        "actions": "2 - Realizar cotação de materiais e mão-de-obra;",
+        "monitoringIndicator": "Cotações levantadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 37
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Adequar a estrutura física reformando o almoxarifado",
+        "actions": "3 - Realizar Termo de Referência licitação do serviço.",
+        "monitoringIndicator": "Edital publicado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 38
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Adequar a estrutura física reformando a recepção",
+        "actions": "1 - Solicitar ao Setor de Planejamento profissional capacitado para elaboração de Projeto Arquitetônico e Planilha de Gastos de Materiais;",
+        "monitoringIndicator": "Projeto arquitetônico confeccionado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 39
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Adequar a estrutura física reformando a recepção",
+        "actions": "2 - Realizar cotação de materiais e mão-de-obra;",
+        "monitoringIndicator": "Cotações levantadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 40
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Adequar a estrutura física reformando a recepção",
+        "actions": "3 - Realizar Termo de Referência licitação do serviço.",
+        "monitoringIndicator": "Edital publicado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 41
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Adequar a estrutura física reformando o setor administrativo",
+        "actions": "1 - Solicitar ao Setor de Planejamento profissional capacitado para elaboração de Projeto Arquitetônico e Planilha de Gastos de Materiais;",
+        "monitoringIndicator": "Projeto arquitetônico confeccionado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 42
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Adequar a estrutura física reformando o setor administrativo",
+        "actions": "2 - Realizar cotação de materiais e mão-de-obra;",
+        "monitoringIndicator": "Cotações levantadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 43
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Adequar a estrutura física reformando o setor administrativo",
+        "actions": "3 - Realizar Termo de Referência licitação do serviço.",
+        "monitoringIndicator": "Edital publicado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 44
+      }
+    ]
+  },
+  {
+    "directive": "MÉDIA E ALTA COMPLEXIDADE",
+    "objective": "HOSPITAL BOM PASTOR",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Adequar os equipamentos para prover melhores condições de tratamento aos pacientes",
+        "actions": "1 - Adquirir acelerador linear para radioterapia para substituir o obsoleto",
+        "monitoringIndicator": "Acelerador adquirido",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Adequar a estrutura para prover melhores condições de trabalho e de tratamento aos pacientes",
+        "actions": "1 -Reformar o Centro de diagnósticos",
+        "monitoringIndicator": "Centro reformado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Adequar a estrutura para prover melhores condições de trabalho e de tratamento aos pacientes",
+        "actions": "2 - Reformar o Centro Cirúrgico",
+        "monitoringIndicator": "Centro reformado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Adequar a estrutura para prover melhores condições de trabalho e de tratamento aos pacientes",
+        "actions": "3 - Reformar os postos de internação, atendimento e ambulatório",
+        "monitoringIndicator": "Postos reformados",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Ampliar estrutura para prover melhor ambiência",
+        "actions": "1 - Construir nova área de material esterilizado",
+        "monitoringIndicator": "Área construída",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Adequar a estrutura administrativa",
+        "actions": "1 - Promover reforma administrativa, e operacional com finalidade de adequar o sistema à realidade exigida pela demanda",
+        "monitoringIndicator": "Reforma realizada",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Tornar o prédio mais acessível devido à sua ampliação",
+        "actions": "1 - Adquirir um elevador de pessoas",
+        "monitoringIndicator": "Elevador adquirido",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Utilizar àreas administrativas próprias, deixando de alugar espaços de terceiros",
+        "actions": "1 - Construção de áreas administrativas dotas de vestiários gerais",
+        "monitoringIndicator": "Área construída",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Expansão de programas do hospital",
+        "actions": "1 - Buscar a expansão do programa de atendimento domiciliar (PAD) junto ao Hospital Regional do Sul de Minas (HRSM)",
+        "monitoringIndicator": "Serviço expandido",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Ampliar o escopo de atuação do hospital na alta complexidade",
+        "actions": "1 - Construir mais 10 leitos de UTI",
+        "monitoringIndicator": "Leitos construídos",
+        "baselineIndicator": "10 (2021) - Número",
+        "planTarget": "10",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Ampliar o acesso para pediatria no hospital",
+        "actions": "1 – Finalizar a ala destinada ao atendimento pediátrico",
+        "monitoringIndicator": "Ala finalizada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 11
+      }
+    ]
+  },
+  {
+    "directive": "ASSISTÊNCIA FARMACÊUTICA",
+    "objective": "QUALIFICAÇÃO DA FARMÁCIA",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Garantir o acesso da população a medicamentos essenciais (básicos) com qualidade e segurança.",
+        "actions": "1 - Solicitar a aquisição de medicamentos básicos e essenciais de acordo com a Rename e legislações vigentes",
+        "monitoringIndicator": "% dos medicamentos básicos adquiridos",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Garantir o acesso da população a medicamentos essenciais (básicos) com qualidade e segurança.",
+        "actions": "2 - Abastecer a rede municipal (farmácia) de saúde medicamentos básicos, essenciais e insumos que cabem à Assistência Farmacêutica",
+        "monitoringIndicator": "% das farmácias abastecidas com todos os medicamentos e insumos",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Adoção de Relação de Medicamentos Essenciais.",
+        "actions": "1 - Criação da Relação Municipal de Medicamentos Essenciais, com revisão permanente",
+        "monitoringIndicator": "Remume criado (revisões semestrais)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "8.00",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Melhorar o controle de estoque de medicamentos no CAF e unidades de Saúde",
+        "actions": "1 - Implantar a gestão de estoque nas farmácias, através de código de barras evitando perdas de medicamentos por prazo de validade e lotes específicos.",
+        "monitoringIndicator": "% de farmácias com gestão de estoque implantada",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 4
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Melhorar o controle de estoque de medicamentos no CAF e unidades de Saúde",
+        "actions": "Promover a capacitação dos envolvidos",
+        "monitoringIndicator": "1 - instituir momentos de capacitação aos profissionais da Assistência Farmacêutica (AF)",
+        "baselineIndicator": "% de profissionais capacitados (0.00) - 2021",
+        "planTarget": "Porcentagem",
+        "unitOfMeasure": "100%",
+        "order": 5
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Promover a o uso racional de medicamentos com a implantação da atenção farmacêutica nas Unidades de Saúde.",
+        "actions": "1 - Criar e estruturar a Atenção Farmacêutica nas Unidades Convencionais e Saúde da Família",
+        "monitoringIndicator": "% de unidade com atenção farmacêutica instituída",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 6
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Promover a o uso racional de medicamentos com a implantação da atenção farmacêutica nas Unidades de Saúde.",
+        "actions": "2 - Nomear e implantar o auxiliar de farmácia no âmbito de apoio para outra atividades. Criar estrutura adequada para a farmácias e consultório farmacêutico",
+        "monitoringIndicator": "Número de auxiliares nomeados",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "11.00",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Promover a o uso racional de medicamentos com a implantação da atenção farmacêutica nas Unidades de Saúde.",
+        "actions": "3 - Elaborar protocolos e parâmetros para farmácia clínica no âmbito municipal",
+        "monitoringIndicator": "Protocolo confeccionado",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1.00",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Promoção de regulação sanitária dos medicamentos",
+        "actions": "1 - Organização das atividades de vigilância sanitária de medicamentos",
+        "monitoringIndicator": "% das farmácias municipais com alvará da VISA",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100.00",
+        "unitOfMeasure": "Porcentagem",
+        "order": 9
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Retomar a atuação da comissão de Farmácia e Terapêutica",
+        "actions": "1 - Realizar as reuniões períodicas conforme cronograma anual",
+        "monitoringIndicator": "Cronograma anual das reuniões e atas das mesmas",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1.00",
+        "unitOfMeasure": "Número",
+        "order": 10
+      }
+    ]
+  },
+  {
+    "directive": "VIGILÂNCIA EM SAÚDE",
+    "objective": "VIGILÂNCIA EM SAÚDE/ EPIDEMIOLÓGICA/ SITUAÇÃO DE SAÚDE",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Cumprir as metas das ações pactuadas pelo Setor de Vigilância epidemiológica nos diversos programas: Ministério da Saúde/ MS - Secretaria Estadual de Saúde/SES e determinações municipais.",
+        "actions": "1 - Alcançar o cumprimento das metas pactuadas em todos os programas Federal e Estadual e Municipal.",
+        "monitoringIndicator": "% das metas alcançadas",
+        "baselineIndicator": "80 (2021) - Porcentagem",
+        "planTarget": "90%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Cumprir as metas das ações pactuadas pelo Setor de Vigilância epidemiológica nos diversos programas: Ministério da Saúde/ MS - Secretaria Estadual de Saúde/SES e determinações municipais.",
+        "actions": "2 - Notificar, digitar e encerrar oportunamente, no Sistema de Informação de Agravos de Notificação (SINAN), as doenças, os agravos e os eventos em saúde pública de notificação compulsória",
+        "monitoringIndicator": "% das doenças, agravos e eventos de notificação compulsória encerrados oportunamente",
+        "baselineIndicator": "75 (2021) - Porcentagem",
+        "planTarget": "80%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 2
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Cumprir as metas das ações pactuadas pelo Setor de Vigilância epidemiológica nos diversos programas: Ministério da Saúde/ MS - Secretaria Estadual de Saúde/SES e determinações municipais.",
+        "actions": "3 - Investigar e encerrar as pandemias, epidemias e surtos de Doenças Transmissíveis e Imunopreveníveis.",
+        "monitoringIndicator": "% das pandemias, epidemias e surtos de doenças Transmissíveis e Imunopreveníveis.",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 3
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Viabilizar a educação permanente da Atenção Primária de Saúde - APS para a execução das rotinas de VS na sua prática cotidiana.",
+        "actions": "1 - Capacitação dos coordenadores da Atenção primária em ações de vigilância epidemiológica e atualização das Portarias que determinam as doenças e agravos de Notificação Compulsória.",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Viabilizar a educação permanente da Atenção Primária de Saúde - APS para a execução das rotinas de VS na sua prática cotidiana.",
+        "actions": "2 - Capacitação dos Téc. de enfermagem ACS e ACE.",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Viabilizar a educação permanente da Atenção Primária de Saúde - APS para a execução das rotinas de VS na sua prática cotidiana.",
+        "actions": "3 - Capacitação das referências hospitalares laboratórios públicos e particulares.",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Investigar e encerrar oportunamente todos os casos de Doenças Transmissíveis de acordo com o prazo de encerramento para cada agravo incluindo os casos de epizootias, surtos, epidemias e pandemias.",
+        "actions": "1 - Encerrar os casos notificados de doenças transmissíveis por quadrimestre.",
+        "monitoringIndicator": "% de casos notificados, encerrados",
+        "baselineIndicator": "80 (2021) - Porcentagem",
+        "planTarget": "80",
+        "unitOfMeasure": "Porcentagem",
+        "order": 7
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Investigar e encerrar oportunamente todos os casos de Doenças Transmissíveis de acordo com o prazo de encerramento para cada agravo incluindo os casos de epizootias, surtos, epidemias e pandemias.",
+        "actions": "2 - Investigar e encerrar casos ocorridos nas pandemias, epidemias e surtos de Doenças Transmissíveis e Imunopreveníveis.",
+        "monitoringIndicator": "% de casos investigados e encerrados",
+        "baselineIndicator": "70 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 8
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Investigar e encerrar oportunamente todos os casos de Doenças Transmissíveis de acordo com o prazo de encerramento para cada agravo incluindo os casos de epizootias, surtos, epidemias e pandemias.",
+        "actions": "3 - Investigar e encerrar oportunamente os surtos notificados.",
+        "monitoringIndicator": "% de casos investigados e encerrados",
+        "baselineIndicator": "95 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 9
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Investigar e encerrar oportunamente todos os casos de Doenças Transmissíveis de acordo com o prazo de encerramento para cada agravo incluindo os casos de epizootias, surtos, epidemias e pandemias.",
+        "actions": "4 - Acompanhar a liberação de laudos no GAL para o encerramento oportuno das fichas de doenças transmissíveis.",
+        "monitoringIndicator": "% de casos investigados e encerrados",
+        "baselineIndicator": "95 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 10
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Participação da comissão para a definição e integração do território de saúde assim que criada.",
+        "actions": "1 - Contribuir com a comissão com dados epidemiológicos por bairro, levantando a situação quanto aos agravos de notificação.",
+        "monitoringIndicator": "Comissão criada com particpação da epidemiologia",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 11
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Digitar no Sistema Nacional de Agravos de Notificação (SINAN) os agravos de notificação compulsória, observando o prazo de encerramento",
+        "actions": "1 - Registrar diariamente no Banco de Dados, as notificações dos agravos de notificação compulsória ou notificação negativa conforme semanas epidemiológicas.",
+        "monitoringIndicator": "% das notificações registradas no sistema",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 12
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Realizar coleta de amostra biológica (sangue, soro) para todo caso suspeito de doença exantemática (sarampo e rubéola).",
+        "actions": "1 - Encerrar todo caso suspeito de doença exantemática (sarampo e rubéola) por critério de laboratório",
+        "monitoringIndicator": "% de encerramento por critério laboratorial",
+        "baselineIndicator": "80 (2021) - Porcentagem",
+        "planTarget": "80",
+        "unitOfMeasure": "Porcentagem",
+        "order": 13
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Realizar coleta de amostra biológica (sangue, soro) para todo caso suspeito de doença exantemática (sarampo e rubéola).",
+        "actions": "2 - Casos suspeitos notificados de sarampo/rubéola no mesmo local e período, investigados laboratorialmente",
+        "monitoringIndicator": "% de casos suspeitos notificados e investigados laboratorialmente",
+        "baselineIndicator": "95 (2021) - Porcentagem",
+        "planTarget": "95",
+        "unitOfMeasure": "Porcentagem",
+        "order": 14
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Promover a coleta das amostras clínicas e bromatológicas para surto de Doenças de Transmissão Hídrica/Alimentar (DTA), Diarreias Agudas (DDA) e Hepatite A.",
+        "actions": "1 - Notificar de imediato a ocorrência de surto.",
+        "monitoringIndicator": "% de surtos identificados",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 15
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Promover a coleta das amostras clínicas e bromatológicas para surto de Doenças de Transmissão Hídrica/Alimentar (DTA), Diarreias Agudas (DDA) e Hepatite A.",
+        "actions": "2 - Coletar e envio oportuno de amostra para a FUNED. Integrar: Vigilância Sanitária, Ambiental e Atenção Básica. Registrndo o surto no SINAN",
+        "monitoringIndicator": "% de surtos notificados, investigados e encerrados no SINAN",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 16
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Notificar semanalmente todo caso de Doença Diarreica Aguda (MDDA).",
+        "actions": "1 - Notificar e informar semanalmente a ocorrência de diarreias pelas unidades de saúde e demais fontes notificadoras com reforço das orientações das medidas higiênicas e sanitárias visando a prevenção das DDA.",
+        "monitoringIndicator": "% de envio semanal em Excel do Formulário de Monitorização das Doenças Diarreicas Agudas – MDDA.",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 17
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Desenvolver ações voltadas para o controle de transmissão do vírus da AIDS/Hepatites B, C e Sífilis.",
+        "actions": "1 - Planejar junto com SAE, CTA e Atenção Básica os fluxos e protocolos para a realização dos Testes Rápidos .",
+        "monitoringIndicator": "% das fichas dos agravos citados, digitadas",
+        "baselineIndicator": "95 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 18
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Desenvolver ações voltadas para o controle de transmissão do vírus da AIDS/Hepatites B, C e Sífilis.",
+        "actions": "2 - Elaborar Protocolo para atender os Acidentes com Material Biológico.",
+        "monitoringIndicator": "Protocolo elaborado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 19
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Desenvolver ações voltadas para o controle de transmissão do vírus da AIDS/Hepatites B, C e Sífilis.",
+        "actions": "3 - Capacitar os profissionais que atuam nas Atenção Primária para a realização dos Testes Rápidos para HIV/Hepatites Virais e Sífilis as ISTS.",
+        "monitoringIndicator": "% de unidades realizando testagem",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 20
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Manter o Comitê de Mortalidade Materno, Fetal e Infantil atualizado e funcionando.",
+        "actions": "1 - Reativar as reuniões presenciais, após controle da Pandemia do COVID-19",
+        "monitoringIndicator": "Número de reuniões realizadas (mensais)",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "48",
+        "unitOfMeasure": "Número",
+        "order": 21
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Implementar ações do Programa de Combate a Tuberculose seguindo o Protocolo Clínico.",
+        "actions": "1 - Capacitar os profissionais de saúde para o diagnóstico precoce de TB.",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 22
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Implementar ações do Programa de Combate a Tuberculose seguindo o Protocolo Clínico.",
+        "actions": "2 - Descentralizar o atendimento para toda a rede assistencial de saúde.",
+        "monitoringIndicator": "% de unidades realizando atendimento",
+        "baselineIndicator": "60 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 23
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Monitorar os contatos intradomiciliares dos casos novos de Hanseníase diagnosticados no ano vigente. Tratar todo caso novo de HAN",
+        "actions": "1 - Capacitar os profissionais da Atenção Primária para realizar avaliação clínica dos contatos",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 24
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Monitorar os contatos intradomiciliares dos casos novos de Hanseníase diagnosticados no ano vigente. Tratar todo caso novo de HAN",
+        "actions": "2 - Divulgar informações acerca dos sinais e sintomas da hanseníase nas comunidades",
+        "monitoringIndicator": "Ações de divulgação (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 25
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Monitorar os contatos intradomiciliares dos casos novos de Hanseníase diagnosticados no ano vigente. Tratar todo caso novo de HAN",
+        "actions": "3 - Realizar a alimentação do Sistema de Informação – SINAN HAN, por meio do boletim mensal.",
+        "monitoringIndicator": "% dos contatos identificados",
+        "baselineIndicator": "90 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 26
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Monitorar os contatos intradomiciliares dos casos novos de Hanseníase diagnosticados no ano vigente. Tratar todo caso novo de HAN",
+        "actions": "4 - Ofertar, supervisionar, monitorar a dose mensal, conforme cada caso.",
+        "monitoringIndicator": "% de cura dos novos casos",
+        "baselineIndicator": "90 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 27
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Manutenção da vigilância da Meningite Bacteriana",
+        "actions": "1 - Coletar amostras para confirmação",
+        "monitoringIndicator": "% casos confirmados com critério laboratorial no período",
+        "baselineIndicator": "90 (2021) - Porcentagem",
+        "planTarget": "90",
+        "unitOfMeasure": "Porcentagem",
+        "order": 28
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Elaborar o Plano Municipal para credenciar os Serviços de Atenção especializada como Serviços de Atenção Especializada Ampliados (SAE-AMPLIADO)",
+        "actions": "1 - Elaborar o Projeto junto com a equipe da Policlínica Central - SAE/CTA.",
+        "monitoringIndicator": "Projeto elaborado e encaminhado para a Superintendência Regional de Saúde/SES",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 29
+      },
+      {
+        "metaNo": "15",
+        "metaDescription": "Elaborar o Plano de Contingência Municipal das Doenças Transmitidas pelo Aedes /2021-2022",
+        "actions": "1 - Reativer o comitê Comitê Municipal de Enfrentamento às Arboviroses com elaboração do Projeto junto com as equipes: V. Ambiental, UPA, Hospitais e outros. Encaminhar ao conselho municipal.",
+        "monitoringIndicator": "Projeto elaborado e encaminhado para a Superintendência Regional de Saúde/SES",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 30
+      },
+      {
+        "metaNo": "16",
+        "metaDescription": "Elaborar o Plano Municipal de Contingência, do Óbito 2021-2022 Infecção Humana pelo SARS - COV2 (Doença pelo Coronavírus COVID -19)",
+        "actions": "1 - atualizar o plano para os anos susequentes, se necessários",
+        "monitoringIndicator": "Plano atualizado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 31
+      },
+      {
+        "metaNo": "17",
+        "metaDescription": "Criar o Serviço de Verificação de Óbito - SVO",
+        "actions": "1 - Adequar a implantação do Serviço de Verificação de Óbito – SVO / Microrregional.",
+        "monitoringIndicator": "SVO implantado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 32
+      },
+      {
+        "metaNo": "17",
+        "metaDescription": "Criar o Serviço de Verificação de Óbito - SVO",
+        "actions": "2 - Executar a verificação de óbitos não violentos, mal definidos na Microrregião Varginha.",
+        "monitoringIndicator": "% dos óbitos com causas mal definidas",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "5",
+        "unitOfMeasure": "Porcentagem",
+        "order": 33
+      },
+      {
+        "metaNo": "18",
+        "metaDescription": "Organizar junto com o Setor de Atenção Básica, Saúde Mental, Centro de Fisioterapia, equipes para compor o quadro de atendimento Pós COVID-19.",
+        "actions": "1 - Organizar equipe multiprofissional para atender as demandas. Prever local para atendimento. Elaborar plano de ação, protocolos e fluxos para o alinhamento e uniformizar o atendimento, junto a Rede Básica de Saúde.",
+        "monitoringIndicator": "Serviço implantado e funcionando",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 34
+      },
+      {
+        "metaNo": "19",
+        "metaDescription": "Realizar Campanhas de Vacinação Humana.",
+        "actions": "1 - Realizar as campanhas de vacinação e as ações de rotina com garantia de logística/ insumos.",
+        "monitoringIndicator": "% de campanhas realizadas",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 35
+      },
+      {
+        "metaNo": "19",
+        "metaDescription": "Realizar Campanhas de Vacinação Humana.",
+        "actions": "2 - Gerar os relatórios de doses aplicadas.",
+        "monitoringIndicator": "Relatórios gerados (quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 36
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Alcançar as metas das Campanhas de vacinação e rotina realizadas conforme o Programa Nacional de Imunizações (PNI).",
+        "actions": "1 - Monitorar a cobertura vacinal, com ênfase na prevenção. e controle das doenças imunopreveníveis, com todas as vacinas do calendário básico, visando atingir a cobertura vacinal, conforme determina Ministério da Saúde.",
+        "monitoringIndicator": "Relatórios de monitoramento gerados (quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 37
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Alcançar as metas das Campanhas de vacinação e rotina realizadas conforme o Programa Nacional de Imunizações (PNI).",
+        "actions": "2 - Busca ativa de faltosos.",
+        "monitoringIndicator": "Relatório de busca de faltosos (quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 38
+      },
+      {
+        "metaNo": "21",
+        "metaDescription": "Avaliar a ocorrência de eventos adversos pós-vacinação/EAPV.",
+        "actions": "1 - . Investigar e monitorar os casos de eventos adversos pós -vacinação.",
+        "monitoringIndicator": "% das fichas de notificação de eventos adversos pós-vacinação com preenchimento completo.",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 39
+      },
+      {
+        "metaNo": "22",
+        "metaDescription": "Digitar no SI-PNI e no Prontuário Eletrônico a do cidadão, todas as campanhas e todas as doses de imunobiológicos aplicados.",
+        "actions": "1 - Digitar diariamente no SI-PNI/WEB todas as doses de imunobiológicos aplicadas.",
+        "monitoringIndicator": "% das bases de dados do SI-PNI/Campanha encaminhadas mensalmente para os Registros de Saúde/SRS",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 40
+      },
+      {
+        "metaNo": "22",
+        "metaDescription": "Digitar no SI-PNI e no Prontuário Eletrônico a do cidadão, todas as campanhas e todas as doses de imunobiológicos aplicados.",
+        "actions": "2 - Digitar diariamente no PEC/eSUS todas as doses de imunobiológicos aplicadas.",
+        "monitoringIndicator": "% das doses aplicadas digitadas no PEC",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 41
+      },
+      {
+        "metaNo": "23",
+        "metaDescription": "Ampliar o número de salas de vacinação nas UBS e horário de funcionamento, com insumos e equipamentos adequados",
+        "actions": "1 - Alterar o horário de funcionamento, com atendimento no horário do almoço Facilitar o acesso do usuário com abertura no horário do almoço e/ou estender no final da tarde.",
+        "monitoringIndicator": "Número de salas de vacina com horário ampliado",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 42
+      },
+      {
+        "metaNo": "23",
+        "metaDescription": "Ampliar o número de salas de vacinação nas UBS e horário de funcionamento, com insumos e equipamentos adequados",
+        "actions": "2 - manutenção do funcionamento das salas de vacina com insumos e equipamentos adequados",
+        "monitoringIndicator": "% das salas de Vacina funcionando",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 43
+      },
+      {
+        "metaNo": "24",
+        "metaDescription": "Monitorar os serviços públicos de vacinação (sala de vacina) quanto às boas práticas de vacinação",
+        "actions": "1 - Atividade de supervisão periódica – Epidemiologia e VISA – rede de imunização local – rede de frio, salas de vacinação -, observando às condições da área física, o armazenamento dos imunobiológicos, a técnica de aplicação das vacinas.",
+        "monitoringIndicator": "100% das salas de vacina (15) com Supervisões (relatórios) realizados no período (anual)",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 44
+      },
+      {
+        "metaNo": "25",
+        "metaDescription": "Realizar educação continuada em atividades de imunização para equipe de atenção primária",
+        "actions": "1 - Realizar educação continuada em atividade de imunização, para equipe de atenção primária",
+        "monitoringIndicator": "Número da capacitações (quadrimestre)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 45
+      },
+      {
+        "metaNo": "26",
+        "metaDescription": "Adquirir equipamentos para as salas de vacina",
+        "actions": "1 - Comprar equipamentos e insumos para manter as câmaras de vacina em funcionamento",
+        "monitoringIndicator": "% das salas de vacinas com câmaras de vacinas e freezer.",
+        "baselineIndicator": "70 (2021) - Número",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 46
+      },
+      {
+        "metaNo": "27",
+        "metaDescription": "Criar o Centro Municipal de Vacinação - CMV , conforme previsto no Plano de Contingência Municipal de Vacina - 2020.",
+        "actions": "1 - Construir ou reformar o prédio onde funcionava a Unidade Básica de Saúde do B. Pastor, adequando para o funcionamento do CMV.",
+        "monitoringIndicator": "Centro Municipal de Vacinação criado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 47
+      },
+      {
+        "metaNo": "27",
+        "metaDescription": "Criar o Centro Municipal de Vacinação - CMV , conforme previsto no Plano de Contingência Municipal de Vacina - 2020.",
+        "actions": "28",
+        "monitoringIndicator": "Criação do Centro de Referência de Imunobiológico Especiais - CRIE, conforme previsto no Plano Municipal de Vacinação - 2020",
+        "baselineIndicator": "1 - Prover condições para a criação do CRIE municpal (Centro criado) - 0",
+        "planTarget": "2021",
+        "unitOfMeasure": "Número",
+        "order": 48
+      },
+      {
+        "metaNo": "27",
+        "metaDescription": "Criar o Centro Municipal de Vacinação - CMV , conforme previsto no Plano de Contingência Municipal de Vacina - 2020.",
+        "actions": "29",
+        "monitoringIndicator": "Manter o processo de participação dos técnicos da Vigilância em Saúde no planejamento e utilização dos recursos do orçamento da vigilância;",
+        "baselineIndicator": "1 - Confecção da LOA com participação dos técnicos municipais (Número de reuniões para discussão da LOA (anual)) - 1",
+        "planTarget": "2021",
+        "unitOfMeasure": "Número",
+        "order": 49
+      },
+      {
+        "metaNo": "30",
+        "metaDescription": "Fortalecer a participação de técnicos de vigilância em saúde em espaços de discussão regional, como a Comissão Intergestores Regional (CIR), por exemplo.",
+        "actions": "1 - Participação dos Técnicos nas discussões da CIR, conforme a pauta, assunto e especialidade",
+        "monitoringIndicator": "% de reuniões com pautas da VS com técnicos da semus particpando (quadrimestralmente)",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 50
+      },
+      {
+        "metaNo": "31",
+        "metaDescription": "Criar Sala de Situação no Setor de Epidemiologia",
+        "actions": "1 - Construir Painel de Situação dentro do Setor de Epidemiologia",
+        "monitoringIndicator": "Sala de Situação Criada",
+        "baselineIndicator": "0 (21) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 51
+      },
+      {
+        "metaNo": "32",
+        "metaDescription": "Oficializar junto aos consultórios particulares, laboratórios, drogarias e outros serviços, da obrigatoriedade da comunicação dos casos suspeitos e/ou confirmados das Doenças de Notificação Compulsória, conforme prevê as Portarias a nível Federal e Estadual",
+        "actions": "1 - Integrar com o Setor de Vigilância Sanitária, buscando parcerias para efetiva fiscalização junto as instituições da área de saúde, para o cumprimento das Portarias",
+        "monitoringIndicator": "% de consultório devidamente oficializados",
+        "baselineIndicator": "0 (2021) - porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 52
+      },
+      {
+        "metaNo": "33",
+        "metaDescription": "Criar comissão para atender os casos de Violência Doméstica, sexual e/ou outras violências interpessoais",
+        "actions": "1 - Notificar em casos de suspeita ou confirmação de violência contra crianças e adolescentes, dirigindo aos Conselhos Tutelares e autoridades competentes (Delegacias de Proteção da Criança e do Adolescente e Ministério Público da localidade), de acordo com o art. 13 da Lei no 8.069/1990 - Estatuto da Criança e do Adolescente. Nota: Esta ficha atende ao Decreto-Lei no 5.099 de 03/06/2004, que regulamenta a Lei no 10.778/2003, que institui o serviço de notificação compulsória de violência contra a mulher, e o artigo 19 da Lei no 10.741/2003 que prevê que os casos de suspeita ou confirmação de maus tratos contra idoso são de notificação obrigatória.",
+        "monitoringIndicator": "Comissão criada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 53
+      },
+      {
+        "metaNo": "34",
+        "metaDescription": "Proporção de vacinas selecionadas do Calendário Nacional de Vacinação para crianças menores de dois anos de idade - Pentavalente 3ª dose, Pneumocócica 10-valente 2ª dose, Poliomielite 3ª dose e Tríplice viral 1ª dose - com cobertura vacinal preconizada",
+        "actions": "1 – Realizar as campanhas e as vacinas de rotina nas unidades que possuem salas de vacina, fazer buscas ativas.",
+        "monitoringIndicator": "Proporção das 4 vacinas com metas atingidas",
+        "baselineIndicator": "25 (2021) - Porcentagem",
+        "planTarget": "75",
+        "unitOfMeasure": "Porcentagem",
+        "order": 54
+      }
+    ]
+  },
+  {
+    "directive": "VIGILÂNCIA EM SAÚDE",
+    "objective": "VIGILÂNCIA AMBIENTAL",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Manutenção do SISPNCD atualizado, através da digitação das ações de prevenção e controle (ações de campo) das arboviroses",
+        "actions": "1 - Registrar e monitorar as ações de prevenção e controle (ações de campo) das arboviroses",
+        "monitoringIndicator": "% de transferências enviadas (relatórios quadrimestrais)",
+        "baselineIndicator": "80 (2021) - Porcentagem",
+        "planTarget": "80",
+        "unitOfMeasure": "Porcentagem",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manutenção do Sistema Reconhecimentol Geográfico (SISLOC) atualizado.",
+        "actions": "1 - Base de dados do SISLOC atualizada anualmente.",
+        "monitoringIndicator": "Número de atualizações",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manutenção do cadastr dos Agentes de Combate a Endemias – ACE no Sistema de Cadastro Nacional , de Estabelecimentos de Saúde (SCNES)",
+        "actions": "1 - Cadastrar todos os ACE, Contratados e efetivados e manter o sistema atualizado: (servidor exonerado, readaptado, aposentado)",
+        "monitoringIndicator": "% de ACE cadastrados",
+        "baselineIndicator": "100 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Ampliação da equipe de Agentes de Combate as Endemias - ACE",
+        "actions": "1 - Agilizar o processo de contratação dos ACE, selecionar e chamar os candidatos aprovados em Seleção simplificada",
+        "monitoringIndicator": "% da necessidade de ACE suprida",
+        "baselineIndicator": "80 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Contratação e ou remanejamento de 2 Agentes Fiscais",
+        "actions": "1 - Contratar 2 Agentse Fiscais para compor o quadro de funcionários da Vigilância Ambiental.",
+        "monitoringIndicator": "Agentes contratados",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Ampliação do quadro de funcionários do setor",
+        "actions": "1 - Reposição dos profissionais que se aposentaram e foram transferidos.",
+        "monitoringIndicator": "% de resposição",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 6
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Ampliação do quadro de funcionários do setor",
+        "actions": "2 - Criação de cargos para o Setor já estabelecendo o FG.",
+        "monitoringIndicator": "% de cargos com necessidade identificada, criados",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 7
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Ampliação do quadro de funcionários do setor",
+        "actions": "3 - Contratação de 2 profissionais de nível médio, 1 oficial administrativo, 1 Assistente Social p/ o Setor de Vigilância Ambiental.",
+        "monitoringIndicator": "Número de profissionais contratados",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Manutenção de parcerias com outros setores da PMV",
+        "actions": "1 - Dar continuidade nas parcerias com os Setores de postura, obras S. de Meio Ambiente, Agricultura, Educação, para execução de mutirão de limpeza semanal.",
+        "monitoringIndicator": "% de parcerias mantidas",
+        "baselineIndicator": "0.00 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 9
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Manutenção de parcerias com outros setores da PMV",
+        "actions": "Oficializar junto aos consultórios particulares, laboratórios, drogarias e outros serviços, da obrigatoriedade da comunicação dos casos suspeitos e/ou confirmados das Doenças de Notificação Compulsória, conforme prevê as Portarias a nível Federal e Estadual",
+        "monitoringIndicator": "1 - Integrar com o Setor de Vigilância Sanitária, buscando parcerias para efetiva fiscalização junto as instituições da área de saúde, para o cumprimento das Portarias do Ministério da Saúde - MS e Secretaria Estadual de Saúde - SES. (Portaria Nº 204 e 205 e Resolução SES/MG Nº 6.532",
+        "baselineIndicator": "% de consultórios particulares com ofícios emitidos e distribuídos (0) - 2021",
+        "planTarget": "Porcentagem",
+        "unitOfMeasure": "100",
+        "order": 10
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Ampliação das parcerias com setores privados do município com vistas a ampliar as ações de mobilização social",
+        "actions": "1 - Buscar parcerias com setores privados, tornando-os participativos com as ações de controle das Arborviroses.",
+        "monitoringIndicator": "Parcerias estabelecidades (relatórios quadrimestrais)",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 11
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Ampliação da participação de outras secretarias (SOSUB e SEPLA) no Comitê Municipal de Enfrentamento da Dengue, Chikungunya, Zika e Febre Amarela estabelecendo um cronograma prévio mensal.",
+        "actions": "1 - Buscar participação das secretarias no comitê com convites e sensibilização da importância",
+        "monitoringIndicator": "Comitê com composição atualizada",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 12
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Ampliação da participação de outras secretarias (SOSUB e SEPLA) no Comitê Municipal de Enfrentamento da Dengue, Chikungunya, Zika e Febre Amarela estabelecendo um cronograma prévio mensal.",
+        "actions": "2 - Atualizar regimento interno",
+        "monitoringIndicator": "Regimento interno atualizado",
+        "baselineIndicator": "0.00 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração do Plano de mobilização Social",
+        "actions": "1 - Elaborar o Plano de Mobilização Social",
+        "monitoringIndicator": "Plano Elaborado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração do Plano de mobilização Social",
+        "actions": "2 - Investir em Comunicação Social na comunidade, inclusive nas Escolas, desenvolvendo ações de promoção e proteção a saúde.",
+        "monitoringIndicator": "% de ações realizadas segundo o planejamento do plano",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 15
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Elaboração do Plano de mobilização Social",
+        "actions": "3 - Realização de ações de mobilização social em bairros com altos índices de infestação e mutirão de prevenção com tratamento mecânico em todos os imóveis pelos ACE.",
+        "monitoringIndicator": "% de ações realizadas segundo o planejamento do plano",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 16
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Contratação de serviços para o mapeamento do municipio utilizando Serviços com Drone, obedecendo a legislação vigente no país.",
+        "actions": "1 - Utilizar o Drone, visando atender principalmente o Programa de Controle de Combate à Dengue do município. Com as ações desenvolvidas pelos ACE e/ou equipes responsaveis para implementar as atividades de controle das Arboviroses nas residências e/ou outros pontos de dificil acesso.",
+        "monitoringIndicator": "% das ações de controle realizadas em residências e/ou outros pontos de difícil acesso",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 17
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Cumprimento das metas do Ministério da Saúde",
+        "actions": "1 - Capacitação dos ACE;",
+        "monitoringIndicator": "Número de capacitações realizadas (anual)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Cumprimento das metas do Ministério da Saúde",
+        "actions": "2 - Realizar 03 Liraa no ano",
+        "monitoringIndicator": "Número de LIRAA realizados (anual)",
+        "baselineIndicator": "3 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 19
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Cumprimento das metas do Ministério da Saúde",
+        "actions": "3 - Bloqueio de transmissão",
+        "monitoringIndicator": "% de bloqueios realizados conforme necessidade",
+        "baselineIndicator": "100% (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 20
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Manutenção das atividades da Vigilância Ambiental",
+        "actions": "1 - Contratação de 01 oficial Administrativo",
+        "monitoringIndicator": "Profissional contratado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 21
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Manutenção das atividades da Vigilância Ambiental",
+        "actions": "2 - Aquisição de insumos e equipamentos em geral, conforme a necessidade do setor",
+        "monitoringIndicator": "% das necessidades de isumos e equipamentos suprida",
+        "baselineIndicator": "100% (2021) - Porcentagem",
+        "planTarget": "100%",
+        "unitOfMeasure": "Porcentagem",
+        "order": 22
+      }
+    ]
+  },
+  {
+    "directive": "VIGILÂNCIA EM SAÚDE",
+    "objective": "SAÚDE DO TRABALHADOR",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Estruturar equipe mínima para desenvolvimento das ações de vigilância em saúde do trabalhador",
+        "actions": "1- Criar vaga e nomear no mínimo 01 engenheiro de segurança do trabalho e um técnico de segurança do trabalho",
+        "monitoringIndicator": "Profissionais nomeados",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Estruturar equipe mínima para desenvolvimento das ações de vigilância em saúde do trabalhador",
+        "actions": "2- Instituir o Setor de Vigilância em Saúde do trabalhador no organograma da Secretaria Municipal de Saúde com previsão da Função Gratificada.",
+        "monitoringIndicator": "Organograma atualizado e Função Gratificada instituida",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT)",
+        "actions": "1- Ofertar no mínimo 01 ação integrada interinstitucional de capacitação por semestre",
+        "monitoringIndicator": "Registro em ata da capacitação",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT)",
+        "actions": "2 – Participar e atuar nas reuniões mensais",
+        "monitoringIndicator": "Registro em ata das reuniões",
+        "baselineIndicator": "12 (2021) - Número",
+        "planTarget": "48",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT)",
+        "actions": "3- Realizar no mínimo 01 reunião semestral com MPT para alinhamento das ações.",
+        "monitoringIndicator": "Registro em ata",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter as ações de vigilância em saúde do trabalhador integradas com as ações de de Vigilância Sanitária",
+        "actions": "1- Elaborar cronograma anual de inspeções em conjunto com a VISA levando-se em consideração os indicares de acidentes de trabalho no SINAN.",
+        "monitoringIndicator": "Cronograma elaborado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter as ações de vigilância em saúde do trabalhador integradas com as ações de de Vigilância Sanitária",
+        "actions": "2 – Realizar, no mínimo 12 inspeções sanitárias para avaliação das medidas de prevenção e promoção da saúde de trabalhador por ano",
+        "monitoringIndicator": "Registro em Relatório Técnico",
+        "baselineIndicator": "12 (2021) - Número",
+        "planTarget": "48",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Investigar denúncias e surtos de doenças ou agravos relacionadas ao ambiente e processos de trabalho",
+        "actions": "1- Investigar 100% das denúncias e surtos relacionados ao ambiente e aos processos de trabalho",
+        "monitoringIndicator": "Registros dos Relatórios Técnicos",
+        "baselineIndicator": "100% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 8
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Investigar denúncias e surtos de doenças ou agravos relacionadas ao ambiente e processos de trabalho",
+        "actions": "2- Desenvolver ações conjuntas com o MPT para apuração das responsabilidades e recomendação de medidas necessárias para promoção da saúde dos trabalhadores",
+        "monitoringIndicator": "Registro das ações",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Investigar e monitorar incidência de Acidentes de Trabalho",
+        "actions": "1- Mapear e analisar o perfil de morbi-mortalidade relacionada a acidentes de trabalho, a partir dos registros no SINAN",
+        "monitoringIndicator": "Emissão de relatório semestral",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Investigar e monitorar incidência de Acidentes de Trabalho",
+        "actions": "2- Instituir e manter cadastro atualizado de empresas que tiveram acidentes de trabalho grave notificados no SINAN classificadas nas diversas atividades econômicas,com indicação dos fatores de risco que possa ser gerados para os trabalhadores e para o contingente populacional direta ou indiretamente a eles expostos.",
+        "monitoringIndicator": "Emissão de relatório semestral",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 11
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+        "actions": "1- Realizar no mínimo 01 capacitação por ano nas Unidades de Pronto Atendimento, hospitais e serviços de emergência (SAMU, Corpo de Bombeiros)",
+        "monitoringIndicator": "Registro das capacitações",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 12
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+        "actions": "2-Monitorar semestralmente as notificações no SINAN",
+        "monitoringIndicator": "Emissão de relatório semestral",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+        "actions": "1- Levantar junto a Superintendência Regional de Saúde a disponibilidade micro/macro regional para implantação do CEREST no município de Varginha",
+        "monitoringIndicator": "Emissão de Relatório conclusivo referente aos levantamentos realizados",
+        "baselineIndicator": "1 (2022) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+        "actions": "2- Realizar uma análise de custo e viabilidade",
+        "monitoringIndicator": "1",
+        "baselineIndicator": "2022 (Número) - 1",
+        "planTarget": "Número",
+        "unitOfMeasure": "",
+        "order": 15
+      }
+    ]
+  },
+  {
+    "directive": "VIGILÂNCIA EM SAÚDE",
+    "objective": "ZOONOSES",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Cumprir as metas das ações pactuadas pelo Setor de Zoonoses nos diversos programas: Ministério da Saúde/ MS - Secretaria Estadual de Saúde/SES e determinações municipais.",
+        "actions": "1. Pactuar os indicadores;",
+        "monitoringIndicator": "1. Alcançar o cumprimento das metas pactuadas em todos os programas Federal, Estadual e Municipal.",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "75",
+        "unitOfMeasure": "Porcentagem",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Cumprir as metas das ações pactuadas pelo Setor de Zoonoses nos diversos programas: Ministério da Saúde/ MS - Secretaria Estadual de Saúde/SES e determinações municipais.",
+        "actions": "2. Executar as ações programadas;",
+        "monitoringIndicator": "2. Notificar no Sistema de Informação de Agravos de Notificação (SINAN), as ocorrências de epizootias, agravos e eventos de relevância em saúde pública.",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Viabilizar Treinamento para os profissionais inseridos no programa para a execução das rotinas e na sua prática cotidiana.",
+        "actions": "1. Capacitação de ACE em ações de vigilância e controle das zoonoses. 2. Capacitação dos Téc. de enfermagem ACS e ACE para bloqueios e campanhas antirrábicas",
+        "monitoringIndicator": "Realizar pelo menos 1 capacitação por quadrimestre e ou quando necessário.",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Investigar e encerrar oportunamente as notificações de Zoonoses de acordo com o prazo de encerramento para cada agravo.",
+        "actions": "Integração com a atenção básica para a realização das ações de Controle a Zoonoses;",
+        "monitoringIndicator": "2. Investigar e encerrar 100% dos casos",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 4
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "3. Enviar oportunamente as amostras laboratoriais para os Lab. de referência;",
+        "actions": "1- Executar o monitoramento de circulação viral com envio de 0,2% da população canina estimada para diagnostico laboratorial da raiva; 2- Executar monitoramento e envio de amostras para Febre Amarela; 4- Envio de amostras de Quirópteros; 5- Envio de escorpiões vivos.",
+        "monitoringIndicator": "0",
+        "baselineIndicator": "2021 (Porcentagem) - 0.2",
+        "planTarget": "Porcentagem",
+        "unitOfMeasure": "",
+        "order": 5
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Realizar coleta de amostra biológica (sangue, soro) para casos suspeitos de Leishmaniose Visceral",
+        "actions": "1. Seguir o protocolo do MS/SES e dos Laboratórios de Referência e FUNED.",
+        "monitoringIndicator": "Envio de amostras sorológicas e viscerais para Leishmaniose.",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "100",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Notificar semanalmente todo caso de Doença Diarreica Aguda (MDDA).",
+        "actions": "1. Notificar e informar semanalmente a ocorrência de diarreias pelas unidades de saúde e demais fontes notificadoras . 2. reforçar orientações das medidas higiênicas e sanitárias visando a prevenção das DDA. 3. Integrar a Secretaria de Educação e Saúde. 4. Aumentar o nível de informação da população sobre Diarreia. 5. Sensibilizar as fontes notificadoras sobre a importância do monitoramento das DDA para identificação de surtos e ações de bloqueio dos mesmos.",
+        "monitoringIndicator": "1. 100% de envio semanal em Excel do Formulário de Monitorização das Doenças Diarreicas Agudas – MDDA.",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 7
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Realizar Campanhas de Vacinação Antirrábica.",
+        "actions": "1. Realizar a campanha de vacinação animal e as ações de rotina com garantia de logística/ insumos. 2. Providenciar o lanche, banco de horas, bolsa e transporte.",
+        "monitoringIndicator": "1. Realizar Campanhas anual, conforme as datas do MS/SES",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Avaliar a ocorrência de eventos adversos pós-vacinação",
+        "actions": "1. Investigar e monitorar os casos de eventos adversos pós -vacinação. 2. Informar por telefone todo óbito ou evento grave ocorrido.",
+        "monitoringIndicator": "100% das fichas de notificação de eventos adversos pós-vacinação com preenchimento completo.",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 9
+      },
+      {
+        "metaNo": "2- Adquirir insumos, caixas térmicas (20 médias e 15 Grandes),Barracas 10 unidades.",
+        "metaDescription": "Materiais adquiridos",
+        "actions": "0",
+        "monitoringIndicator": "2021",
+        "baselineIndicator": "Porcentagem (100) - Porcentagem",
+        "planTarget": "",
+        "unitOfMeasure": "",
+        "order": 10
+      },
+      {
+        "metaNo": "2- Adquirir insumos, caixas térmicas (20 médias e 15 Grandes),Barracas 10 unidades.",
+        "metaDescription": "Materiais adquiridos",
+        "actions": "",
+        "monitoringIndicator": "",
+        "baselineIndicator": "",
+        "planTarget": "",
+        "unitOfMeasure": "",
+        "order": 11
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Reestruturar o Setor de Zoonoses",
+        "actions": "1. Construir ou reformar o prédio 2. Adquirir mobiliário, insumos em geral, material para Laboratório, material médico hospitalares, medicamentos e equipamentos para trabalho de campo (caixa de necrópsia e materiais específicos para necrópsia como serra elétrica para necrópsia veterinária com 200 watts de potencia, armadilha, jaula de contenção para animais suspeitos de raiva) 3. Comprar material de construção, para a reforma. 4. Prever efetivação e/ou contratação de recursos humanos, incluindo médico veterinário (1), Agentes de Endemias (18) e 01 motorista.",
+        "monitoringIndicator": "Centro de Zoonoses Reestruturado e RH efetivados.",
+        "baselineIndicator": "0 (2021) - Porcentagem",
+        "planTarget": "100",
+        "unitOfMeasure": "Porcentagem",
+        "order": 12
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Ampliar o quadro de funcionários do setor",
+        "actions": "2. Criação de 02 cargos para o Setor já estabelecendo o FG.",
+        "monitoringIndicator": "Cargos criados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Ampliar frota de veículos (dependente de recursos disponíveis)",
+        "actions": "Adquirir 02 veículos pick-up 05 lugares",
+        "monitoringIndicator": "Frota ampliada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Ampliar a cobertura da vacinação canina no município",
+        "actions": "1 - Aumentar a % dos animais do município vacinados",
+        "monitoringIndicator": "Taxa de cobertura de vacinal da campanha nacional de animais",
+        "baselineIndicator": "90 (2021) - Porcentagem",
+        "planTarget": "95",
+        "unitOfMeasure": "Porcentagem",
+        "order": 15
+      }
+    ]
+  },
+  {
+    "directive": "VIGILÂNCIA EM SAÚDE",
+    "objective": "VIGILÂNCIA SANITÁRIA",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Aumentar e repor a equipe fiscal para atender o processo de descentralização e as diretrizes da lei de liberdade econômica",
+        "actions": "1-Repor vagas de 03 agentes fiscais proveniente de aposentadoria e exoneração",
+        "monitoringIndicator": "Agentes fiscais nomeados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "3",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "1",
+        "metaDescription": "Aumentar e repor a equipe fiscal para atender o processo de descentralização e as diretrizes da lei de liberdade econômica",
+        "actions": "2- Criar vaga e nomear no mínimo 02 profissionais da saúde de nível superior",
+        "monitoringIndicator": "Vagas criadas e profissionais nomeados",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Capacitar a equipe fiscal para o aprimoramento das inspeções sanitárias",
+        "actions": "1- Elaborar programa de treinamento contemplando cronograma anual (educação permanente)",
+        "monitoringIndicator": "Programa de Treinamento e cronograma elaborado e aprovado pela equipe",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "0",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Capacitar a equipe fiscal para o aprimoramento das inspeções sanitárias",
+        "actions": "2- Ofertar no mínimo 01 capacitação por semestre",
+        "monitoringIndicator": "Registro de treinamento",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "0",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Promover ações educativas para o setor regulado",
+        "actions": "1- Elaborar programa de capacitação por área temática (serviços de saúde e de interesse a saúde, alimentos e medicamentos e congêneres)",
+        "monitoringIndicator": "Programa de Capacitação elaborado e aprovado pela equipe",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Promover ações educativas para o setor regulado",
+        "actions": "2- Realizar no mínimo 02 capacitações por ano",
+        "monitoringIndicator": "Registro da capacitação",
+        "baselineIndicator": "2 (2021) - Número",
+        "planTarget": "8",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Informatizar o processo de licenciamento sanitário dos estabelecimentos de baixo risco sanitário dispensando a apresentação e retirada de documentação física na sede da VISA",
+        "actions": "1- Implementar o módulo de licenciamento sanitário eletrônico para estabelecimentos de baixo risco ofertado pela JUCEMG",
+        "monitoringIndicator": "Módulo de licenciamento sanitário eletrônico implementado",
+        "baselineIndicator": "100% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 7
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar sistema informatizado para as atividades adminsitartivas e fiscais internas.",
+        "actions": "1- Prospectar sistema que abrange a informatização de todo o processo de licenciamento e operações administrativas internas, incluindo a expedição de taxas e consultas sobre processos em andamento na VISA",
+        "monitoringIndicator": "Sistema prospectado e aprovado pela gestão",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar sistema informatizado para as atividades adminsitartivas e fiscais internas.",
+        "actions": "2- Adquirir equipamentos e complementos eletrônicos (tablets/smatphones) para operacionalizar a informatização das atividades",
+        "monitoringIndicator": "Equipamentos adquiridos",
+        "baselineIndicator": "50% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 9
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Implantar sistema informatizado para as atividades adminsitartivas e fiscais internas.",
+        "actions": "3- Implementar o processo de informatização das atividades administrativas e fiscais",
+        "monitoringIndicator": "Sistema informatizado implemenentado",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 10
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Realizar todas as ações e procedimentos de vigilância sanitária, incluindo as ações em indústrias de medicamentos e análise de projetos arquitetônicos de todas as atividades econômicas",
+        "actions": "1- Manter a execução das ações dos Grupos I- cadastro; II - inspeção, III- licenciamento; IV- investigação; V- atividades educativas; VII- Outros",
+        "monitoringIndicator": "Registros das ações lançadas no sistema Ministério da Saúde",
+        "baselineIndicator": "100% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 11
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "",
+        "actions": "2- Executar as ações do grupo VII - Sistema de Gestão da Qualidade (Indústria de medicamentos)",
+        "monitoringIndicator": "Ações em indústrias de medicamentos pactuadas com a SES/MG",
+        "baselineIndicator": "0 (2021) - Percentual",
+        "planTarget": "1",
+        "unitOfMeasure": "Percentual",
+        "order": 12
+      },
+      {
+        "metaNo": "",
+        "metaDescription": "",
+        "actions": "3- Analisar os projetos arquitetônico de todas as atividades sujeitas ao controle sanitário (alto risco)",
+        "monitoringIndicator": "Registro de treinamento junto a SES/MG para o restante das atividades de alta complexidade",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Desenvolver sistema de gestão da qualidade no Setor de Vigilância Sanitária",
+        "actions": "1- Readequar organograma e atribuições de forma documentada",
+        "monitoringIndicator": "Organograma e atribuições documentados",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Desenvolver sistema de gestão da qualidade no Setor de Vigilância Sanitária",
+        "actions": "2- Elaborar Procedimentos Operacionais Padrão (POP) das atividades administrativas e fiscais",
+        "monitoringIndicator": "POPs das atividades administrativas e fiscais elaborados e aprovados pela gestão",
+        "baselineIndicator": "50% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 15
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Desenvolver sistema de gestão da qualidade no Setor de Vigilância Sanitária",
+        "actions": "3- Padronizar Roteiros/Check lists de Inspeção por área temática (serviços de saúde e de interesse, medicamentos e congêneres e alimentos)",
+        "monitoringIndicator": "Roteiros de Inspeção elaborados e aprovados pela equipe",
+        "baselineIndicator": "25% (2021) - Percentual",
+        "planTarget": "100%",
+        "unitOfMeasure": "Percentual",
+        "order": 16
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Transferir o Serviço de Inspeção Municipal (SIM) de produtos de origem animal para a Secretaria de Agricultura (SEAGRI)",
+        "actions": "1- Formalizar, através de ato do executivo a transferência do SIM para a SEAGRI.",
+        "monitoringIndicator": "Ato legal de transferência publicado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 17
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Atualizar a Lei n.º 2.988/97 que institui metodologia, procedimentos, caracterização e penalidades para as infrações à legislação do município",
+        "actions": "1- Estabelecer grupo de trabalho multiprofissional para levantar e estabelecer os pontos que requerem atualização",
+        "monitoringIndicator": "Grupo de trabalho formalmente instituído",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Atualizar a Lei n.º 2.988/97 que institui metodologia, procedimentos, caracterização e penalidades para as infrações à legislação do município",
+        "actions": "2- Apresentar projeto de lei para apreciação dos atores estrategicamente relacionados",
+        "monitoringIndicator": "Projeto de lei criado e apreciado pelos atores estrategicamente relacionados",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 19
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Atualizar a Lei n.º 2.988/97 que institui metodologia, procedimentos, caracterização e penalidades para as infrações à legislação do município",
+        "actions": "3- Apresentar o projeto para aprovação do legislativo e executivo",
+        "monitoringIndicator": "Projeto de lei aprovado",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 20
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Alugar veículos para substituir os veículos própios que estão ou foram sucateados/inutilizados",
+        "actions": "1- Locar 02 veículos",
+        "monitoringIndicator": "Veículos locados",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "2",
+        "unitOfMeasure": "Número",
+        "order": 21
+      }
+    ]
+  },
+  {
+    "directive": "ADMINISTRAÇÃO GERAL",
+    "objective": "QUALIFICAÇÃO DO PLANEJAMENTO",
+    "year": 2025,
+    "rows": [
+      {
+        "metaNo": "1",
+        "metaDescription": "Promover momentos de educação continuada e permanente aos profissionais da SEMUS",
+        "actions": "1 - Implantar educação continuada para os profissionais e técnicos administrativos da SEMUS",
+        "monitoringIndicator": "Número de atividades de educação realizadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 1
+      },
+      {
+        "metaNo": "2",
+        "metaDescription": "Manutenção da coresponsabilização das coordenações pela gestão financeira dos setores",
+        "actions": "1 - Participação dos chefes de setores na construção da LOA",
+        "monitoringIndicator": "LOA entregue com a participação dos chefes",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 2
+      },
+      {
+        "metaNo": "3",
+        "metaDescription": "Manter a estrutura administrativa do Conselho Municipal de Saúde",
+        "actions": "1 - Destinar recursos para custeio do Conselho Municipal de Saúde",
+        "monitoringIndicator": "Recursos destinados (LOA)",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 3
+      },
+      {
+        "metaNo": "4",
+        "metaDescription": "Adequar a legislação do Conselho Municipal de Saúde de Varginha",
+        "actions": "1 – Adequar à Lei Complementar 141/2012 e à Resolução CNS 453",
+        "monitoringIndicator": "Lei publicada",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 4
+      },
+      {
+        "metaNo": "5",
+        "metaDescription": "Proporcionar melhores condições de trabalho estabelecendo competências e complexidades",
+        "actions": "1 - Instituir comissão para levantar as atribuições dos cargos e sua correlação com a estrutura administrativa existente, além da possibilidade de revisão do plano de cargos, carreiras e salários da saúde inclusive em relação a Fundação Hospitalar do Município de Varginha.",
+        "monitoringIndicator": "Comissão instituída, com diálogo com a fundação hospitalar.",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 5
+      },
+      {
+        "metaNo": "6",
+        "metaDescription": "Atuar no enfrentamento da pandemia da COVID-19 de acordo com o plano de contingência para enfrentamento da COVID-19",
+        "actions": "1 - Assegurar condições para que a Secretaria Municipal de Saúde atue no enfrentamento da covid em todas as frentes (Atenção Básica, Vigilância em Saúde, Assistência Farmacêutica, Média e Alta Complexidade, Urgência e Emergência, Gestão do SUS).",
+        "monitoringIndicator": "Relatórios quadrimestrais de recursos destinados aos setores",
+        "baselineIndicator": "3 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 6
+      },
+      {
+        "metaNo": "7",
+        "metaDescription": "Buscar a independência administrativa da SEMUS, viabilizando processos mais céleres",
+        "actions": "1 - confecionar análise de viabilidade de tranformar a SEMUS e unidade administrativa com setor jurídico e de suprimentos próprio.",
+        "monitoringIndicator": "Documento confeccionado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 7
+      },
+      {
+        "metaNo": "8",
+        "metaDescription": "Monitorar mensalmente o cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+        "actions": "1 - Monitoramentos mensais das demandas judiciais cumpridas que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+        "monitoringIndicator": "Relatórios quadrimestrais",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 8
+      },
+      {
+        "metaNo": "9",
+        "metaDescription": "Monitorar mensalmente os custos para cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+        "actions": "1 - Monitoramentos mensais dos custos para cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+        "monitoringIndicator": "Relatórios quadrimestrais",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 9
+      },
+      {
+        "metaNo": "10",
+        "metaDescription": "Estudar a melhor organização funcional da secretaria de saúde",
+        "actions": "1 - Construir análise da organização funcional da SEMUS, com proposição organograma, quadro de servidores, funções.",
+        "monitoringIndicator": "Relatório entregue",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 10
+      },
+      {
+        "metaNo": "11",
+        "metaDescription": "Manter referência técnica com qualificação especializada para coordenar as atividades de gestão em saúde.",
+        "actions": "1 - Buscar referências com qualificação ou prover a qualificação às referências técnicas",
+        "monitoringIndicator": "Referências nomeadas",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": ">1",
+        "unitOfMeasure": "Unidade",
+        "order": 11
+      },
+      {
+        "metaNo": "12",
+        "metaDescription": "Atualizar, monitorar e avaliar o cumprimento das metas pactuadas no Plano Municipal de Saúde 2022 - 2025.",
+        "actions": "1 - Atualização, monitoramento e avaliação do cumprimento das metas pactuadas no Plano Municipal de Saúde 2022 - 2025.",
+        "monitoringIndicator": "Relatórios de monitoramento (quadrimestrais)",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 12
+      },
+      {
+        "metaNo": "13",
+        "metaDescription": "Elaborar o Plano Municipal de Saúde.",
+        "actions": "1 - Criar comissão para elaboração",
+        "monitoringIndicator": "Plano Municipal de Saúde 2026 – 2029 elaborado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 13
+      },
+      {
+        "metaNo": "14",
+        "metaDescription": "Elaborar a Programação Anual de Saúde - PAS.",
+        "actions": "1 - Elaboração participativa com os setores",
+        "monitoringIndicator": "PAS elaborada.",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 14
+      },
+      {
+        "metaNo": "15",
+        "metaDescription": "Elaborar o Relatório Anual de Gestão - RAG.",
+        "actions": "1 - Elaboração participativa com os setores",
+        "monitoringIndicator": "RAG elaborado.",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 15
+      },
+      {
+        "metaNo": "16",
+        "metaDescription": "Enviar o RAG ao Conselho Municipal de Saúde até o dia 30 de março de cada ano.",
+        "actions": "1 - Confeccionar o RAG de forma antecipada",
+        "monitoringIndicator": "RAG enviado ao Conselho Municipal de Saúde até o dia 30 de março de cada ano.",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 16
+      },
+      {
+        "metaNo": "17",
+        "metaDescription": "Elaborar os Relatórios Detalhados do Quadrimestre Anterior – RDQA’s.",
+        "actions": "1 - Elaboração participativa com os setores",
+        "monitoringIndicator": "Relatórios Detalhados do Quadrimestre Anterior – RDQA’s elaborados.",
+        "baselineIndicator": "3 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 17
+      },
+      {
+        "metaNo": "18",
+        "metaDescription": "Apresentar os RDQA's em audiência pública na Câmara Legislativa.",
+        "actions": "1 - Articular na câmara a apresentação",
+        "monitoringIndicator": "Número de apresentações dos RDQA's em audiência pública na Câmara Legislativa.",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "12",
+        "unitOfMeasure": "Número",
+        "order": 18
+      },
+      {
+        "metaNo": "19",
+        "metaDescription": "Realizar a pactuação das metas dos indicadores do Pacto Interfederativo.",
+        "actions": "1 - Elaboração participativa com os setores",
+        "monitoringIndicator": "Pactuação realizada",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 19
+      },
+      {
+        "metaNo": "20",
+        "metaDescription": "Realizar reuniões periódicas com os coordenadores e referências técnicas dos setores da Secretaria Municipal de Saúde.",
+        "actions": "1 - reuniões bimensais",
+        "monitoringIndicator": "Número de reuniões realizadas com os coordenadores e referências técnicas dos setores da Secretaria Municipal de Saúde.",
+        "baselineIndicator": "0 (2021) - Número",
+        "planTarget": "24",
+        "unitOfMeasure": "Número",
+        "order": 20
+      },
+      {
+        "metaNo": "21",
+        "metaDescription": "Elaborar a Lei Orçamentária Anual - LOA, junto aos coordenadores e técnicos da SMS.",
+        "actions": "1 - Elaboração participativa com os setores",
+        "monitoringIndicator": "LOA elaborada",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 21
+      },
+      {
+        "metaNo": "22",
+        "metaDescription": "Atualizar o Organograma da SMS.",
+        "actions": "1 - Elaboração participativa com os setores e SEMAD",
+        "monitoringIndicator": "Organograma da SMS atualizado.",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 22
+      },
+      {
+        "metaNo": "23",
+        "metaDescription": "Acompanhar a pandemia da COVID -19 e organizar a assistência",
+        "actions": "1 - Manutenção do para acompanhamento e implementação das ações de prevenção e controle do novo Coronavírus (COVID-19), com o objetivo de garantir a promoção de ações intersetoriais e o estabelecimento de política pública da saúde.",
+        "monitoringIndicator": "Acompanhamento realizado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "1",
+        "unitOfMeasure": "Número",
+        "order": 23
+      },
+      {
+        "metaNo": "24",
+        "metaDescription": "Atualizar o Plano Municipal de Contingência para enfrentamento da COVID-19",
+        "actions": "1 - Atualização do Plano Municipal de Contingência para enfrentamento da COVID-19",
+        "monitoringIndicator": "Plano atualizado",
+        "baselineIndicator": "1 (2021) - Número",
+        "planTarget": "4",
+        "unitOfMeasure": "Número",
+        "order": 24
+      }
+    ]
+  }
+]

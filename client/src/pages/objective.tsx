@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
@@ -22,6 +23,7 @@ import {
   CheckCircle2,
   Clock,
   CircleDashed,
+  Target,
 } from "lucide-react";
 import {
   Select,
@@ -30,7 +32,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Entry, UpsertEntry } from "@shared/schema";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type { Entry, UpsertEntry, GoalTemplate, GoalResult } from "@shared/schema";
 
 interface DirectiveTree {
   id: number;
@@ -53,6 +61,11 @@ const STATUSES = [
   { value: "CONCLUIDO", label: "Concluído", icon: CheckCircle2, color: "text-emerald-500" },
 ] as const;
 
+interface GoalsData {
+  templates: GoalTemplate[];
+  results: GoalResult[];
+}
+
 export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
@@ -62,6 +75,7 @@ export default function ObjectivePage() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [activePeriod, setActivePeriod] = useState<string>("Q1");
   const [formData, setFormData] = useState<Record<string, UpsertEntry>>({});
+  const [goalFormData, setGoalFormData] = useState<Record<string, Record<string, string>>>({});
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: ["/api/directives"],
@@ -72,11 +86,17 @@ export default function ObjectivePage() {
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
+  const { data: goalsData, isLoading: goalsLoading } = useQuery<GoalsData>({
+    queryKey: ["/api/objectives", objectiveId, "goals"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
+  });
+
   const objective = tree
     ?.flatMap((d) => d.objectives.map((o) => ({ ...o, directiveName: d.name })))
     .find((o) => o.id === objectiveId);
 
   const canEdit = user ? userCanEdit(objectiveId) : false;
+  const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
   useEffect(() => {
     if (entries) {
@@ -93,6 +113,23 @@ export default function ObjectivePage() {
       setFormData(map);
     }
   }, [entries]);
+
+  useEffect(() => {
+    if (goalsData?.templates) {
+      const map: Record<string, Record<string, string>> = {};
+      for (const tmpl of goalsData.templates) {
+        const key = tmpl.id.toString();
+        map[key] = {};
+        for (const p of PERIODS) {
+          const existing = goalsData.results?.find(
+            (r) => r.goalTemplateId === tmpl.id && r.period === p
+          );
+          map[key][p] = existing?.resultValue || "";
+        }
+      }
+      setGoalFormData(map);
+    }
+  }, [goalsData]);
 
   const saveMutation = useMutation({
     mutationFn: async ({ period, data }: { period: string; data: UpsertEntry }) => {
@@ -121,6 +158,37 @@ export default function ObjectivePage() {
     },
   });
 
+  const goalSaveMutation = useMutation({
+    mutationFn: async () => {
+      const updates = Object.entries(goalFormData).map(([templateId, periodValues]) => ({
+        goalTemplateId: parseInt(templateId, 10),
+        results: periodValues,
+      }));
+      const res = await apiRequest(
+        "PUT",
+        `/api/objectives/${objectiveId}/goals`,
+        { updates }
+      );
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/objectives", objectiveId, "goals"],
+      });
+      toast({
+        title: "Metas salvas",
+        description: "Resultados das metas atualizados com sucesso.",
+      });
+    },
+    onError: (err: Error) => {
+      toast({
+        title: "Erro ao salvar metas",
+        description: err.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSave = () => {
     if (!user) {
       setLoginOpen(true);
@@ -132,12 +200,30 @@ export default function ObjectivePage() {
     }
   };
 
+  const handleGoalSave = () => {
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
+    goalSaveMutation.mutate();
+  };
+
   const updateField = (period: string, field: keyof UpsertEntry, value: string) => {
     setFormData((prev) => ({
       ...prev,
       [period]: {
         ...prev[period],
         [field]: value,
+      },
+    }));
+  };
+
+  const updateGoalField = (templateId: number, period: string, value: string) => {
+    setGoalFormData((prev) => ({
+      ...prev,
+      [templateId.toString()]: {
+        ...prev[templateId.toString()],
+        [period]: value,
       },
     }));
   };
@@ -155,6 +241,26 @@ export default function ObjectivePage() {
     return <Icon className={`h-3.5 w-3.5 ${s.color}`} />;
   };
 
+  const groupedTemplates = useMemo(() => {
+    if (!goalsData?.templates) return [];
+    const groups: { metaNo: string; metaDescription: string; items: GoalTemplate[] }[] = [];
+    let current: typeof groups[0] | null = null;
+
+    for (const tmpl of goalsData.templates) {
+      if (!current || current.metaNo !== (tmpl.metaNo || "")) {
+        current = {
+          metaNo: tmpl.metaNo || "",
+          metaDescription: tmpl.metaDescription || "",
+          items: [tmpl],
+        };
+        groups.push(current);
+      } else {
+        current.items.push(tmpl);
+      }
+    }
+    return groups;
+  }, [goalsData?.templates]);
+
   if (!objective && !entriesLoading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
@@ -168,7 +274,7 @@ export default function ObjectivePage() {
 
   return (
     <>
-      <div className="mx-auto max-w-4xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-6">
         <Button
           variant="ghost"
           size="sm"
@@ -217,8 +323,153 @@ export default function ObjectivePage() {
           </Badge>
         </div>
 
+        {hasGoals && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Target className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-semibold">Metas e Resultados</h3>
+              {canEdit && (
+                <Button
+                  onClick={handleGoalSave}
+                  disabled={goalSaveMutation.isPending}
+                  size="sm"
+                  className="ml-auto"
+                  data-testid="button-save-goals"
+                >
+                  {goalSaveMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                  ) : (
+                    <Save className="h-4 w-4 mr-1" />
+                  )}
+                  Salvar Metas
+                </Button>
+              )}
+            </div>
+
+            <div className="overflow-x-auto border rounded-lg">
+              <table className="w-full text-sm" data-testid="table-goals">
+                <thead>
+                  <tr className="bg-muted/50 border-b">
+                    <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
+                    <th className="text-left px-3 py-2 font-medium min-w-[250px]">Meta / Ações</th>
+                    <th className="text-left px-3 py-2 font-medium min-w-[150px]">Indicador</th>
+                    <th className="text-left px-3 py-2 font-medium w-24">Linha-Base</th>
+                    <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
+                    <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
+                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q1</th>
+                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q2</th>
+                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q3</th>
+                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">RAG</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupedTemplates.map((group) =>
+                    group.items.map((tmpl, idx) => {
+                      const vals = goalFormData[tmpl.id.toString()] || {};
+                      const showMetaHeader = idx === 0 && group.metaDescription;
+                      return (
+                        <TooltipProvider key={tmpl.id}>
+                          <tr
+                            className="border-b hover:bg-muted/30 transition-colors"
+                            data-testid={`row-goal-${tmpl.id}`}
+                          >
+                            <td className="px-3 py-2 text-muted-foreground align-top">
+                              {idx === 0 ? group.metaNo : ""}
+                            </td>
+                            <td className="px-3 py-2 align-top">
+                              {showMetaHeader && (
+                                <p className="font-medium text-xs text-primary mb-1">
+                                  {group.metaDescription}
+                                </p>
+                              )}
+                              {tmpl.actions && (
+                                <p className="text-xs text-foreground leading-relaxed">{tmpl.actions}</p>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 align-top">
+                              {tmpl.monitoringIndicator && (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <p className="text-xs text-muted-foreground line-clamp-2 cursor-help">
+                                      {tmpl.monitoringIndicator}
+                                    </p>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-sm">
+                                    <p>{tmpl.monitoringIndicator}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 align-top text-xs text-muted-foreground">
+                              {tmpl.baselineIndicator && (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <span className="cursor-help line-clamp-2">{tmpl.baselineIndicator}</span>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-sm">
+                                    <p>{tmpl.baselineIndicator}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 align-top text-xs font-medium">
+                              {tmpl.planTarget}
+                            </td>
+                            <td className="px-3 py-2 align-top text-xs text-muted-foreground">
+                              {tmpl.unitOfMeasure}
+                            </td>
+                            {PERIODS.map((p) => (
+                              <td
+                                key={p}
+                                className="px-1 py-1 align-top bg-blue-50/50 dark:bg-blue-950/30"
+                              >
+                                <Input
+                                  value={vals[p] || ""}
+                                  onChange={(e) => updateGoalField(tmpl.id, p, e.target.value)}
+                                  disabled={!canEdit}
+                                  className="h-8 text-xs text-center"
+                                  placeholder="—"
+                                  data-testid={`input-goal-${tmpl.id}-${p}`}
+                                />
+                              </td>
+                            ))}
+                          </tr>
+                        </TooltipProvider>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {!canEdit && !user && (
+              <div className="flex items-center justify-center py-3 mt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLoginOpen(true)}
+                  data-testid="button-login-goals"
+                >
+                  Faça login para editar as metas
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {goalsLoading && (
+          <div className="mb-8 space-y-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        )}
+
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold mb-4">Relatório Geral do Período</h3>
+        </div>
+
         <Tabs value={activePeriod} onValueChange={setActivePeriod}>
-          <TabsList className="grid w-full grid-cols-4 mb-4" data-testid="tabs-period">
+          <TabsList className="grid w-full grid-cols-4 mb-4 max-w-md" data-testid="tabs-period">
             {PERIODS.map((p) => (
               <TabsTrigger
                 key={p}

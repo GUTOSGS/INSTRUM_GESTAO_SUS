@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { upsertEntrySchema, loginSchema } from "@shared/schema";
+import { upsertEntrySchema, loginSchema, goalResultUpdateSchema } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -173,6 +173,75 @@ export async function registerRoutes(
     });
 
     return res.json(entry);
+  });
+
+  app.get("/api/objectives/:id/goals", async (req, res) => {
+    const objectiveId = parseInt(req.params.id, 10);
+    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
+
+    if (yearParam !== REPORT_YEAR) {
+      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
+    }
+
+    const objective = await storage.getObjectiveById(objectiveId);
+    if (!objective) {
+      return res.status(404).json({ message: "Objetivo não encontrado." });
+    }
+
+    const templates = await storage.getGoalTemplatesByObjective(objectiveId, REPORT_YEAR);
+    const results = await storage.getGoalResultsByObjective(objectiveId, REPORT_YEAR);
+
+    let canEdit = false;
+    if (req.session.accountId) {
+      const perms = await storage.getPermissionsByAccountId(req.session.accountId);
+      canEdit = perms.some((p) => p.objectiveId === objectiveId);
+    }
+
+    return res.json({ templates, results, canEdit });
+  });
+
+  app.put("/api/objectives/:id/goals", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+
+    const objectiveId = parseInt(req.params.id, 10);
+
+    const perms = await storage.getPermissionsByAccountId(req.session.accountId);
+    const canEdit = perms.some((p) => p.objectiveId === objectiveId);
+    if (!canEdit) {
+      return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
+    }
+
+    const parsed = goalResultUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: "Dados inválidos.", errors: parsed.error.flatten() });
+    }
+
+    const savedResults = [];
+    for (const update of parsed.data.updates) {
+      for (const [period, value] of Object.entries(update.results)) {
+        const result = await storage.upsertGoalResult(
+          update.goalTemplateId,
+          REPORT_YEAR,
+          period as "Q1" | "Q2" | "Q3" | "RAG",
+          value,
+          req.session.accountId
+        );
+        savedResults.push(result);
+      }
+    }
+
+    await storage.createAuditLog({
+      accountId: req.session.accountId,
+      objectiveId,
+      period: "Q1",
+      year: REPORT_YEAR,
+      action: "UPSERT_GOAL_RESULTS",
+      details: JSON.stringify({ count: savedResults.length }),
+    });
+
+    return res.json({ saved: savedResults.length });
   });
 
   return httpServer;

@@ -1,7 +1,9 @@
 import { db } from "./db";
-import { directives, objectives, accounts, permissions } from "@shared/schema";
+import { directives, objectives, accounts, permissions, goalTemplates } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
+import { readFileSync, existsSync } from "fs";
+import path from "path";
 
 const TAXONOMY = [
   {
@@ -105,6 +107,7 @@ export async function seed() {
       }
     }
     console.log("Seed: upsert complete.");
+    await seedGoalTemplates();
     return;
   }
 
@@ -154,4 +157,75 @@ export async function seed() {
   }
 
   console.log("Seed: complete.");
+
+  await seedGoalTemplates();
+}
+
+async function seedGoalTemplates() {
+  const goalsPath = path.resolve("data/goals_2025.json");
+  if (!existsSync(goalsPath)) {
+    console.log("Seed goals: goals_2025.json not found, skipping.");
+    return;
+  }
+
+  const existing = await db.select().from(goalTemplates).limit(1);
+  if (existing.length > 0) {
+    console.log("Seed goals: goal_templates already populated, skipping.");
+    return;
+  }
+
+  const goalsData = JSON.parse(readFileSync(goalsPath, "utf-8")) as Array<{
+    directive: string;
+    objective: string;
+    year: number;
+    rows: Array<{
+      order: number;
+      metaNo: string;
+      metaDescription: string;
+      actions: string;
+      monitoringIndicator: string;
+      baselineIndicator: string;
+      planTarget: string;
+      unitOfMeasure: string;
+    }>;
+  }>;
+
+  const allDirectives = await db.select().from(directives);
+  const allObjectives = await db.select().from(objectives);
+
+  let insertedCount = 0;
+
+  for (const section of goalsData) {
+    const dir = allDirectives.find((d) => d.name === section.directive);
+    if (!dir) {
+      console.log(`Seed goals: directive not found: ${section.directive}`);
+      continue;
+    }
+
+    const obj = allObjectives.find(
+      (o) => o.directiveId === dir.id && o.name === section.objective
+    );
+    if (!obj) {
+      console.log(`Seed goals: objective not found: ${section.objective} in ${section.directive}`);
+      continue;
+    }
+
+    for (const row of section.rows) {
+      await db.insert(goalTemplates).values({
+        objectiveId: obj.id,
+        year: 2025,
+        orderNum: row.order,
+        metaNo: row.metaNo || null,
+        metaDescription: row.metaDescription || "",
+        actions: row.actions || "",
+        monitoringIndicator: row.monitoringIndicator || "",
+        baselineIndicator: row.baselineIndicator || "",
+        planTarget: row.planTarget || "",
+        unitOfMeasure: row.unitOfMeasure || "",
+      });
+      insertedCount++;
+    }
+  }
+
+  console.log(`Seed goals: inserted ${insertedCount} goal templates.`);
 }

@@ -1,0 +1,145 @@
+Você é um engenheiro de software sênior. Atualize o projeto Next.js + Prisma (Relatórios de Gestão) para que cada META tenha os campos fixos do template e permita preencher apenas os RESULTADOS (Q1/Q2/Q3/RAG). Ano fixo: 2025.
+
+1) MODELO DE DADOS (Prisma)
+Crie/ajuste as tabelas (mantendo Directive/Objective/Account/Permission):
+
+A) GoalTemplate (tabela das METAS - somente leitura na UI)
+- id (uuid)
+- objectiveId (FK -> Objective)
+- year (int) DEFAULT 2025  // o sistema é 2025
+- order (int)             // ordem da linha na tabela do objetivo
+- metaNo (string nullable) // se existir nº na tabela (ex: "2", "3.1" etc.)
+
+Campos obrigatórios (exatamente como você pediu):
+- metaDescription (text)        // "Descrição da Meta"
+- actions (text)                // "Ações"
+- monitoringIndicator (text)    // "Indicador para monitoramento e avaliação da meta"
+- baselineIndicator (text)      // "Indicador (Linha-Base)"
+- planTarget_2022_2025 (text)   // "Meta Plano (2022-2025)"
+- unitOfMeasure (text)          // "Unidade de Medida"
+
+Índices/unique:
+- unique: (objectiveId, year, order)
+
+B) GoalResult (tabela de RESULTADOS editáveis)
+- id (uuid)
+- goalTemplateId (FK -> GoalTemplate)
+- year (int) = 2025
+- period (enum: Q1, Q2, Q3, RAG)
+- resultValue (text)            // o que a equipe vai preencher no período
+- updatedByAccountId (FK -> Account)
+- updatedAt (datetime)
+
+Índices/unique:
+- unique: (goalTemplateId, year, period)
+
+2) CONFIG FIXO 2025
+Crie src/config.ts:
+export const REPORT_YEAR = 2025 as const;
+export const PERIODS = ["Q1","Q2","Q3","RAG"] as const;
+
+Validação:
+- Se vier year != 2025 em qualquer endpoint: retornar 400 ("Sistema configurado para 2025.").
+
+3) IMPORTAR/SEMEAR A TABELA COMPLETA DAS METAS (com esses campos)
+Como a tabela é grande, implemente import via DOCX -> JSON -> seed:
+
+3.1) Script Python (python-docx)
+Arquivo: scripts/extract_goals_from_docx.py
+Entrada: data/DIRETRIZES_OBJETIVOS_METAS_RESULTADOS_API_REPLIT_TABELAS.docx
+Saída: prisma/data/goals_2025.json
+
+Formato do JSON (por objetivo):
+[
+  {
+    "directive": "ATENÇÃO BÁSICA",
+    "objective": "OBJETIVO 2 – SAÚDE BUCAL",
+    "year": 2025,
+    "rows": [
+      {
+        "order": 1,
+        "metaNo": "2",
+        "metaDescription": "...",
+        "actions": "...",
+        "monitoringIndicator": "...",
+        "baselineIndicator": "...",
+        "planTarget_2022_2025": "...",
+        "unitOfMeasure": "..."
+      }
+    ]
+  }
+]
+
+Regras do parser:
+- Cada linha da tabela vira UMA row (não agrupar por número).
+- Se algum campo vier vazio no DOCX, preencher com string vazia "" (não null), exceto metaNo que pode ser null.
+- Detectar blocos por "DIRETRIZ" e "OBJETIVO" no documento e associar as tabelas ao objetivo correto.
+
+3.2) Seed no Node/Prisma
+Atualize o seed para:
+- Garantir Directive + Objective (upsert por slug).
+- Ler prisma/data/goals_2025.json (se existir) e fazer upsert de GoalTemplate por (objectiveId, year, order).
+- Para cada GoalTemplate, garantir GoalResult para Q1/Q2/Q3/RAG (upsert), criando vazio resultValue="" quando não existir.
+
+Adicionar scripts no package.json:
+- "extract:goals": "python scripts/extract_goals_from_docx.py data/DIRETRIZES_OBJETIVOS_METAS_RESULTADOS_API_REPLIT_TABELAS.docx prisma/data/goals_2025.json"
+- "seed": "prisma db seed"
+
+Documentar no README:
+1) subir DOCX em /data
+2) npm run extract:goals
+3) npx prisma migrate dev
+4) npm run seed
+5) npm run dev
+
+4) API
+Criar endpoints:
+- GET /api/objectives/:id/goals
+  Retorna:
+  {
+    objective,
+    year: 2025,
+    rows: [
+      {
+        goalTemplateId,
+        order,
+        metaNo,
+        metaDescription,
+        actions,
+        monitoringIndicator,
+        baselineIndicator,
+        planTarget_2022_2025,
+        unitOfMeasure,
+        results: { Q1: {resultValue}, Q2: {...}, Q3: {...}, RAG: {...} },
+        canEdit: boolean
+      }
+    ]
+  }
+  Ordenar por order.
+
+- PUT /api/objectives/:id/goals/results (batch)
+  body:
+  { updates: [ { goalTemplateId, results: { Q1: "texto", Q2:"", Q3:"", RAG:"" } } ] }
+  Validar:
+  - year sempre 2025
+  - period ∈ Q1/Q2/Q3/RAG
+  - autorização: só permitir se usuário logado tiver Permission para o objectiveId
+
+5) UI (Tela do Objetivo)
+- Renderizar tabela com colunas fixas (READ-ONLY):
+  MetaNo | Descrição da Meta | Ações | Indicador (monitoramento) | Indicador (Linha-Base) | Meta Plano (2022-2025) | Unidade de Medida
+- Colunas editáveis: RESULTADOS Q1/Q2/Q3/RAG (inputs/textarea por célula).
+- Se não logado: campos de resultados desabilitados e botão "Entrar para editar".
+- Se logado sem permissão: desabilitado.
+- Botão "Salvar" envia batch updates.
+
+6) TESTES / ACEITE
+- Rodar extract + seed e ver metas carregadas.
+- Abrir um objetivo e enxergar as colunas fixas + Q1/Q2/Q3/RAG.
+- Editar Q1 e salvar; recarregar e conferir persistência.
+- Tentar year != 2025 na API: 400.
+- Usuário sem permissão: não edita.
+
+ENTREGA:
+- Liste arquivos alterados e comandos exatos para rodar.
+- Faça mudanças mínimas e verificáveis.

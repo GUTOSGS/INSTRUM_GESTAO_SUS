@@ -1,4 +1,4 @@
-import { eq, and, asc } from "drizzle-orm";
+import { eq, and, asc, inArray } from "drizzle-orm";
 import { db } from "./db";
 import {
   directives,
@@ -7,12 +7,16 @@ import {
   permissions,
   entries,
   auditLog,
+  goalTemplates,
+  goalResults,
   type Directive,
   type Objective,
   type Account,
   type Permission,
   type Entry,
   type UpsertEntry,
+  type GoalTemplate,
+  type GoalResult,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -42,6 +46,15 @@ export interface IStorage {
     details?: string;
   }): Promise<void>;
   getObjectiveById(id: number): Promise<Objective | undefined>;
+  getGoalTemplatesByObjective(objectiveId: number, year: number): Promise<GoalTemplate[]>;
+  getGoalResultsByObjective(objectiveId: number, year: number): Promise<GoalResult[]>;
+  upsertGoalResult(
+    goalTemplateId: number,
+    year: number,
+    period: "Q1" | "Q2" | "Q3" | "RAG",
+    resultValue: string,
+    accountId: number
+  ): Promise<GoalResult>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -148,6 +161,80 @@ export class DatabaseStorage implements IStorage {
       .from(objectives)
       .where(eq(objectives.id, id));
     return objective;
+  }
+
+  async getGoalTemplatesByObjective(objectiveId: number, year: number) {
+    return db
+      .select()
+      .from(goalTemplates)
+      .where(
+        and(
+          eq(goalTemplates.objectiveId, objectiveId),
+          eq(goalTemplates.year, year)
+        )
+      )
+      .orderBy(asc(goalTemplates.orderNum));
+  }
+
+  async getGoalResultsByObjective(objectiveId: number, year: number) {
+    const templates = await this.getGoalTemplatesByObjective(objectiveId, year);
+    if (templates.length === 0) return [];
+
+    const templateIds = templates.map((t) => t.id);
+    return db
+      .select()
+      .from(goalResults)
+      .where(
+        and(
+          inArray(goalResults.goalTemplateId, templateIds),
+          eq(goalResults.year, year)
+        )
+      );
+  }
+
+  async upsertGoalResult(
+    goalTemplateId: number,
+    year: number,
+    period: "Q1" | "Q2" | "Q3" | "RAG",
+    resultValue: string,
+    accountId: number
+  ) {
+    const existing = await db
+      .select()
+      .from(goalResults)
+      .where(
+        and(
+          eq(goalResults.goalTemplateId, goalTemplateId),
+          eq(goalResults.year, year),
+          eq(goalResults.period, period)
+        )
+      );
+
+    if (existing.length > 0) {
+      const [updated] = await db
+        .update(goalResults)
+        .set({
+          resultValue,
+          updatedByAccountId: accountId,
+          updatedAt: new Date(),
+        })
+        .where(eq(goalResults.id, existing[0].id))
+        .returning();
+      return updated;
+    }
+
+    const [created] = await db
+      .insert(goalResults)
+      .values({
+        goalTemplateId,
+        year,
+        period,
+        resultValue,
+        updatedByAccountId: accountId,
+        updatedAt: new Date(),
+      })
+      .returning();
+    return created;
   }
 }
 
