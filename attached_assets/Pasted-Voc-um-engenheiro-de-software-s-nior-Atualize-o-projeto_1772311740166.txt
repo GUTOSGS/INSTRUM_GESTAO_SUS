@@ -1,0 +1,139 @@
+Você é um engenheiro de software sênior. Atualize o projeto Next.js + Prisma (Relatórios de Gestão 2025) com:
+
+A) ADMIN: exportação agregada de TODOS os objetivos (TXT/PDF) em uma segunda aba.
+B) OBJETIVO: remover "Relatório geral do período" e deixar apenas "Observações" (opcional) + botão Salvar.
+C) Observações NÃO são obrigatórias.
+
+REGRAS GERAIS:
+- Ano fixo 2025.
+- Somente resultados (Q1/Q2/Q3/RAG) são editáveis quando status=DRAFT.
+- Exportação (por objetivo) só após FINALIZED/REVIEWED.
+- Exportação ADMIN: permitir exportar tudo junto (preferir apenas FINALIZED/REVIEWED por padrão; permitir incluir DRAFT com flag).
+
+1) BANCO / AUTH: papel ADMIN
+1.1) Ajuste o modelo Account:
+- Adicione campo role (enum: ADMIN | EDITOR) ou isAdmin boolean.
+- Atualize seed para criar um usuário admin:
+  username: "semus_admin"
+  senha inicial: "saude123" (hash)
+  role: ADMIN
+- Mantenha as outras contas como EDITOR.
+
+1.2) Permissões:
+- ADMIN pode acessar todas as telas e exportações agregadas.
+- EDITOR continua limitado por Permission(objectiveId).
+
+2) REMOVER "RELATÓRIO GERAL DO PERÍODO"
+2.1) Frontend:
+- Na tela do Objetivo, REMOVA qualquer seção/campo chamado:
+  "Relatório geral do período" (ou equivalente).
+- Ao final da tela do objetivo, manter APENAS:
+  - Campo "Observações" (textarea)
+  - Botão "Salvar"
+
+2.2) Backend / Banco:
+- Se existir algum campo/tabela armazenando "relatório geral do período", remova:
+  - Remover do schema Prisma e migrations (com cuidado).
+  - Remover do payload de API e da UI.
+- O sistema deve continuar funcionando só com:
+  GoalTemplate (metas) + GoalResult (Q1/Q2/Q3/RAG) + Observações por objetivo.
+
+3) OBSERVAÇÕES (opcional)
+3.1) Armazenamento:
+- Use a tabela ObjectiveStatus (objectiveId, year) e aproveite o campo notes (text) para "Observações".
+- GARANTA que notes seja opcional (nullable) e nunca seja validado como obrigatório.
+- Trave edição de notes quando status != DRAFT (mesma regra de travar edição dos resultados). (Se preferir permitir notes após finalize, documente e aplique consistentemente.)
+
+3.2) API:
+- GET /api/objectives/:id/status deve retornar também "notes".
+- Crie endpoint dedicado (mais simples) ou acople ao batch:
+  Opção recomendada:
+  - PUT /api/objectives/:id/notes
+    body: { notes: string }  // pode ser "" ou null
+    valida: year=2025
+    autoriza: usuário com permissão no objetivo OU ADMIN
+    bloqueia: se status != DRAFT
+
+4) UI: segunda aba (ADMIN) para exportações agregadas
+4.1) Navegação:
+- Crie uma segunda aba na home/topbar:
+  - Aba 1: "Objetivos" (tela atual)
+  - Aba 2: "Exportações" (somente visível para ADMIN)
+
+4.2) Página /admin/exportacoes (ou /exportacoes):
+- Mostrar um painel com:
+  - Ano fixo: 2025
+  - Contagem de objetivos por status: DRAFT / FINALIZED / REVIEWED
+  - Lista rápida: quais objetivos ainda estão DRAFT (para o admin saber o que falta)
+- Controles de export:
+  - Exportar TXT (Todos os objetivos)
+  - Exportar PDF (Todos os objetivos)
+  - Filtros:
+    - "Somente finalizados/conferidos" (default ON)
+    - "Incluir rascunhos (DRAFT)" (toggle; se ON, incluir com marcação)
+    - (Opcional) selecionar período:
+      - "Completo (Q1+Q2+Q3+RAG)" (default)
+      - ou "Somente Q1" / "Somente Q2" / "Somente Q3" / "Somente RAG"
+  - Botão "Exportar"
+
+5) EXPORTAÇÃO ADMIN (agregada)
+Crie endpoints protegidos (apenas ADMIN):
+- GET /api/admin/export/txt?mode=full|period&period=Q1|Q2|Q3|RAG&includeDraft=0|1
+- GET /api/admin/export/pdf?mode=full|period&period=Q1|Q2|Q3|RAG&includeDraft=0|1
+
+5.1) Validações:
+- Se não for ADMIN -> 403.
+- year sempre 2025 (sem parâmetro ou fixo).
+- includeDraft default = 0.
+
+5.2) Conteúdo do TXT (TSV):
+- Cabeçalho global:
+  "RELATÓRIOS DE GESTÃO — 2025 (EXPORTAÇÃO ADMIN)"
+  Data/Hora export
+  includeDraft: sim/não
+  mode: full ou period
+- Depois: linhas em TSV com colunas:
+  Diretriz | Objetivo | statusObjetivo | metaNo | order | Descrição da Meta | Ações | Indicador monitoramento | Indicador (Linha-Base) | Meta Plano (2022-2025) | Unidade de Medida | Q1 | Q2 | Q3 | RAG | ObservaçõesObjetivo
+- Sanitizar quebras de linha (\n) para manter TSV estável.
+
+5.3) Conteúdo do PDF:
+- Gerar PDF server-side (pdfkit).
+- Estrutura:
+  - Capa simples: "RELATÓRIOS DE GESTÃO — 2025 (Admin)"
+  - Sumário por Diretriz/Objetivo (pode ser simples)
+  - Para cada Objetivo (em nova seção):
+    - Diretriz + Objetivo + Status + Observações (se houver)
+    - Tabela com as colunas (metas + resultados conforme mode)
+- Quebra de página automática quando necessário.
+
+6) TELA DO OBJETIVO: salvar resultados + observações
+- O botão "Salvar" deve salvar:
+  - alterações de células Q1/Q2/Q3/RAG (batch)
+  - e Observações (notes)
+- Estratégia recomendada:
+  - Manter PUT /api/objectives/:id/goals/results (batch) para células
+  - Chamar também PUT /api/objectives/:id/notes
+  - Ou unificar em um único endpoint PUT /api/objectives/:id/save com { updates, notes }
+  Escolha a solução mais simples e consistente.
+
+7) AJUSTES DE UX
+- Observações devem aparecer no final da tela, com label:
+  "Observações (opcional)"
+- Se status != DRAFT, textarea e salvar ficam desabilitados (mensagem: "Objetivo finalizado/conferido").
+
+8) TESTES MANUAIS (ACEITE)
+- Logar como EDITOR:
+  - preencher resultados e salvar mesmo com Observações vazio (deve funcionar)
+  - confirmar que não existe mais "Relatório geral do período"
+- Finalizar um objetivo e confirmar bloqueio de edição (inclui Observações)
+- Logar como ADMIN:
+  - ver aba "Exportações"
+  - exportar TXT e abrir: deve conter todos os objetivos e metas
+  - exportar PDF e validar seções por objetivo
+  - alternar includeDraft e ver DRAFT incluído com status marcado
+  - export mode=period (ex.: Q1) e validar que só preenche a coluna do período (ou deixa as outras vazias)
+
+ENTREGA:
+- Liste arquivos alterados.
+- Inclua comandos exatos para migrate/seed/dev.
+- Mudanças em passos pequenos e verificáveis.

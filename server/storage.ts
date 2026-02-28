@@ -64,6 +64,9 @@ export interface IStorage {
     data: Partial<ObjectiveStatus>
   ): Promise<ObjectiveStatus>;
   getDirectiveForObjective(objectiveId: number): Promise<Directive | undefined>;
+  getAllObjectiveStatuses(year: number): Promise<ObjectiveStatus[]>;
+  getAllGoalTemplatesForYear(year: number): Promise<GoalTemplate[]>;
+  getAllGoalResultsForYear(year: number): Promise<GoalResult[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -293,6 +296,28 @@ export class DatabaseStorage implements IStorage {
       .from(directives)
       .where(eq(directives.id, obj.directiveId));
     return dir;
+  }
+
+  async getAllObjectiveStatuses(year: number) {
+    return db
+      .select()
+      .from(objectiveStatuses)
+      .where(eq(objectiveStatuses.year, year));
+  }
+
+  async getAllGoalTemplatesForYear(year: number) {
+    return db
+      .select()
+      .from(goalTemplates)
+      .where(eq(goalTemplates.year, year))
+      .orderBy(asc(goalTemplates.objectiveId), asc(goalTemplates.orderNum));
+  }
+
+  async getAllGoalResultsForYear(year: number) {
+    return db
+      .select()
+      .from(goalResults)
+      .where(eq(goalResults.year, year));
   }
 }
 

@@ -6,6 +6,7 @@ import { getQueryFn } from "./queryClient";
 interface AuthUser {
   id: number;
   username: string;
+  role: "ADMIN" | "EDITOR";
   permissions: number[];
 }
 
@@ -15,6 +16,7 @@ interface AuthContextType {
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   canEdit: (objectiveId: number) => boolean;
+  isAdmin: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -23,6 +25,7 @@ const AuthContext = createContext<AuthContextType>({
   login: async () => {},
   logout: async () => {},
   canEdit: () => false,
+  isAdmin: false,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -72,16 +75,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await logoutMutation.mutateAsync();
   }, [logoutMutation]);
 
+  const isAdmin = user?.role === "ADMIN";
+
   const canEdit = useCallback(
     (objectiveId: number) => {
+      if (isAdmin) return true;
       return user?.permissions?.includes(objectiveId) ?? false;
     },
-    [user]
+    [user, isAdmin]
   );
 
   return (
     <AuthContext.Provider
-      value={{ user: user ?? null, isLoading, login, logout, canEdit }}
+      value={{ user: user ?? null, isLoading, login, logout, canEdit, isAdmin }}
     >
       {children}
     </AuthContext.Provider>

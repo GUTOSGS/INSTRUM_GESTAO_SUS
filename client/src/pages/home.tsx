@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ChevronRight,
   Target,
@@ -19,7 +20,10 @@ import {
   Pill,
   Search,
   Settings2,
+  FileDown,
+  ShieldCheck,
 } from "lucide-react";
+import AdminExportPanel from "./admin-exports";
 
 interface ObjectiveWithPerm {
   id: number;
@@ -61,7 +65,7 @@ const directiveIconBg: Record<string, string> = {
 };
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [, navigate] = useLocation();
   const [loginOpen, setLoginOpen] = useState(false);
   const [pendingObjectiveId, setPendingObjectiveId] = useState<number | null>(null);
@@ -104,6 +108,70 @@ export default function Home() {
     );
   }
 
+  const objectivesContent = (
+    <div className="space-y-8">
+      {tree?.map((directive) => {
+        const Icon = directiveIcons[directive.slug] || Target;
+        const colorClasses = directiveColors[directive.slug] || "";
+        const iconBg = directiveIconBg[directive.slug] || "bg-primary";
+
+        return (
+          <section key={directive.id} data-testid={`section-directive-${directive.id}`}>
+            <div className="flex items-center gap-3 mb-4">
+              <div
+                className={`flex items-center justify-center h-8 w-8 rounded-md ${iconBg} text-white`}
+              >
+                <Icon className="h-4 w-4" />
+              </div>
+              <h3 className="text-lg font-semibold">{directive.name}</h3>
+              <Badge variant="secondary" className="ml-auto">
+                {directive.objectives.length}{" "}
+                {directive.objectives.length === 1 ? "objetivo" : "objetivos"}
+              </Badge>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {directive.objectives.map((obj) => (
+                <Card
+                  key={obj.id}
+                  className="group cursor-pointer hover-elevate p-4 transition-colors"
+                  onClick={() => handleObjectiveClick(obj)}
+                  data-testid={`card-objective-${obj.id}`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge
+                          variant="outline"
+                          className={`text-xs ${colorClasses}`}
+                        >
+                          {obj.code}
+                        </Badge>
+                        {user && obj.canEdit && (
+                          <PenLine className="h-3 w-3 text-primary shrink-0" />
+                        )}
+                        {user && !obj.canEdit && (
+                          <Lock className="h-3 w-3 text-muted-foreground shrink-0" />
+                        )}
+                        {!user && (
+                          <Eye className="h-3 w-3 text-muted-foreground shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-sm font-medium leading-snug">
+                        {obj.name}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
       <div className="mx-auto max-w-6xl px-4 py-8">
@@ -122,67 +190,26 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="space-y-8">
-          {tree?.map((directive) => {
-            const Icon = directiveIcons[directive.slug] || Target;
-            const colorClasses = directiveColors[directive.slug] || "";
-            const iconBg = directiveIconBg[directive.slug] || "bg-primary";
-
-            return (
-              <section key={directive.id} data-testid={`section-directive-${directive.id}`}>
-                <div className="flex items-center gap-3 mb-4">
-                  <div
-                    className={`flex items-center justify-center h-8 w-8 rounded-md ${iconBg} text-white`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <h3 className="text-lg font-semibold">{directive.name}</h3>
-                  <Badge variant="secondary" className="ml-auto">
-                    {directive.objectives.length}{" "}
-                    {directive.objectives.length === 1 ? "objetivo" : "objetivos"}
-                  </Badge>
-                </div>
-
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {directive.objectives.map((obj) => (
-                    <Card
-                      key={obj.id}
-                      className="group cursor-pointer hover-elevate p-4 transition-colors"
-                      onClick={() => handleObjectiveClick(obj)}
-                      data-testid={`card-objective-${obj.id}`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge
-                              variant="outline"
-                              className={`text-xs ${colorClasses}`}
-                            >
-                              {obj.code}
-                            </Badge>
-                            {user && obj.canEdit && (
-                              <PenLine className="h-3 w-3 text-primary shrink-0" />
-                            )}
-                            {user && !obj.canEdit && (
-                              <Lock className="h-3 w-3 text-muted-foreground shrink-0" />
-                            )}
-                            {!user && (
-                              <Eye className="h-3 w-3 text-muted-foreground shrink-0" />
-                            )}
-                          </div>
-                          <p className="text-sm font-medium leading-snug">
-                            {obj.name}
-                          </p>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+        {isAdmin ? (
+          <Tabs defaultValue="objetivos">
+            <TabsList className="mb-6" data-testid="tabs-home">
+              <TabsTrigger value="objetivos" data-testid="tab-objetivos">
+                <ClipboardList className="h-4 w-4 mr-1" /> Objetivos
+              </TabsTrigger>
+              <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
+                <FileDown className="h-4 w-4 mr-1" /> Exportações
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="objetivos">
+              {objectivesContent}
+            </TabsContent>
+            <TabsContent value="exportacoes">
+              <AdminExportPanel />
+            </TabsContent>
+          </Tabs>
+        ) : (
+          objectivesContent
+        )}
       </div>
       <LoginModal open={loginOpen} onOpenChange={handleLoginSuccess} />
     </>

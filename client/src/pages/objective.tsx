@@ -7,7 +7,6 @@ import { LoginModal } from "@/components/login-modal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,9 +19,6 @@ import {
   CalendarDays,
   Lock,
   PenLine,
-  CheckCircle2,
-  Clock,
-  CircleDashed,
   Target,
   FileText,
   FileDown,
@@ -31,19 +27,12 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { Entry, UpsertEntry, GoalTemplate, GoalResult } from "@shared/schema";
+import type { GoalTemplate, GoalResult } from "@shared/schema";
 
 interface DirectiveTree {
   id: number;
@@ -61,11 +50,6 @@ interface DirectiveTree {
 
 const REPORT_YEAR = 2025;
 const PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
-const STATUSES = [
-  { value: "NAO_INICIADO", label: "Não Iniciado", icon: CircleDashed, color: "text-muted-foreground" },
-  { value: "EM_ANDAMENTO", label: "Em Andamento", icon: Clock, color: "text-amber-500" },
-  { value: "CONCLUIDO", label: "Concluído", icon: CheckCircle2, color: "text-emerald-500" },
-] as const;
 
 interface GoalsData {
   templates: GoalTemplate[];
@@ -75,6 +59,7 @@ interface GoalsData {
     status: "DRAFT" | "FINALIZED" | "REVIEWED";
     finalizedAt: string | null;
     reviewedAt: string | null;
+    notes: string | null;
   };
 }
 
@@ -91,17 +76,11 @@ export default function ObjectivePage() {
   const { user, canEdit: userCanEdit } = useAuth();
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
-  const [activePeriod, setActivePeriod] = useState<string>("Q1");
-  const [formData, setFormData] = useState<Record<string, UpsertEntry>>({});
   const [goalFormData, setGoalFormData] = useState<Record<string, Record<string, string>>>({});
+  const [notes, setNotes] = useState<string>("");
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: ["/api/directives"],
-  });
-
-  const { data: entries, isLoading: entriesLoading } = useQuery<Entry[]>({
-    queryKey: ["/api/objectives", objectiveId.toString(), `entries?year=${REPORT_YEAR}`],
-    queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
   const { data: goalsData, isLoading: goalsLoading } = useQuery<GoalsData>({
@@ -120,22 +99,6 @@ export default function ObjectivePage() {
   const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
   useEffect(() => {
-    if (entries) {
-      const map: Record<string, UpsertEntry> = {};
-      for (const period of PERIODS) {
-        const entry = entries.find((e) => e.period === period);
-        map[period] = {
-          status: entry?.status || "NAO_INICIADO",
-          resultado: entry?.resultado || "",
-          evidencias: entry?.evidencias || "",
-          observacoes: entry?.observacoes || "",
-        };
-      }
-      setFormData(map);
-    }
-  }, [entries]);
-
-  useEffect(() => {
     if (goalsData?.templates) {
       const map: Record<string, Record<string, string>> = {};
       for (const tmpl of goalsData.templates) {
@@ -149,44 +112,28 @@ export default function ObjectivePage() {
         }
       }
       setGoalFormData(map);
+      setNotes(goalsData.objectiveStatus?.notes || "");
     }
   }, [goalsData]);
 
   const saveMutation = useMutation({
-    mutationFn: async ({ period, data }: { period: string; data: UpsertEntry }) => {
-      const res = await apiRequest(
-        "PUT",
-        `/api/objectives/${objectiveId}/entries/${period}?year=${REPORT_YEAR}`,
-        data
-      );
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["/api/objectives", objectiveId.toString()],
-      });
-      toast({ title: "Salvo com sucesso", description: `Dados do período ${activePeriod} atualizados.` });
-    },
-    onError: (err: Error) => {
-      toast({ title: "Erro ao salvar", description: err.message, variant: "destructive" });
-    },
-  });
-
-  const goalSaveMutation = useMutation({
     mutationFn: async () => {
       const updates = Object.entries(goalFormData).map(([templateId, periodValues]) => ({
         goalTemplateId: parseInt(templateId, 10),
         results: periodValues,
       }));
-      const res = await apiRequest("PUT", `/api/objectives/${objectiveId}/goals`, { updates });
+      const res = await apiRequest("PUT", `/api/objectives/${objectiveId}/goals`, {
+        updates,
+        notes: notes || null,
+      });
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/objectives", objectiveId, "goals"] });
-      toast({ title: "Metas salvas", description: "Resultados das metas atualizados com sucesso." });
+      toast({ title: "Salvo com sucesso", description: "Metas e observações atualizadas." });
     },
     onError: (err: Error) => {
-      toast({ title: "Erro ao salvar metas", description: err.message, variant: "destructive" });
+      toast({ title: "Erro ao salvar", description: err.message, variant: "destructive" });
     },
   });
 
@@ -234,21 +181,11 @@ export default function ObjectivePage() {
 
   const handleSave = () => {
     if (!user) { setLoginOpen(true); return; }
-    const data = formData[activePeriod];
-    if (data) saveMutation.mutate({ period: activePeriod, data });
-  };
-
-  const handleGoalSave = () => {
-    if (!user) { setLoginOpen(true); return; }
-    goalSaveMutation.mutate();
+    saveMutation.mutate();
   };
 
   const handleExport = (format: "txt" | "pdf") => {
     window.open(`/api/objectives/${objectiveId}/export/${format}`, "_blank");
-  };
-
-  const updateField = (period: string, field: keyof UpsertEntry, value: string) => {
-    setFormData((prev) => ({ ...prev, [period]: { ...prev[period], [field]: value } }));
   };
 
   const updateGoalField = (templateId: number, period: string, value: string) => {
@@ -256,17 +193,6 @@ export default function ObjectivePage() {
       ...prev,
       [templateId.toString()]: { ...prev[templateId.toString()], [period]: value },
     }));
-  };
-
-  const getEntryForPeriod = (period: string) => entries?.find((e) => e.period === period);
-
-  const getPeriodStatusIcon = (period: string) => {
-    const entry = getEntryForPeriod(period);
-    const status = entry?.status || "NAO_INICIADO";
-    const s = STATUSES.find((st) => st.value === status);
-    if (!s) return null;
-    const Icon = s.icon;
-    return <Icon className={`h-3.5 w-3.5 ${s.color}`} />;
   };
 
   const groupedTemplates = useMemo(() => {
@@ -285,7 +211,7 @@ export default function ObjectivePage() {
     return groups;
   }, [goalsData?.templates]);
 
-  if (!objective && !entriesLoading) {
+  if (!objective && !goalsLoading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center">
         <p className="text-muted-foreground">Objetivo não encontrado.</p>
@@ -393,17 +319,18 @@ export default function ObjectivePage() {
           </div>
         )}
 
+        {goalsLoading && (
+          <div className="mb-8 space-y-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+        )}
+
         {hasGoals && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <Target className="h-5 w-5 text-primary" />
               <h3 className="text-lg font-semibold">Metas e Resultados</h3>
-              {canEdit && (
-                <Button onClick={handleGoalSave} disabled={goalSaveMutation.isPending} size="sm" className="ml-auto" data-testid="button-save-goals">
-                  {goalSaveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
-                  Salvar Metas
-                </Button>
-              )}
               {isLocked && canEditPermission && (
                 <p className="ml-auto text-xs text-muted-foreground flex items-center gap-1">
                   <Lock className="h-3 w-3" /> Edição travada
@@ -480,124 +407,54 @@ export default function ObjectivePage() {
                 </tbody>
               </table>
             </div>
-
-            {!canEditPermission && !user && (
-              <div className="flex items-center justify-center py-3 mt-2">
-                <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)} data-testid="button-login-goals">
-                  Faça login para editar as metas
-                </Button>
-              </div>
-            )}
           </div>
         )}
 
-        {goalsLoading && (
-          <div className="mb-8 space-y-2">
-            <Skeleton className="h-6 w-48" />
-            <Skeleton className="h-64 w-full" />
+        <Card className="p-6 mb-6">
+          <div className="space-y-3">
+            <Label htmlFor="notes-field" className="text-sm font-medium">
+              Observações (opcional)
+            </Label>
+            <Textarea
+              id="notes-field"
+              data-testid="textarea-notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Observações adicionais sobre este objetivo..."
+              disabled={!canEdit}
+              rows={4}
+            />
+          </div>
+        </Card>
+
+        {canEdit && (
+          <div className="flex justify-end mb-8">
+            <Button onClick={handleSave} disabled={saveMutation.isPending} size="lg" data-testid="button-save">
+              {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+              Salvar
+            </Button>
           </div>
         )}
 
-        <div className="mb-4">
-          <h3 className="text-lg font-semibold mb-4">Relatório Geral do Período</h3>
-        </div>
+        {isLocked && canEditPermission && (
+          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground">
+            <Lock className="h-4 w-4" /> Objetivo finalizado/conferido. Desfaça a finalização para editar.
+          </div>
+        )}
 
-        <Tabs value={activePeriod} onValueChange={setActivePeriod}>
-          <TabsList className="grid w-full grid-cols-4 mb-4 max-w-md" data-testid="tabs-period">
-            {PERIODS.map((p) => (
-              <TabsTrigger key={p} value={p} className="gap-1.5" data-testid={`tab-${p}`}>
-                {getPeriodStatusIcon(p)} {p}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        {!canEditPermission && !user && (
+          <div className="flex items-center justify-center py-4 mb-8">
+            <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)} data-testid="button-login-to-edit">
+              Faça login para editar
+            </Button>
+          </div>
+        )}
 
-          {PERIODS.map((period) => {
-            const currentFormData = formData[period] || { status: "NAO_INICIADO", resultado: "", evidencias: "", observacoes: "" };
-            const entry = getEntryForPeriod(period);
-
-            return (
-              <TabsContent key={period} value={period}>
-                {entriesLoading ? (
-                  <Card className="p-6 space-y-4">
-                    <Skeleton className="h-10 w-48" />
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                  </Card>
-                ) : (
-                  <Card className="p-6" data-testid={`card-period-${period}`}>
-                    <div className="space-y-5">
-                      <div className="space-y-2">
-                        <Label htmlFor={`status-${period}`}>Status</Label>
-                        <Select value={currentFormData.status} onValueChange={(v) => updateField(period, "status", v)} disabled={!canEdit}>
-                          <SelectTrigger id={`status-${period}`} data-testid={`select-status-${period}`}><SelectValue /></SelectTrigger>
-                          <SelectContent>
-                            {STATUSES.map((s) => {
-                              const Icon = s.icon;
-                              return (
-                                <SelectItem key={s.value} value={s.value}>
-                                  <div className="flex items-center gap-2"><Icon className={`h-4 w-4 ${s.color}`} />{s.label}</div>
-                                </SelectItem>
-                              );
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor={`resultado-${period}`}>Resultado</Label>
-                        <Textarea id={`resultado-${period}`} data-testid={`textarea-resultado-${period}`} value={currentFormData.resultado} onChange={(e) => updateField(period, "resultado", e.target.value)} placeholder="Descreva os resultados alcançados..." disabled={!canEdit} rows={4} />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor={`evidencias-${period}`}>Evidências / Links</Label>
-                        <Textarea id={`evidencias-${period}`} data-testid={`textarea-evidencias-${period}`} value={currentFormData.evidencias} onChange={(e) => updateField(period, "evidencias", e.target.value)} placeholder="Cole links ou descreva as evidências..." disabled={!canEdit} rows={3} />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor={`observacoes-${period}`}>Observações</Label>
-                        <Textarea id={`observacoes-${period}`} data-testid={`textarea-observacoes-${period}`} value={currentFormData.observacoes} onChange={(e) => updateField(period, "observacoes", e.target.value)} placeholder="Observações adicionais..." disabled={!canEdit} rows={3} />
-                      </div>
-
-                      {entry?.updatedBy && (
-                        <p className="text-xs text-muted-foreground pt-2 border-t">
-                          Última atualização por <span className="font-medium">{entry.updatedBy}</span> em {entry.updatedAt ? new Date(entry.updatedAt).toLocaleString("pt-BR") : "—"}
-                        </p>
-                      )}
-
-                      {canEdit && (
-                        <div className="flex justify-end pt-2">
-                          <Button onClick={handleSave} disabled={saveMutation.isPending} data-testid={`button-save-${period}`}>
-                            {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Save className="h-4 w-4 mr-1" />}
-                            Salvar {period}
-                          </Button>
-                        </div>
-                      )}
-
-                      {isLocked && canEditPermission && (
-                        <div className="flex items-center justify-center gap-2 py-3 border-t text-sm text-muted-foreground">
-                          <Lock className="h-4 w-4" /> Objetivo finalizado. Desfaça a finalização para editar.
-                        </div>
-                      )}
-
-                      {!canEditPermission && !user && (
-                        <div className="flex items-center justify-center py-3 border-t">
-                          <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)} data-testid="button-login-to-edit">Faça login para editar</Button>
-                        </div>
-                      )}
-
-                      {!canEditPermission && user && (
-                        <div className="flex items-center justify-center gap-2 py-3 border-t text-sm text-muted-foreground">
-                          <Lock className="h-4 w-4" /> Você não tem permissão para editar este objetivo.
-                        </div>
-                      )}
-                    </div>
-                  </Card>
-                )}
-              </TabsContent>
-            );
-          })}
-        </Tabs>
+        {!canEditPermission && user && (
+          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground">
+            <Lock className="h-4 w-4" /> Você não tem permissão para editar este objetivo.
+          </div>
+        )}
       </div>
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
     </>

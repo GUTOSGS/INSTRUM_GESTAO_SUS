@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { upsertEntrySchema, loginSchema, goalResultUpdateSchema } from "@shared/schema";
+import { goalResultUpdateSchema, loginSchema } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -15,16 +15,20 @@ declare module "express-session" {
   }
 }
 
+async function getAuthAccount(req: any) {
+  if (!req.session.accountId) return null;
+  return storage.getAccountById(req.session.accountId);
+}
+
 async function requireAuth(req: any): Promise<number | null> {
   return req.session.accountId || null;
 }
 
-async function requirePermission(req: any, objectiveId: number): Promise<{ accountId: number } | null> {
-  const accountId = await requireAuth(req);
-  if (!accountId) return null;
+async function canEditObjective(accountId: number, objectiveId: number): Promise<boolean> {
+  const account = await storage.getAccountById(accountId);
+  if (account?.role === "ADMIN") return true;
   const perms = await storage.getPermissionsByAccountId(accountId);
-  if (!perms.some((p) => p.objectiveId === objectiveId)) return null;
-  return { accountId };
+  return perms.some((p) => p.objectiveId === objectiveId);
 }
 
 export async function registerRoutes(
@@ -73,6 +77,7 @@ export async function registerRoutes(
     return res.json({
       id: account.id,
       username: account.username,
+      role: account.role,
       permissions: perms.map((p) => p.objectiveId),
     });
   });
@@ -96,6 +101,7 @@ export async function registerRoutes(
     return res.json({
       id: account.id,
       username: account.username,
+      role: account.role,
       permissions: perms.map((p) => p.objectiveId),
     });
   });
@@ -103,8 +109,13 @@ export async function registerRoutes(
   app.get("/api/directives", async (req, res) => {
     const tree = await storage.getDirectivesWithObjectives();
     let editableObjectiveIds: number[] = [];
+    let isAdmin = false;
 
     if (req.session.accountId) {
+      const account = await storage.getAccountById(req.session.accountId);
+      if (account?.role === "ADMIN") {
+        isAdmin = true;
+      }
       const perms = await storage.getPermissionsByAccountId(req.session.accountId);
       editableObjectiveIds = perms.map((p) => p.objectiveId);
     }
@@ -113,91 +124,15 @@ export async function registerRoutes(
       ...d,
       objectives: d.objectives.map((o) => ({
         ...o,
-        canEdit: editableObjectiveIds.includes(o.id),
+        canEdit: isAdmin || editableObjectiveIds.includes(o.id),
       })),
     }));
 
     return res.json(result);
   });
 
-  app.get("/api/objectives/:id/entries", async (req, res) => {
-    const objectiveId = parseInt(req.params.id, 10);
-    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
-
-    if (yearParam !== REPORT_YEAR) {
-      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
-    }
-
-    const objective = await storage.getObjectiveById(objectiveId);
-    if (!objective) {
-      return res.status(404).json({ message: "Objetivo não encontrado." });
-    }
-
-    const entryList = await storage.getEntriesByObjective(objectiveId, REPORT_YEAR);
-    return res.json(entryList);
-  });
-
-  app.put("/api/objectives/:id/entries/:period", async (req, res) => {
-    if (!req.session.accountId) {
-      return res.status(401).json({ message: "Não autenticado." });
-    }
-
-    const objectiveId = parseInt(req.params.id, 10);
-    const period = req.params.period as "Q1" | "Q2" | "Q3" | "RAG";
-    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
-
-    if (yearParam !== REPORT_YEAR) {
-      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
-    }
-
-    if (!["Q1", "Q2", "Q3", "RAG"].includes(period)) {
-      return res.status(400).json({ message: "Período inválido." });
-    }
-
-    const objStatus = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
-    if (objStatus && objStatus.status !== "DRAFT") {
-      return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
-    }
-
-    const perms = await storage.getPermissionsByAccountId(req.session.accountId);
-    const canEdit = perms.some((p) => p.objectiveId === objectiveId);
-    if (!canEdit) {
-      return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
-    }
-
-    const parsed = upsertEntrySchema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ message: "Dados inválidos.", errors: parsed.error.flatten() });
-    }
-
-    const account = await storage.getAccountById(req.session.accountId);
-    const entry = await storage.upsertEntry(
-      objectiveId,
-      REPORT_YEAR,
-      period,
-      parsed.data,
-      account?.username || "unknown"
-    );
-
-    await storage.createAuditLog({
-      accountId: req.session.accountId,
-      objectiveId,
-      period,
-      year: REPORT_YEAR,
-      action: "UPSERT_ENTRY",
-      details: JSON.stringify(parsed.data),
-    });
-
-    return res.json(entry);
-  });
-
   app.get("/api/objectives/:id/goals", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const yearParam = req.query.year ? parseInt(req.query.year as string, 10) : REPORT_YEAR;
-
-    if (yearParam !== REPORT_YEAR) {
-      return res.status(400).json({ message: `Este sistema está configurado para ${REPORT_YEAR}.` });
-    }
 
     const objective = await storage.getObjectiveById(objectiveId);
     if (!objective) {
@@ -210,8 +145,7 @@ export async function registerRoutes(
 
     let canEdit = false;
     if (req.session.accountId) {
-      const perms = await storage.getPermissionsByAccountId(req.session.accountId);
-      canEdit = perms.some((p) => p.objectiveId === objectiveId);
+      canEdit = await canEditObjective(req.session.accountId, objectiveId);
     }
 
     return res.json({
@@ -222,7 +156,8 @@ export async function registerRoutes(
         status: objStatus.status,
         finalizedAt: objStatus.finalizedAt,
         reviewedAt: objStatus.reviewedAt,
-      } : { status: "DRAFT", finalizedAt: null, reviewedAt: null },
+        notes: objStatus.notes,
+      } : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
     });
   });
 
@@ -238,9 +173,8 @@ export async function registerRoutes(
       return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
     }
 
-    const perms = await storage.getPermissionsByAccountId(req.session.accountId);
-    const canEdit = perms.some((p) => p.objectiveId === objectiveId);
-    if (!canEdit) {
+    const hasPermission = await canEditObjective(req.session.accountId, objectiveId);
+    if (!hasPermission) {
       return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
     }
 
@@ -263,16 +197,45 @@ export async function registerRoutes(
       }
     }
 
+    if (parsed.data.notes !== undefined) {
+      await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, {
+        notes: parsed.data.notes ?? null,
+      });
+    }
+
     await storage.createAuditLog({
       accountId: req.session.accountId,
       objectiveId,
       period: "Q1",
       year: REPORT_YEAR,
       action: "UPSERT_GOAL_RESULTS",
-      details: JSON.stringify({ count: savedResults.length }),
+      details: JSON.stringify({ count: savedResults.length, hasNotes: parsed.data.notes !== undefined }),
     });
 
     return res.json({ saved: savedResults.length });
+  });
+
+  app.put("/api/objectives/:id/notes", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+
+    const objectiveId = parseInt(req.params.id, 10);
+
+    const objStatus = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
+    if (objStatus && objStatus.status !== "DRAFT") {
+      return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
+    }
+
+    const hasPermission = await canEditObjective(req.session.accountId, objectiveId);
+    if (!hasPermission) {
+      return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
+    }
+
+    const notes = req.body.notes ?? null;
+    const updated = await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, { notes });
+
+    return res.json({ notes: updated.notes });
   });
 
   app.get("/api/objectives/:id/status", async (req, res) => {
@@ -283,20 +246,23 @@ export async function registerRoutes(
       status: objStatus.status,
       finalizedAt: objStatus.finalizedAt,
       reviewedAt: objStatus.reviewedAt,
+      notes: objStatus.notes,
     } : {
       year: REPORT_YEAR,
       status: "DRAFT",
       finalizedAt: null,
       reviewedAt: null,
+      notes: null,
     });
   });
 
   app.post("/api/objectives/:id/finalize", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const auth = await requirePermission(req, objectiveId);
-    if (!auth) {
-      return res.status(req.session.accountId ? 403 : 401).json({ message: req.session.accountId ? "Sem permissão." : "Não autenticado." });
-    }
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+
+    const hasPermission = await canEditObjective(accountId, objectiveId);
+    if (!hasPermission) return res.status(403).json({ message: "Sem permissão." });
 
     const existing = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
     if (existing && (existing.status === "FINALIZED" || existing.status === "REVIEWED")) {
@@ -306,13 +272,13 @@ export async function registerRoutes(
     const updated = await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, {
       status: "FINALIZED",
       finalizedAt: new Date(),
-      finalizedByAccountId: auth.accountId,
+      finalizedByAccountId: accountId,
       reviewedAt: null,
       reviewedByAccountId: null,
     });
 
     await storage.createAuditLog({
-      accountId: auth.accountId,
+      accountId,
       objectiveId,
       period: "Q1",
       year: REPORT_YEAR,
@@ -324,10 +290,11 @@ export async function registerRoutes(
 
   app.post("/api/objectives/:id/unfinalize", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const auth = await requirePermission(req, objectiveId);
-    if (!auth) {
-      return res.status(req.session.accountId ? 403 : 401).json({ message: req.session.accountId ? "Sem permissão." : "Não autenticado." });
-    }
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+
+    const hasPermission = await canEditObjective(accountId, objectiveId);
+    if (!hasPermission) return res.status(403).json({ message: "Sem permissão." });
 
     const updated = await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, {
       status: "DRAFT",
@@ -338,7 +305,7 @@ export async function registerRoutes(
     });
 
     await storage.createAuditLog({
-      accountId: auth.accountId,
+      accountId,
       objectiveId,
       period: "Q1",
       year: REPORT_YEAR,
@@ -350,10 +317,11 @@ export async function registerRoutes(
 
   app.post("/api/objectives/:id/review", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const auth = await requirePermission(req, objectiveId);
-    if (!auth) {
-      return res.status(req.session.accountId ? 403 : 401).json({ message: req.session.accountId ? "Sem permissão." : "Não autenticado." });
-    }
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+
+    const hasPermission = await canEditObjective(accountId, objectiveId);
+    if (!hasPermission) return res.status(403).json({ message: "Sem permissão." });
 
     const existing = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
     if (!existing || existing.status !== "FINALIZED") {
@@ -363,11 +331,11 @@ export async function registerRoutes(
     const updated = await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, {
       status: "REVIEWED",
       reviewedAt: new Date(),
-      reviewedByAccountId: auth.accountId,
+      reviewedByAccountId: accountId,
     });
 
     await storage.createAuditLog({
-      accountId: auth.accountId,
+      accountId,
       objectiveId,
       period: "Q1",
       year: REPORT_YEAR,
@@ -379,10 +347,11 @@ export async function registerRoutes(
 
   app.get("/api/objectives/:id/export/txt", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const auth = await requirePermission(req, objectiveId);
-    if (!auth) {
-      return res.status(req.session.accountId ? 403 : 401).json({ message: req.session.accountId ? "Sem permissão." : "Não autenticado." });
-    }
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+
+    const hasPermission = await canEditObjective(accountId, objectiveId);
+    if (!hasPermission) return res.status(403).json({ message: "Sem permissão." });
 
     const objStatus = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
     if (!objStatus || objStatus.status === "DRAFT") {
@@ -396,13 +365,14 @@ export async function registerRoutes(
     const results = await storage.getGoalResultsByObjective(objectiveId, REPORT_YEAR);
 
     const statusLabel = objStatus.status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
-    const slug = objective.slug || objective.name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    const slug = objective.slug || "objetivo";
 
     const lines: string[] = [];
     lines.push(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`);
     lines.push(`Diretriz: ${directive?.name || ""}`);
     lines.push(`Objetivo: ${objective.name}`);
     lines.push(`Status: ${statusLabel}`);
+    if (objStatus.notes) lines.push(`Observações: ${objStatus.notes.replace(/[\n\r]/g, " ")}`);
     lines.push(`Data/Hora de exportação: ${new Date().toISOString()}`);
     lines.push("");
 
@@ -416,26 +386,16 @@ export async function registerRoutes(
 
     for (const tmpl of templates) {
       const getResult = (period: string) => {
-        const r = results.find(
-          (gr) => gr.goalTemplateId === tmpl.id && gr.period === period
-        );
+        const r = results.find((gr) => gr.goalTemplateId === tmpl.id && gr.period === period);
         return r?.resultValue || "";
       };
-
       const sanitize = (s: string) => (s || "").replace(/[\n\r\t]/g, " ");
-
       const row = [
-        sanitize(tmpl.metaNo || ""),
-        sanitize(tmpl.metaDescription),
-        sanitize(tmpl.actions),
-        sanitize(tmpl.monitoringIndicator),
-        sanitize(tmpl.baselineIndicator),
-        sanitize(tmpl.planTarget),
-        sanitize(tmpl.unitOfMeasure),
-        sanitize(getResult("Q1")),
-        sanitize(getResult("Q2")),
-        sanitize(getResult("Q3")),
-        sanitize(getResult("RAG")),
+        sanitize(tmpl.metaNo || ""), sanitize(tmpl.metaDescription), sanitize(tmpl.actions),
+        sanitize(tmpl.monitoringIndicator), sanitize(tmpl.baselineIndicator),
+        sanitize(tmpl.planTarget), sanitize(tmpl.unitOfMeasure),
+        sanitize(getResult("Q1")), sanitize(getResult("Q2")),
+        sanitize(getResult("Q3")), sanitize(getResult("RAG")),
       ];
       lines.push(row.join("\t"));
     }
@@ -448,10 +408,11 @@ export async function registerRoutes(
 
   app.get("/api/objectives/:id/export/pdf", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
-    const auth = await requirePermission(req, objectiveId);
-    if (!auth) {
-      return res.status(req.session.accountId ? 403 : 401).json({ message: req.session.accountId ? "Sem permissão." : "Não autenticado." });
-    }
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+
+    const hasPermission = await canEditObjective(accountId, objectiveId);
+    if (!hasPermission) return res.status(403).json({ message: "Sem permissão." });
 
     const objStatus = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
     if (!objStatus || objStatus.status === "DRAFT") {
@@ -465,94 +426,257 @@ export async function registerRoutes(
     const results = await storage.getGoalResultsByObjective(objectiveId, REPORT_YEAR);
 
     const statusLabel = objStatus.status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
-    const slug = objective.slug || objective.name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    const slug = objective.slug || "objetivo";
 
     const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 30 });
-
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${REPORT_YEAR}_${slug}.pdf"`);
     doc.pipe(res);
 
-    doc.fontSize(14).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`, { align: "center" });
-    doc.moveDown(0.5);
-    doc.fontSize(10).font("Helvetica");
-    doc.text(`Diretriz: ${directive?.name || ""}`);
-    doc.text(`Objetivo: ${objective.name}`);
-    doc.text(`Status: ${statusLabel}`);
-    doc.text(`Data/Hora: ${new Date().toISOString()}`);
-    doc.moveDown(1);
+    renderObjectivePdf(doc, directive, objective, statusLabel, objStatus.notes, templates, results);
+    doc.end();
+  });
 
-    const colWidths = [25, 120, 100, 90, 65, 40, 40, 35, 35, 35, 35];
-    const colHeaders = ["Nº", "Descrição", "Ações", "Indicador", "Linha-Base", "Meta", "Unid.", "Q1", "Q2", "Q3", "RAG"];
-    const tableLeft = 30;
-    const rowHeight = 14;
+  app.get("/api/admin/summary", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
 
-    function drawHeaderRow(y: number) {
-      doc.fontSize(6).font("Helvetica-Bold");
-      let x = tableLeft;
-      for (let i = 0; i < colHeaders.length; i++) {
-        doc.rect(x, y, colWidths[i], rowHeight).stroke();
-        doc.text(colHeaders[i], x + 2, y + 3, { width: colWidths[i] - 4, height: rowHeight - 4, ellipsis: true });
-        x += colWidths[i];
-      }
-      return y + rowHeight;
+    const tree = await storage.getDirectivesWithObjectives();
+    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
+
+    const allObjectives = tree.flatMap((d) =>
+      d.objectives.map((o) => {
+        const st = allStatuses.find((s) => s.objectiveId === o.id);
+        return {
+          id: o.id,
+          directiveName: d.name,
+          code: o.code,
+          name: o.name,
+          status: st?.status || "DRAFT",
+          notes: st?.notes || null,
+        };
+      })
+    );
+
+    const counts = { DRAFT: 0, FINALIZED: 0, REVIEWED: 0 };
+    for (const o of allObjectives) {
+      counts[o.status as keyof typeof counts]++;
     }
 
-    let currentY = drawHeaderRow(doc.y);
-    doc.font("Helvetica").fontSize(5);
+    return res.json({ year: REPORT_YEAR, objectives: allObjectives, counts });
+  });
 
-    for (const tmpl of templates) {
-      const getResult = (period: string) => {
-        const r = results.find(
-          (gr) => gr.goalTemplateId === tmpl.id && gr.period === period
-        );
-        return r?.resultValue || "";
-      };
+  app.get("/api/admin/export/txt", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
 
-      const sanitize = (s: string) => (s || "").replace(/[\n\r]/g, " ").substring(0, 200);
+    const includeDraft = req.query.includeDraft === "1";
+    const mode = (req.query.mode as string) || "full";
+    const periodFilter = req.query.period as string | undefined;
 
-      const cellValues = [
-        sanitize(tmpl.metaNo || ""),
-        sanitize(tmpl.metaDescription),
-        sanitize(tmpl.actions),
-        sanitize(tmpl.monitoringIndicator),
-        sanitize(tmpl.baselineIndicator),
-        sanitize(tmpl.planTarget),
-        sanitize(tmpl.unitOfMeasure),
-        sanitize(getResult("Q1")),
-        sanitize(getResult("Q2")),
-        sanitize(getResult("Q3")),
-        sanitize(getResult("RAG")),
-      ];
+    const tree = await storage.getDirectivesWithObjectives();
+    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
+    const allTemplates = await storage.getAllGoalTemplatesForYear(REPORT_YEAR);
+    const allResults = await storage.getAllGoalResultsForYear(REPORT_YEAR);
 
-      const descHeight = Math.max(
-        rowHeight,
-        Math.ceil(doc.widthOfString(cellValues[1]) / (colWidths[1] - 4)) * 7 + 4
-      );
-      const actualHeight = Math.min(descHeight, 42);
+    const lines: string[] = [];
+    lines.push(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR} (EXPORTAÇÃO ADMIN)`);
+    lines.push(`Data/Hora: ${new Date().toISOString()}`);
+    lines.push(`Incluir rascunhos: ${includeDraft ? "Sim" : "Não"}`);
+    lines.push(`Modo: ${mode === "period" && periodFilter ? periodFilter : "Completo (Q1+Q2+Q3+RAG)"}`);
+    lines.push("");
 
-      if (currentY + actualHeight > doc.page.height - 40) {
+    const periodCols = mode === "period" && periodFilter ? [periodFilter] : ["Q1", "Q2", "Q3", "RAG"];
+
+    const headers = [
+      "Diretriz", "Objetivo", "Status", "Nº", "Order",
+      "Descrição da Meta", "Ações", "Indicador monitoramento",
+      "Indicador (Linha-Base)", "Meta Plano (2022-2025)",
+      "Unidade de Medida", ...periodCols, "Observações Objetivo"
+    ];
+    lines.push(headers.join("\t"));
+
+    const sanitize = (s: string) => (s || "").replace(/[\n\r\t]/g, " ");
+
+    for (const d of tree) {
+      for (const o of d.objectives) {
+        const st = allStatuses.find((s) => s.objectiveId === o.id);
+        const status = st?.status || "DRAFT";
+        if (!includeDraft && status === "DRAFT") continue;
+
+        const statusLabel = status === "DRAFT" ? "RASCUNHO" : status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
+        const templates = allTemplates.filter((t) => t.objectiveId === o.id);
+        const notes = st?.notes || "";
+
+        for (const tmpl of templates) {
+          const periodValues = periodCols.map((p) => {
+            const r = allResults.find((gr) => gr.goalTemplateId === tmpl.id && gr.period === p);
+            return sanitize(r?.resultValue || "");
+          });
+
+          const row = [
+            sanitize(d.name), sanitize(o.name), statusLabel,
+            sanitize(tmpl.metaNo || ""), String(tmpl.orderNum),
+            sanitize(tmpl.metaDescription), sanitize(tmpl.actions),
+            sanitize(tmpl.monitoringIndicator), sanitize(tmpl.baselineIndicator),
+            sanitize(tmpl.planTarget), sanitize(tmpl.unitOfMeasure),
+            ...periodValues, sanitize(notes),
+          ];
+          lines.push(row.join("\t"));
+        }
+      }
+    }
+
+    const content = lines.join("\n");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${REPORT_YEAR}_admin.txt"`);
+    return res.send(content);
+  });
+
+  app.get("/api/admin/export/pdf", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
+
+    const includeDraft = req.query.includeDraft === "1";
+    const mode = (req.query.mode as string) || "full";
+    const periodFilter = req.query.period as string | undefined;
+
+    const tree = await storage.getDirectivesWithObjectives();
+    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
+    const allTemplates = await storage.getAllGoalTemplatesForYear(REPORT_YEAR);
+    const allResults = await storage.getAllGoalResultsForYear(REPORT_YEAR);
+
+    const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 30 });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${REPORT_YEAR}_admin.pdf"`);
+    doc.pipe(res);
+
+    doc.fontSize(16).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`, { align: "center" });
+    doc.fontSize(10).font("Helvetica").text("Exportação Administrativa", { align: "center" });
+    doc.moveDown(0.5);
+    doc.text(`Data/Hora: ${new Date().toISOString()}`);
+    doc.text(`Incluir rascunhos: ${includeDraft ? "Sim" : "Não"}`);
+    doc.text(`Modo: ${mode === "period" && periodFilter ? periodFilter : "Completo"}`);
+    doc.moveDown(1);
+
+    doc.fontSize(11).font("Helvetica-Bold").text("Sumário por Diretriz", { underline: true });
+    doc.moveDown(0.3);
+    doc.fontSize(9).font("Helvetica");
+    for (const d of tree) {
+      const dirObjs = d.objectives.map((o) => {
+        const st = allStatuses.find((s) => s.objectiveId === o.id);
+        return { ...o, status: st?.status || "DRAFT" };
+      });
+      const included = dirObjs.filter((o) => includeDraft || o.status !== "DRAFT");
+      if (included.length === 0) continue;
+      doc.text(`${d.name}: ${included.length} objetivo(s)`);
+      for (const o of included) {
+        const label = o.status === "DRAFT" ? "RASCUNHO" : o.status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
+        doc.text(`   ${o.code} — ${o.name} [${label}]`);
+      }
+    }
+
+    for (const d of tree) {
+      for (const o of d.objectives) {
+        const st = allStatuses.find((s) => s.objectiveId === o.id);
+        const status = st?.status || "DRAFT";
+        if (!includeDraft && status === "DRAFT") continue;
+
+        const statusLabel = status === "DRAFT" ? "RASCUNHO" : status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
+        const templates = allTemplates.filter((t) => t.objectiveId === o.id);
+        const objResults = allResults.filter((r) => templates.some((t) => t.id === r.goalTemplateId));
+
         doc.addPage();
-        currentY = drawHeaderRow(30);
-        doc.font("Helvetica").fontSize(5);
+        renderObjectivePdf(doc, d, o, statusLabel, st?.notes || null, templates, objResults, mode, periodFilter);
       }
-
-      let x = tableLeft;
-      for (let i = 0; i < cellValues.length; i++) {
-        doc.rect(x, currentY, colWidths[i], actualHeight).stroke();
-        doc.text(cellValues[i], x + 2, currentY + 2, {
-          width: colWidths[i] - 4,
-          height: actualHeight - 4,
-          ellipsis: true,
-        });
-        x += colWidths[i];
-      }
-
-      currentY += actualHeight;
     }
 
     doc.end();
   });
 
   return httpServer;
+}
+
+function renderObjectivePdf(
+  doc: PDFKit.PDFDocument,
+  directive: any,
+  objective: any,
+  statusLabel: string,
+  notes: string | null,
+  templates: any[],
+  results: any[],
+  mode?: string,
+  periodFilter?: string
+) {
+  doc.fontSize(14).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`, { align: "center" });
+  doc.moveDown(0.5);
+  doc.fontSize(10).font("Helvetica");
+  doc.text(`Diretriz: ${directive?.name || ""}`);
+  doc.text(`Objetivo: ${objective.name}`);
+  doc.text(`Status: ${statusLabel}`);
+  if (notes) doc.text(`Observações: ${notes}`);
+  doc.text(`Data/Hora: ${new Date().toISOString()}`);
+  doc.moveDown(1);
+
+  const periodCols = mode === "period" && periodFilter ? [periodFilter] : ["Q1", "Q2", "Q3", "RAG"];
+  const baseWidths = [25, 120, 100, 90, 65, 40, 40];
+  const periodWidth = 35;
+  const colWidths = [...baseWidths, ...periodCols.map(() => periodWidth)];
+  const baseHeaders = ["Nº", "Descrição", "Ações", "Indicador", "Linha-Base", "Meta", "Unid."];
+  const colHeaders = [...baseHeaders, ...periodCols];
+  const tableLeft = 30;
+  const rowHeight = 14;
+
+  function drawHeaderRow(y: number) {
+    doc.fontSize(6).font("Helvetica-Bold");
+    let x = tableLeft;
+    for (let i = 0; i < colHeaders.length; i++) {
+      doc.rect(x, y, colWidths[i], rowHeight).stroke();
+      doc.text(colHeaders[i], x + 2, y + 3, { width: colWidths[i] - 4, height: rowHeight - 4, ellipsis: true });
+      x += colWidths[i];
+    }
+    return y + rowHeight;
+  }
+
+  let currentY = drawHeaderRow(doc.y);
+  doc.font("Helvetica").fontSize(5);
+
+  for (const tmpl of templates) {
+    const getResult = (period: string) => {
+      const r = results.find((gr: any) => gr.goalTemplateId === tmpl.id && gr.period === period);
+      return r?.resultValue || "";
+    };
+    const sanitize = (s: string) => (s || "").replace(/[\n\r]/g, " ").substring(0, 200);
+
+    const cellValues = [
+      sanitize(tmpl.metaNo || ""), sanitize(tmpl.metaDescription), sanitize(tmpl.actions),
+      sanitize(tmpl.monitoringIndicator), sanitize(tmpl.baselineIndicator),
+      sanitize(tmpl.planTarget), sanitize(tmpl.unitOfMeasure),
+      ...periodCols.map((p) => sanitize(getResult(p))),
+    ];
+
+    const descHeight = Math.max(rowHeight, Math.ceil(doc.widthOfString(cellValues[1]) / (colWidths[1] - 4)) * 7 + 4);
+    const actualHeight = Math.min(descHeight, 42);
+
+    if (currentY + actualHeight > doc.page.height - 40) {
+      doc.addPage();
+      currentY = drawHeaderRow(30);
+      doc.font("Helvetica").fontSize(5);
+    }
+
+    let x = tableLeft;
+    for (let i = 0; i < cellValues.length; i++) {
+      doc.rect(x, currentY, colWidths[i], actualHeight).stroke();
+      doc.text(cellValues[i], x + 2, currentY + 2, { width: colWidths[i] - 4, height: actualHeight - 4, ellipsis: true });
+      x += colWidths[i];
+    }
+
+    currentY += actualHeight;
+  }
 }

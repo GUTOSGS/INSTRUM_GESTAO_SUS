@@ -17,6 +17,11 @@ export const objectiveStatusEnum = pgEnum("objective_status", [
   "REVIEWED",
 ]);
 
+export const accountRoleEnum = pgEnum("account_role", [
+  "ADMIN",
+  "EDITOR",
+]);
+
 export const directives = pgTable("directives", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
@@ -36,6 +41,7 @@ export const accounts = pgTable("accounts", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  role: accountRoleEnum("role").notNull().default("EDITOR"),
 });
 
 export const permissions = pgTable("permissions", {
@@ -150,6 +156,7 @@ export const goalResultUpdateSchema = z.object({
     goalTemplateId: z.number(),
     results: z.record(z.enum(["Q1", "Q2", "Q3", "RAG"]), z.string()),
   })),
+  notes: z.string().nullable().optional(),
 });
 
 export type Directive = typeof directives.$inferSelect;

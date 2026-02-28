@@ -139,10 +139,16 @@ export async function seed() {
   console.log("Seed: inserting accounts...");
   const passwordHash = await bcrypt.hash("saude123", 10);
 
+  const [adminAccount] = await db
+    .insert(accounts)
+    .values({ username: "semus_admin", passwordHash, role: "ADMIN" })
+    .returning();
+  console.log(`Seed: admin account created (id=${adminAccount.id}).`);
+
   for (const acc of ACCOUNTS) {
     const [insertedAccount] = await db
       .insert(accounts)
-      .values({ username: acc.username, passwordHash })
+      .values({ username: acc.username, passwordHash, role: "EDITOR" })
       .returning();
 
     for (const code of acc.objectiveCodes) {
