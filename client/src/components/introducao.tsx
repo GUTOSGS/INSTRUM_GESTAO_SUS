@@ -7,35 +7,8 @@ import {
 } from "@/components/ui/collapsible";
 import { ChevronDown, BookOpen } from "lucide-react";
 import { introducaoContent } from "@/content/introducao";
-
-function BrandingImage({ src, alt }: { src: string; alt: string }) {
-  const [hasError, setHasError] = useState(false);
-
-  if (hasError) {
-    return (
-      <div
-        className="flex items-center justify-center bg-muted/50 border border-dashed rounded-md px-4 py-6 text-center"
-        style={{ minHeight: 80 }}
-        data-testid={`placeholder-${alt.toLowerCase().replace(/\s+/g, "-")}`}
-      >
-        <p className="text-xs text-muted-foreground">
-          Envie a imagem:<br />
-          <code className="text-[10px]">{src}</code>
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setHasError(true)}
-      className="max-h-16 sm:max-h-20 md:max-h-24 w-auto object-contain"
-      data-testid={`img-${alt.toLowerCase().replace(/\s+/g, "-")}`}
-    />
-  );
-}
+import susLogoPath from "@assets/image_1772371067088.png";
+import semusLogoPath from "@assets/image_1772371059672.png";
 
 function renderMarkdown(md: string) {
   const lines = md.trim().split("\n");
@@ -201,13 +174,17 @@ export function Introducao() {
         <CollapsibleContent>
           <div className="px-4 pb-4 sm:px-6 sm:pb-6">
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 py-4 sm:py-6 border-b mb-4">
-              <BrandingImage
-                src="/branding/sus.png"
+              <img
+                src={susLogoPath}
                 alt="Sistema Único de Saúde (SUS)"
+                className="max-h-16 sm:max-h-20 md:max-h-24 w-auto object-contain"
+                data-testid="img-sus"
               />
-              <BrandingImage
-                src="/branding/semus-varginha.png"
+              <img
+                src={semusLogoPath}
                 alt="SEMUS Varginha"
+                className="max-h-16 sm:max-h-20 md:max-h-24 w-auto object-contain"
+                data-testid="img-semus"
               />
             </div>
 
