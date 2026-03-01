@@ -9,6 +9,7 @@ import { ChevronDown, BookOpen } from "lucide-react";
 import { introducaoContent } from "@/content/introducao";
 import susLogoPath from "@assets/image_1772371067088.png";
 import semusLogoPath from "@assets/image_1772371059672.png";
+import fluxoRagPath from "@assets/image_1772371249843.png";
 
 function renderMarkdown(md: string) {
   const lines = md.trim().split("\n");
@@ -100,6 +101,17 @@ function renderMarkdown(md: string) {
             <li key={li}>{renderInline(item)}</li>
           ))}
         </ul>
+      );
+    } else if (line.trim() === "{{FLUXO_RAG_IMAGE}}") {
+      elements.push(
+        <div key={key++} className="flex justify-center my-4">
+          <img
+            src={fluxoRagPath}
+            alt="Fluxo: Plano de Saúde, PAS, RDQA e RAG"
+            className="max-w-full sm:max-w-lg md:max-w-xl rounded-md"
+            data-testid="img-fluxo-rag"
+          />
+        </div>
       );
     } else if (line === "---") {
       elements.push(<hr key={key++} className="my-4 border-border" />);

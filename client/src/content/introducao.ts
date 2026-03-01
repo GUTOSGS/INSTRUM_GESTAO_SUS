@@ -32,6 +32,8 @@ A base legal é a **Lei Complementar nº 141/2012, Art. 36, §5º**.
 
 Ambos os instrumentos alimentam o **DIGISUS Gestor** e devem manter consistência com os dados do **SIOPS** (Sistema de Informações sobre Orçamentos Públicos em Saúde). O RAG consolida anualmente as informações dos RDQAs quadrimestrais.
 
+{{FLUXO_RAG_IMAGE}}
+
 ---
 
 ## No nosso caso (RAG 2025)
