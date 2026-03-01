@@ -49,10 +49,11 @@ export async function registerRoutes(
       saveUninitialized: false,
       cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         maxAge: 24 * 60 * 60 * 1000,
         sameSite: "lax",
       },
+      proxy: process.env.NODE_ENV === "production",
     })
   );
 
