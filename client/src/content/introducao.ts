@@ -1,17 +1,17 @@
 export const introducaoContent = `
-## Relatório de Gestão e RDQA no SUS
+## Relatório Anual de Gestão e RDQA no SUS
 
-O **Relatório de Gestão (RG)** e o **Relatório Detalhado do Quadrimestre Anterior (RDQA)** são instrumentos fundamentais de **transparência**, **controle social** e **avaliação** no âmbito do Sistema Único de Saúde (SUS).
+O **Relatório Anual de Gestão (RAG)** e o **Relatório Detalhado do Quadrimestre Anterior (RDQA)** são instrumentos fundamentais de **transparência**, **controle social** e **avaliação** no âmbito do Sistema Único de Saúde (SUS).
 
-### Relatório de Gestão (RG)
+### Relatório Anual de Gestão (RAG)
 
-O Relatório de Gestão é o instrumento que apresenta os **resultados alcançados** com a execução da Programação Anual de Saúde (PAS) e orienta eventuais redirecionamentos. Sua estrutura contempla:
+O Relatório Anual de Gestão é o instrumento que apresenta os **resultados alcançados** com a execução da Programação Anual de Saúde (PAS) e orienta eventuais redirecionamentos. Sua estrutura contempla:
 
 - Diretrizes, objetivos e metas do Plano de Saúde
 - Ações desenvolvidas e resultados alcançados
 - Análise da execução orçamentária e financeira
 
-O RG deve ser elaborado anualmente e enviado ao Conselho de Saúde e ao sistema **SARGSUS** (Sistema de Apoio ao Relatório de Gestão do SUS), conforme determinam a **Lei Complementar nº 141/2012** e a **Lei nº 8.142/90**.
+O RAG deve ser elaborado anualmente e enviado ao Conselho de Saúde e ao sistema **SARGSUS** (Sistema de Apoio ao Relatório de Gestão do SUS), conforme determinam a **Lei Complementar nº 141/2012** e a **Lei nº 8.142/90**.
 
 ### Relatório Detalhado do Quadrimestre Anterior (RDQA)
 
@@ -28,9 +28,9 @@ Os prazos de apresentação em audiência pública são:
 
 A base legal é a **Lei Complementar nº 141/2012, Art. 36, §5º**.
 
-### Conexões entre RG e RDQA
+### Conexões entre RAG e RDQA
 
-Ambos os instrumentos alimentam o **DIGISUS Gestor** e devem manter consistência com os dados do **SIOPS** (Sistema de Informações sobre Orçamentos Públicos em Saúde). O RG consolida anualmente as informações dos RDQAs quadrimestrais.
+Ambos os instrumentos alimentam o **DIGISUS Gestor** e devem manter consistência com os dados do **SIOPS** (Sistema de Informações sobre Orçamentos Públicos em Saúde). O RAG consolida anualmente as informações dos RDQAs quadrimestrais.
 
 ---
 

@@ -1,7 +1,7 @@
 {
-  "name": "SEMUS - Relatórios de Gestão",
+  "name": "SEMUS - Relatórios Anuais de Gestão",
   "short_name": "SEMUS Relatórios",
-  "description": "Sistema de coleta de resultados por período - Relatórios de Gestão 2025",
+  "description": "Sistema de coleta de resultados por período - Relatórios Anuais de Gestão 2025",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -43,7 +43,7 @@ export function Header() {
                 SEMUS
               </h1>
               <span className="text-[10px] sm:text-xs text-muted-foreground leading-tight truncate">
-                Relatórios de Gestão
+                Relatórios Anuais de Gestão
               </span>
             </div>
           </div>

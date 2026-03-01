@@ -239,7 +239,7 @@ export default function Home() {
               className="text-lg sm:text-2xl font-bold"
               data-testid="text-page-title"
             >
-              Relatórios de Gestão
+              Relatórios Anuais de Gestão
             </h2>
             <Badge variant="secondary" className="shrink-0">
               2025
