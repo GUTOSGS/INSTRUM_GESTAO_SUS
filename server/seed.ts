@@ -107,6 +107,45 @@ export async function seed() {
       }
     }
     console.log("Seed: upsert complete.");
+
+    const existingAccounts = await db.select().from(accounts);
+    if (existingAccounts.length === 0) {
+      console.log("Seed: no accounts found, creating accounts...");
+      const passwordHash = await bcrypt.hash("saude123", 10);
+
+      await db
+        .insert(accounts)
+        .values({ username: "semus_admin", passwordHash, role: "ADMIN", mustChangePassword: 1 });
+
+      const allObjectives = await db.select().from(objectives);
+      const allDirs = await db.select().from(directives);
+
+      for (const acc of ACCOUNTS) {
+        const [insertedAccount] = await db
+          .insert(accounts)
+          .values({ username: acc.username, passwordHash, role: "EDITOR", mustChangePassword: 1 })
+          .returning();
+
+        const dir = allDirs.find((d) => d.slug === acc.directiveSlug);
+        if (!dir) continue;
+        for (const code of acc.objectiveCodes) {
+          const obj = allObjectives.find((o) => o.directiveId === dir.id && o.code === code);
+          if (obj) {
+            await db.insert(permissions).values({ accountId: insertedAccount.id, objectiveId: obj.id });
+          }
+        }
+      }
+      console.log("Seed: accounts created.");
+    } else {
+      const resetNeeded = process.env.RESET_PASSWORDS === "1";
+      if (resetNeeded) {
+        console.log("Seed: RESET_PASSWORDS=1, resetting all passwords to default...");
+        const passwordHash = await bcrypt.hash("saude123", 10);
+        await db.update(accounts).set({ passwordHash, mustChangePassword: 1 });
+        console.log("Seed: passwords reset.");
+      }
+    }
+
     await seedGoalTemplates();
     return;
   }
