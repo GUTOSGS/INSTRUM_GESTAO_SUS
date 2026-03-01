@@ -137,6 +137,16 @@ export async function seed() {
       }
       console.log("Seed: accounts created.");
     } else {
+      const adminExists = existingAccounts.find((a) => a.username === "semus_admin");
+      if (!adminExists) {
+        console.log("Seed: admin account missing, creating...");
+        const passwordHash = await bcrypt.hash("saude123", 10);
+        await db
+          .insert(accounts)
+          .values({ username: "semus_admin", passwordHash, role: "ADMIN", mustChangePassword: 1 });
+        console.log("Seed: admin account created.");
+      }
+
       const resetNeeded = process.env.RESET_PASSWORDS === "1";
       if (resetNeeded) {
         console.log("Seed: RESET_PASSWORDS=1, resetting all passwords to default...");
