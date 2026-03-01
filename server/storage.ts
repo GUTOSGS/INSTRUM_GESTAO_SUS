@@ -41,9 +41,9 @@ export interface IStorage {
   ): Promise<Entry>;
   createAuditLog(log: {
     accountId: number;
-    objectiveId: number;
-    period: "Q1" | "Q2" | "Q3" | "RAG";
-    year: number;
+    objectiveId?: number | null;
+    period?: "Q1" | "Q2" | "Q3" | "RAG" | null;
+    year?: number | null;
     action: string;
     details?: string;
   }): Promise<void>;
@@ -67,6 +67,7 @@ export interface IStorage {
   getAllObjectiveStatuses(year: number): Promise<ObjectiveStatus[]>;
   getAllGoalTemplatesForYear(year: number): Promise<GoalTemplate[]>;
   getAllGoalResultsForYear(year: number): Promise<GoalResult[]>;
+  updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -158,13 +159,20 @@ export class DatabaseStorage implements IStorage {
 
   async createAuditLog(log: {
     accountId: number;
-    objectiveId: number;
-    period: "Q1" | "Q2" | "Q3" | "RAG";
-    year: number;
+    objectiveId?: number | null;
+    period?: "Q1" | "Q2" | "Q3" | "RAG" | null;
+    year?: number | null;
     action: string;
     details?: string;
   }) {
-    await db.insert(auditLog).values(log);
+    await db.insert(auditLog).values({
+      accountId: log.accountId,
+      objectiveId: log.objectiveId ?? null,
+      period: log.period ?? null,
+      year: log.year ?? null,
+      action: log.action,
+      details: log.details,
+    });
   }
 
   async getObjectiveById(id: number) {
@@ -318,6 +326,17 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(goalResults)
       .where(eq(goalResults.year, year));
+  }
+
+  async updateAccountPassword(accountId: number, passwordHash: string) {
+    await db
+      .update(accounts)
+      .set({
+        passwordHash,
+        mustChangePassword: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(accounts.id, accountId));
   }
 }
 

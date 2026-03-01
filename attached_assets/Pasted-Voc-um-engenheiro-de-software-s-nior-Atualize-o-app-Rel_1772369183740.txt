@@ -1,0 +1,137 @@
+Você é um engenheiro de software sênior. Atualize o app “Relatórios de Gestão 2025” para:
+(1) AUTOSAVE eficiente (debounce 900ms + max wait 10s + batch deltas + retry + backup local) e
+(2) permitir TROCA DE SENHA para usuários logados (sem quebrar o login existente).
+
+Premissas:
+- Ano fixo: 2025
+- Resultados editáveis só quando status do objetivo = DRAFT e usuário tem permissão
+- Observações são opcionais
+- Senha inicial das contas semus_* é "saude123" (armazenada com hash)
+
+=====================================================
+A) AUTOSAVE (debounce 900ms + max wait 10s) — implementar
+=====================================================
+1) BACKEND — endpoint único de salvar
+Crie/ajuste:
+PUT /api/objectives/:id/save
+
+Body:
+{
+  "updates": [
+    { "goalTemplateId": "uuid", "results": { "Q1"?: "txt", "Q2"?: "txt", "Q3"?: "txt", "RAG"?: "txt" } }
+  ],
+  "notes"?: string | null
+}
+
+Regras:
+- Sistema é 2025 (se receber year diferente, retornar 400: “Sistema configurado para 2025.”).
+- Validar period ∈ {Q1,Q2,Q3,RAG}.
+- Autorizar: usuário logado + permissão no objetivo (ou admin, se existir) e status do objetivo deve ser DRAFT.
+- Upsert somente períodos presentes no payload.
+- Notes opcional: aceitar "" e null; salvar em ObjectiveStatus.notes.
+- Responder: { ok:true, savedAt: ISODate, updatedCount:n }
+
+2) FRONTEND — buffer + debounce + max wait + concorrência
+- Estado local + dirtyBuffer (deltas)
+- debounceTimer = 900ms (reinicia a cada alteração)
+- maxWaitTimer = 10s (inicia na primeira alteração; força flush a cada 10s mesmo digitando sem parar)
+- Nunca 2 saves simultâneos: usar isSaving/saveQueued
+- Retry backoff: 2s, 5s, 10s, 20s (máx) sem travar digitação
+- Backup localStorage:
+  key: draftObjective:<objectiveId>:2025
+  value: { dirtyResults, dirtyNotes, notesDirty, updatedAt }
+- Restore: ao abrir objetivo, se houver backup, oferecer “Restaurar rascunho?”
+- Flush em onBlur e antes de Finalizar/Conferir
+
+3) UI status
+- “Tudo salvo” / “Alterações não salvas” / “Salvando…” / “Salvo” / “Falha ao salvar — tentando novamente”
+
+4) Aceite (autosave)
+- Fluido no mobile e desktop
+- Poucos requests (batch)
+- Salva no máximo a cada 10s mesmo sem pausa
+- Sem perder texto offline/refresh
+
+=====================================================
+B) TROCA DE SENHA — implementar
+=====================================================
+Objetivo:
+- Usuário logado pode trocar a própria senha.
+- Opção extra (recomendado): forçar troca no primeiro login quando senha ainda for a padrão “saude123”.
+
+1) BANCO (Prisma)
+No model Account, garantir/implementar:
+- passwordHash (string)
+- mustChangePassword (boolean) DEFAULT false
+- updatedAt (datetime)
+
+No seed das contas:
+- definir mustChangePassword=true para todas as contas criadas com senha padrão “saude123”
+  (exceto se você preferir liberar; mas recomendado para segurança).
+
+2) API de senha
+Criar endpoints autenticados:
+
+2.1) POST /api/auth/change-password
+Body:
+{
+  "currentPassword": "string",
+  "newPassword": "string",
+  "confirmPassword": "string"
+}
+
+Validações:
+- currentPassword deve bater com passwordHash (bcrypt compare)
+- newPassword == confirmPassword
+- Política mínima:
+  - >= 8 caracteres
+  - não pode ser igual à senha atual
+  - (opcional) exigir letra + número
+- Atualizar passwordHash com bcrypt hash
+- Set mustChangePassword=false
+- Registrar audit log (opcional):
+  action="CHANGE_PASSWORD"
+Resposta:
+{ ok:true }
+
+2.2) GET /api/me deve retornar também:
+- mustChangePassword: boolean
+- username
+- sector (se existir)
+NÃO retornar passwordHash.
+
+3) UI: tela/modal de troca de senha
+3.1) Acesso via menu
+- Adicionar item no menu/topbar: “Trocar senha”
+- Abrir modal ou página /minha-conta com:
+  - Senha atual
+  - Nova senha
+  - Confirmar nova senha
+  - Botão “Salvar”
+- Mensagens claras de validação.
+
+3.2) Forçar troca no primeiro login (se mustChangePassword=true)
+- Após login, se /api/me.mustChangePassword=true:
+  - Redirecionar para /trocar-senha (ou abrir modal bloqueante)
+  - Bloquear navegação/edição até trocar (mas permitir logout).
+- Mostrar aviso: “Sua senha é a padrão. Troque para continuar.”
+
+4) Segurança/UX
+- Campos type="password"
+- Botão “mostrar/ocultar senha” (opcional)
+- Rate limit simples (opcional): limitar tentativas erradas de currentPassword (ex.: 5/min) em memória (leve).
+- Nunca logar senha em console.
+
+5) Testes (aceite troca de senha)
+- Login com senha padrão -> exige troca (se habilitado)
+- Trocar senha com currentPassword correto -> sucesso -> relogar com nova senha
+- currentPassword errado -> erro
+- newPassword fraca/curta -> erro
+- newPassword igual à atual -> erro
+
+=====================================================
+ENTREGA
+=====================================================
+- Liste arquivos alterados.
+- Inclua comandos de migrate/seed/dev.
+- Faça mudanças em passos pequenos e verificáveis.

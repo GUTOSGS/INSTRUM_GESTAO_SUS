@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { goalResultUpdateSchema, loginSchema } from "@shared/schema";
+import { goalResultUpdateSchema, loginSchema, changePasswordSchema } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -79,6 +79,7 @@ export async function registerRoutes(
       username: account.username,
       role: account.role,
       permissions: perms.map((p) => p.objectiveId),
+      mustChangePassword: account.mustChangePassword === 1,
     });
   });
 
@@ -103,7 +104,46 @@ export async function registerRoutes(
       username: account.username,
       role: account.role,
       permissions: perms.map((p) => p.objectiveId),
+      mustChangePassword: account.mustChangePassword === 1,
     });
+  });
+
+  app.post("/api/auth/change-password", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+
+    const parsed = changePasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const errors = parsed.error.flatten();
+      const msg = Object.values(errors.fieldErrors).flat().join(" ") || Object.values(errors.formErrors).flat().join(" ") || "Dados inválidos.";
+      return res.status(400).json({ message: msg });
+    }
+
+    const account = await storage.getAccountById(req.session.accountId);
+    if (!account) {
+      return res.status(401).json({ message: "Conta não encontrada." });
+    }
+
+    const validCurrent = await bcrypt.compare(parsed.data.currentPassword, account.passwordHash);
+    if (!validCurrent) {
+      return res.status(400).json({ message: "Senha atual incorreta." });
+    }
+
+    const sameAsCurrent = await bcrypt.compare(parsed.data.newPassword, account.passwordHash);
+    if (sameAsCurrent) {
+      return res.status(400).json({ message: "A nova senha não pode ser igual à senha atual." });
+    }
+
+    const newHash = await bcrypt.hash(parsed.data.newPassword, 10);
+    await storage.updateAccountPassword(account.id, newHash);
+
+    await storage.createAuditLog({
+      accountId: account.id,
+      action: "CHANGE_PASSWORD",
+    });
+
+    return res.json({ ok: true });
   });
 
   app.get("/api/directives", async (req, res) => {
@@ -212,7 +252,7 @@ export async function registerRoutes(
       details: JSON.stringify({ count: savedResults.length, hasNotes: parsed.data.notes !== undefined }),
     });
 
-    return res.json({ saved: savedResults.length });
+    return res.json({ ok: true, savedAt: new Date().toISOString(), updatedCount: savedResults.length });
   });
 
   app.put("/api/objectives/:id/notes", async (req, res) => {

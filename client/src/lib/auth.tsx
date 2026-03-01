@@ -8,6 +8,7 @@ interface AuthUser {
   username: string;
   role: "ADMIN" | "EDITOR";
   permissions: number[];
+  mustChangePassword: boolean;
 }
 
 interface AuthContextType {
@@ -17,6 +18,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   canEdit: (objectiveId: number) => boolean;
   isAdmin: boolean;
+  mustChangePassword: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -26,6 +28,7 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
   canEdit: () => false,
   isAdmin: false,
+  mustChangePassword: false,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -85,9 +88,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [user, isAdmin]
   );
 
+  const mustChangePassword = user?.mustChangePassword ?? false;
+
   return (
     <AuthContext.Provider
-      value={{ user: user ?? null, isLoading, login, logout, canEdit, isAdmin }}
+      value={{ user: user ?? null, isLoading, login, logout, canEdit, isAdmin, mustChangePassword }}
     >
       {children}
     </AuthContext.Provider>

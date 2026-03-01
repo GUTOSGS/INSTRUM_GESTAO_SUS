@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LoginModal } from "./login-modal";
+import { ChangePasswordModal } from "./change-password-modal";
 import {
   Sheet,
   SheetContent,
@@ -11,12 +12,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LogIn, LogOut, User, Shield, ShieldCheck, Menu } from "lucide-react";
+import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound } from "lucide-react";
 
 export function Header() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, mustChangePassword } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [, navigate] = useLocation();
 
   const handleLogout = async () => {
@@ -62,6 +64,15 @@ export function Header() {
                     </Badge>
                   )}
                 </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setChangePasswordOpen(true)}
+                  data-testid="button-change-password"
+                >
+                  <KeyRound className="h-4 w-4 mr-1" />
+                  Trocar senha
+                </Button>
                 <Button
                   variant="secondary"
                   size="sm"
@@ -119,6 +130,18 @@ export function Header() {
                       </Badge>
                     )}
                     <Button
+                      variant="ghost"
+                      className="w-full justify-start h-11"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setChangePasswordOpen(true);
+                      }}
+                      data-testid="button-change-password-mobile"
+                    >
+                      <KeyRound className="h-4 w-4 mr-2" />
+                      Trocar senha
+                    </Button>
+                    <Button
                       variant="secondary"
                       className="w-full justify-start h-11"
                       onClick={handleLogout}
@@ -146,6 +169,11 @@ export function Header() {
         </div>
       </header>
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
+      <ChangePasswordModal
+        open={changePasswordOpen || (!!user && mustChangePassword)}
+        onOpenChange={setChangePasswordOpen}
+        forced={!!user && mustChangePassword}
+      />
     </>
   );
 }

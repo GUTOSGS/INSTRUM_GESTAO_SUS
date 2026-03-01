@@ -42,6 +42,8 @@ export const accounts = pgTable("accounts", {
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: accountRoleEnum("role").notNull().default("EDITOR"),
+  mustChangePassword: integer("must_change_password").notNull().default(1),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const permissions = pgTable("permissions", {
@@ -159,6 +161,15 @@ export const goalResultUpdateSchema = z.object({
   notes: z.string().nullable().optional(),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Senha atual é obrigatória."),
+  newPassword: z.string().min(8, "A nova senha deve ter pelo menos 8 caracteres."),
+  confirmPassword: z.string().min(1, "Confirmação de senha é obrigatória."),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "As senhas não coincidem.",
+  path: ["confirmPassword"],
+});
+
 export type Directive = typeof directives.$inferSelect;
 export type Objective = typeof objectives.$inferSelect;
 export type Account = typeof accounts.$inferSelect;
@@ -172,3 +183,4 @@ export type InsertEntry = z.infer<typeof insertEntrySchema>;
 export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type GoalResultUpdate = z.infer<typeof goalResultUpdateSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

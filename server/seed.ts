@@ -141,14 +141,14 @@ export async function seed() {
 
   const [adminAccount] = await db
     .insert(accounts)
-    .values({ username: "semus_admin", passwordHash, role: "ADMIN" })
+    .values({ username: "semus_admin", passwordHash, role: "ADMIN", mustChangePassword: 1 })
     .returning();
   console.log(`Seed: admin account created (id=${adminAccount.id}).`);
 
   for (const acc of ACCOUNTS) {
     const [insertedAccount] = await db
       .insert(accounts)
-      .values({ username: acc.username, passwordHash, role: "EDITOR" })
+      .values({ username: acc.username, passwordHash, role: "EDITOR", mustChangePassword: 1 })
       .returning();
 
     for (const code of acc.objectiveCodes) {

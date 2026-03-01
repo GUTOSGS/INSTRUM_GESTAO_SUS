@@ -4,6 +4,7 @@ import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { LoginModal } from "@/components/login-modal";
+import { useAutosave, loadBackup, clearBackup } from "@/hooks/use-autosave";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,9 @@ import {
   LockKeyhole,
   ChevronDown,
   AlertCircle,
+  CheckCircle2,
+  CloudOff,
+  Cloud,
 } from "lucide-react";
 import {
   Tooltip,
@@ -90,6 +94,46 @@ function useIsMobile() {
   return isMobile;
 }
 
+function SaveStatusIndicator({ status }: { status: string }) {
+  switch (status) {
+    case "saving":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="status-saving">
+          <Loader2 className="h-3 w-3 animate-spin" />
+          <span>Salvando…</span>
+        </div>
+      );
+    case "saved":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-green-600" data-testid="status-saved">
+          <CheckCircle2 className="h-3 w-3" />
+          <span>Salvo</span>
+        </div>
+      );
+    case "unsaved":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-amber-500" data-testid="status-unsaved">
+          <Cloud className="h-3 w-3" />
+          <span>Alterações não salvas</span>
+        </div>
+      );
+    case "error":
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-destructive" data-testid="status-error">
+          <CloudOff className="h-3 w-3" />
+          <span>Falha ao salvar — tentando novamente</span>
+        </div>
+      );
+    default:
+      return (
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground" data-testid="status-idle">
+          <CheckCircle2 className="h-3 w-3" />
+          <span>Tudo salvo</span>
+        </div>
+      );
+  }
+}
+
 export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
@@ -101,9 +145,10 @@ export default function ObjectivePage() {
     Record<string, Record<string, string>>
   >({});
   const [notes, setNotes] = useState<string>("");
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [showRestoreBanner, setShowRestoreBanner] = useState(false);
   const initialDataRef = useRef<string>("");
   const isMobile = useIsMobile();
+  const dataLoadedRef = useRef(false);
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: ["/api/directives"],
@@ -126,8 +171,14 @@ export default function ObjectivePage() {
   const canEdit = canEditPermission && !isLocked;
   const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
+  const { saveStatus, markResultDirty, markNotesDirty, flushNow } = useAutosave({
+    objectiveId,
+    enabled: canEdit,
+  });
+
   useEffect(() => {
-    if (goalsData?.templates) {
+    if (goalsData?.templates && !dataLoadedRef.current) {
+      dataLoadedRef.current = true;
       const map: Record<string, Record<string, string>> = {};
       for (const tmpl of goalsData.templates) {
         const key = tmpl.id.toString();
@@ -143,57 +194,53 @@ export default function ObjectivePage() {
       const notesVal = goalsData.objectiveStatus?.notes || "";
       setNotes(notesVal);
       initialDataRef.current = JSON.stringify({ map, notes: notesVal });
-      setHasUnsavedChanges(false);
-    }
-  }, [goalsData]);
 
-  const checkUnsaved = useCallback(
-    (newFormData: Record<string, Record<string, string>>, newNotes: string) => {
-      const current = JSON.stringify({ map: newFormData, notes: newNotes });
-      setHasUnsavedChanges(current !== initialDataRef.current);
-    },
-    []
-  );
-
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      const updates = Object.entries(goalFormData).map(
-        ([templateId, periodValues]) => ({
-          goalTemplateId: parseInt(templateId, 10),
-          results: periodValues,
-        })
-      );
-      const res = await apiRequest(
-        "PUT",
-        `/api/objectives/${objectiveId}/goals`,
-        {
-          updates,
-          notes: notes || null,
+      if (canEdit) {
+        const backup = loadBackup(objectiveId);
+        if (backup && (Object.keys(backup.dirtyResults).length > 0 || backup.notesDirty)) {
+          setShowRestoreBanner(true);
         }
-      );
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["/api/objectives", objectiveId, "goals"],
-      });
-      setHasUnsavedChanges(false);
-      toast({
-        title: "Salvo com sucesso",
-        description: "Metas e observações atualizadas.",
-      });
-    },
-    onError: (err: Error) => {
-      toast({
-        title: "Erro ao salvar",
-        description: err.message,
-        variant: "destructive",
-      });
-    },
-  });
+      }
+    }
+  }, [goalsData, canEdit, objectiveId]);
+
+  useEffect(() => {
+    dataLoadedRef.current = false;
+  }, [objectiveId]);
+
+  const restoreBackup = useCallback(() => {
+    const backup = loadBackup(objectiveId);
+    if (!backup) return;
+    setGoalFormData((prev) => {
+      const next = { ...prev };
+      for (const [templateId, periods] of Object.entries(backup.dirtyResults)) {
+        next[templateId] = { ...next[templateId], ...periods };
+        for (const [period, value] of Object.entries(periods)) {
+          markResultDirty(parseInt(templateId, 10), period, value);
+        }
+      }
+      return next;
+    });
+    if (backup.notesDirty && backup.dirtyNotes !== null) {
+      setNotes(backup.dirtyNotes);
+      markNotesDirty(backup.dirtyNotes);
+    }
+    setShowRestoreBanner(false);
+    clearBackup(objectiveId);
+    toast({
+      title: "Rascunho restaurado",
+      description: "Dados recuperados do backup local.",
+    });
+  }, [objectiveId, markResultDirty, markNotesDirty, toast]);
+
+  const dismissBackup = useCallback(() => {
+    clearBackup(objectiveId);
+    setShowRestoreBanner(false);
+  }, [objectiveId]);
 
   const finalizeMutation = useMutation({
     mutationFn: async () => {
+      await flushNow();
       const res = await apiRequest(
         "POST",
         `/api/objectives/${objectiveId}/finalize`
@@ -204,6 +251,7 @@ export default function ObjectivePage() {
       queryClient.invalidateQueries({
         queryKey: ["/api/objectives", objectiveId, "goals"],
       });
+      clearBackup(objectiveId);
       toast({
         title: "Objetivo finalizado",
         description: "Os resultados foram travados.",
@@ -230,6 +278,7 @@ export default function ObjectivePage() {
       queryClient.invalidateQueries({
         queryKey: ["/api/objectives", objectiveId, "goals"],
       });
+      dataLoadedRef.current = false;
       toast({
         title: "Finalização desfeita",
         description: "Você pode editar novamente.",
@@ -270,14 +319,6 @@ export default function ObjectivePage() {
     },
   });
 
-  const handleSave = () => {
-    if (!user) {
-      setLoginOpen(true);
-      return;
-    }
-    saveMutation.mutate();
-  };
-
   const handleExport = (format: "txt" | "pdf") => {
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
@@ -298,14 +339,14 @@ export default function ObjectivePage() {
           [period]: value,
         },
       };
-      checkUnsaved(next, notes);
       return next;
     });
+    markResultDirty(templateId, period, value);
   };
 
   const updateNotes = (value: string) => {
     setNotes(value);
-    checkUnsaved(goalFormData, value);
+    markNotesDirty(value);
   };
 
   const groupedTemplates = useMemo(() => {
@@ -427,6 +468,7 @@ export default function ObjectivePage() {
               <Input
                 value={vals[p] || ""}
                 onChange={(e) => updateGoalField(tmpl.id, p, e.target.value)}
+                onBlur={() => flushNow()}
                 disabled={!canEdit}
                 className="h-10 text-sm"
                 placeholder="—"
@@ -540,6 +582,7 @@ export default function ObjectivePage() {
                           onChange={(e) =>
                             updateGoalField(tmpl.id, p, e.target.value)
                           }
+                          onBlur={() => flushNow()}
                           disabled={!canEdit}
                           className="h-8 text-xs text-center"
                           placeholder="—"
@@ -615,7 +658,25 @@ export default function ObjectivePage() {
           <Badge variant="secondary" data-testid="badge-year">
             Ano {REPORT_YEAR}
           </Badge>
+          {canEdit && (
+            <div className="ml-auto">
+              <SaveStatusIndicator status={saveStatus} />
+            </div>
+          )}
         </div>
+
+        {showRestoreBanner && canEdit && (
+          <div className="flex items-center gap-2 mb-4 p-3 border rounded-lg bg-amber-50 dark:bg-amber-950/30 text-sm" data-testid="banner-restore">
+            <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
+            <span className="flex-1">Existe um rascunho salvo localmente. Deseja restaurar?</span>
+            <Button variant="default" size="sm" onClick={restoreBackup} data-testid="button-restore-backup">
+              Restaurar
+            </Button>
+            <Button variant="ghost" size="sm" onClick={dismissBackup} data-testid="button-dismiss-backup">
+              Descartar
+            </Button>
+          </div>
+        )}
 
         {canEditPermission && (
           <div
@@ -798,6 +859,7 @@ export default function ObjectivePage() {
               data-testid="textarea-notes"
               value={notes}
               onChange={(e) => updateNotes(e.target.value)}
+              onBlur={() => flushNow()}
               placeholder="Observações adicionais sobre este objetivo..."
               disabled={!canEdit}
               rows={4}
@@ -805,25 +867,6 @@ export default function ObjectivePage() {
             />
           </div>
         </Card>
-
-        {canEdit && (
-          <div className="flex flex-col sm:flex-row sm:justify-end gap-2 mb-8">
-            <Button
-              onClick={handleSave}
-              disabled={saveMutation.isPending}
-              size="lg"
-              className="w-full sm:w-auto h-12 sm:h-11"
-              data-testid="button-save"
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : (
-                <Save className="h-4 w-4 mr-2" />
-              )}
-              Salvar
-            </Button>
-          </div>
-        )}
 
         {isLocked && canEditPermission && (
           <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
@@ -854,28 +897,10 @@ export default function ObjectivePage() {
         )}
       </div>
 
-      {canEdit && hasUnsavedChanges && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 sm:hidden" data-testid="fab-save">
-          <Button
-            onClick={handleSave}
-            disabled={saveMutation.isPending}
-            size="lg"
-            className="h-14 px-6 rounded-full shadow-lg gap-2"
-          >
-            {saveMutation.isPending ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : (
-              <Save className="h-5 w-5" />
-            )}
-            Salvar alterações
-          </Button>
-        </div>
-      )}
-
-      {hasUnsavedChanges && canEdit && (
-        <div className="fixed top-[60px] left-0 right-0 z-40 bg-amber-500/90 text-white text-center text-xs py-1.5 px-3 flex items-center justify-center gap-1.5" data-testid="banner-unsaved">
-          <AlertCircle className="h-3 w-3 shrink-0" />
-          Alterações não salvas
+      {canEdit && saveStatus === "error" && (
+        <div className="fixed top-[60px] left-0 right-0 z-40 bg-destructive/90 text-destructive-foreground text-center text-xs py-1.5 px-3 flex items-center justify-center gap-1.5" data-testid="banner-error">
+          <CloudOff className="h-3 w-3 shrink-0" />
+          Falha ao salvar — tentando novamente
         </div>
       )}
 
