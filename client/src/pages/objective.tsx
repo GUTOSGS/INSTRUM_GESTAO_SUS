@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -13,6 +13,11 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   ArrowLeft,
   Save,
   Loader2,
@@ -25,6 +30,8 @@ import {
   ShieldCheck,
   Undo2,
   LockKeyhole,
+  ChevronDown,
+  AlertCircle,
 } from "lucide-react";
 import {
   Tooltip,
@@ -63,11 +70,25 @@ interface GoalsData {
   };
 }
 
-const OBJ_STATUS_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive"; icon: any }> = {
+const OBJ_STATUS_LABELS: Record<
+  string,
+  { label: string; variant: "default" | "secondary" | "outline" | "destructive"; icon: any }
+> = {
   DRAFT: { label: "Em edição", variant: "secondary", icon: PenLine },
   FINALIZED: { label: "Finalizado", variant: "default", icon: LockKeyhole },
   REVIEWED: { label: "Conferido", variant: "default", icon: ShieldCheck },
 };
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+  return isMobile;
+}
 
 export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
@@ -76,8 +97,13 @@ export default function ObjectivePage() {
   const { user, canEdit: userCanEdit } = useAuth();
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
-  const [goalFormData, setGoalFormData] = useState<Record<string, Record<string, string>>>({});
+  const [goalFormData, setGoalFormData] = useState<
+    Record<string, Record<string, string>>
+  >({});
   const [notes, setNotes] = useState<string>("");
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const initialDataRef = useRef<string>("");
+  const isMobile = useIsMobile();
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: ["/api/directives"],
@@ -89,7 +115,9 @@ export default function ObjectivePage() {
   });
 
   const objective = tree
-    ?.flatMap((d) => d.objectives.map((o) => ({ ...o, directiveName: d.name })))
+    ?.flatMap((d) =>
+      d.objectives.map((o) => ({ ...o, directiveName: d.name }))
+    )
     .find((o) => o.id === objectiveId);
 
   const canEditPermission = user ? userCanEdit(objectiveId) : false;
@@ -112,97 +140,190 @@ export default function ObjectivePage() {
         }
       }
       setGoalFormData(map);
-      setNotes(goalsData.objectiveStatus?.notes || "");
+      const notesVal = goalsData.objectiveStatus?.notes || "";
+      setNotes(notesVal);
+      initialDataRef.current = JSON.stringify({ map, notes: notesVal });
+      setHasUnsavedChanges(false);
     }
   }, [goalsData]);
 
+  const checkUnsaved = useCallback(
+    (newFormData: Record<string, Record<string, string>>, newNotes: string) => {
+      const current = JSON.stringify({ map: newFormData, notes: newNotes });
+      setHasUnsavedChanges(current !== initialDataRef.current);
+    },
+    []
+  );
+
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const updates = Object.entries(goalFormData).map(([templateId, periodValues]) => ({
-        goalTemplateId: parseInt(templateId, 10),
-        results: periodValues,
-      }));
-      const res = await apiRequest("PUT", `/api/objectives/${objectiveId}/goals`, {
-        updates,
-        notes: notes || null,
-      });
+      const updates = Object.entries(goalFormData).map(
+        ([templateId, periodValues]) => ({
+          goalTemplateId: parseInt(templateId, 10),
+          results: periodValues,
+        })
+      );
+      const res = await apiRequest(
+        "PUT",
+        `/api/objectives/${objectiveId}/goals`,
+        {
+          updates,
+          notes: notes || null,
+        }
+      );
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/objectives", objectiveId, "goals"] });
-      toast({ title: "Salvo com sucesso", description: "Metas e observações atualizadas." });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/objectives", objectiveId, "goals"],
+      });
+      setHasUnsavedChanges(false);
+      toast({
+        title: "Salvo com sucesso",
+        description: "Metas e observações atualizadas.",
+      });
     },
     onError: (err: Error) => {
-      toast({ title: "Erro ao salvar", description: err.message, variant: "destructive" });
+      toast({
+        title: "Erro ao salvar",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   const finalizeMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/objectives/${objectiveId}/finalize`);
+      const res = await apiRequest(
+        "POST",
+        `/api/objectives/${objectiveId}/finalize`
+      );
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/objectives", objectiveId, "goals"] });
-      toast({ title: "Objetivo finalizado", description: "Os resultados foram travados." });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/objectives", objectiveId, "goals"],
+      });
+      toast({
+        title: "Objetivo finalizado",
+        description: "Os resultados foram travados.",
+      });
     },
     onError: (err: Error) => {
-      toast({ title: "Erro", description: err.message, variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   const unfinalizeMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/objectives/${objectiveId}/unfinalize`);
+      const res = await apiRequest(
+        "POST",
+        `/api/objectives/${objectiveId}/unfinalize`
+      );
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/objectives", objectiveId, "goals"] });
-      toast({ title: "Finalização desfeita", description: "Você pode editar novamente." });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/objectives", objectiveId, "goals"],
+      });
+      toast({
+        title: "Finalização desfeita",
+        description: "Você pode editar novamente.",
+      });
     },
     onError: (err: Error) => {
-      toast({ title: "Erro", description: err.message, variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   const reviewMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", `/api/objectives/${objectiveId}/review`);
+      const res = await apiRequest(
+        "POST",
+        `/api/objectives/${objectiveId}/review`
+      );
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/objectives", objectiveId, "goals"] });
-      toast({ title: "Objetivo conferido", description: "Marcado como conferido." });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/objectives", objectiveId, "goals"],
+      });
+      toast({
+        title: "Objetivo conferido",
+        description: "Marcado como conferido.",
+      });
     },
     onError: (err: Error) => {
-      toast({ title: "Erro", description: err.message, variant: "destructive" });
+      toast({
+        title: "Erro",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
   const handleSave = () => {
-    if (!user) { setLoginOpen(true); return; }
+    if (!user) {
+      setLoginOpen(true);
+      return;
+    }
     saveMutation.mutate();
   };
 
   const handleExport = (format: "txt" | "pdf") => {
-    window.open(`/api/objectives/${objectiveId}/export/${format}`, "_blank");
+    window.open(
+      `/api/objectives/${objectiveId}/export/${format}`,
+      "_blank"
+    );
   };
 
-  const updateGoalField = (templateId: number, period: string, value: string) => {
-    setGoalFormData((prev) => ({
-      ...prev,
-      [templateId.toString()]: { ...prev[templateId.toString()], [period]: value },
-    }));
+  const updateGoalField = (
+    templateId: number,
+    period: string,
+    value: string
+  ) => {
+    setGoalFormData((prev) => {
+      const next = {
+        ...prev,
+        [templateId.toString()]: {
+          ...prev[templateId.toString()],
+          [period]: value,
+        },
+      };
+      checkUnsaved(next, notes);
+      return next;
+    });
+  };
+
+  const updateNotes = (value: string) => {
+    setNotes(value);
+    checkUnsaved(goalFormData, value);
   };
 
   const groupedTemplates = useMemo(() => {
     if (!goalsData?.templates) return [];
-    const groups: { metaNo: string; metaDescription: string; items: GoalTemplate[] }[] = [];
-    let current: typeof groups[0] | null = null;
+    const groups: {
+      metaNo: string;
+      metaDescription: string;
+      items: GoalTemplate[];
+    }[] = [];
+    let current: (typeof groups)[0] | null = null;
 
     for (const tmpl of goalsData.templates) {
       if (!current || current.metaNo !== (tmpl.metaNo || "")) {
-        current = { metaNo: tmpl.metaNo || "", metaDescription: tmpl.metaDescription || "", items: [tmpl] };
+        current = {
+          metaNo: tmpl.metaNo || "",
+          metaDescription: tmpl.metaDescription || "",
+          items: [tmpl],
+        };
         groups.push(current);
       } else {
         current.items.push(tmpl);
@@ -213,9 +334,15 @@ export default function ObjectivePage() {
 
   if (!objective && !goalsLoading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+      <div className="mx-auto max-w-4xl px-3 sm:px-4 py-16 text-center">
         <p className="text-muted-foreground">Objetivo não encontrado.</p>
-        <Button variant="secondary" className="mt-4" onClick={() => navigate("/")}>Voltar</Button>
+        <Button
+          variant="secondary"
+          className="mt-4"
+          onClick={() => navigate("/")}
+        >
+          Voltar
+        </Button>
       </div>
     );
   }
@@ -223,30 +350,254 @@ export default function ObjectivePage() {
   const statusInfo = OBJ_STATUS_LABELS[objStatus] || OBJ_STATUS_LABELS.DRAFT;
   const StatusIcon = statusInfo.icon;
 
+  const mobileGoalCard = (tmpl: GoalTemplate, showMetaHeader: boolean, metaDescription: string) => {
+    const vals = goalFormData[tmpl.id.toString()] || {};
+
+    return (
+      <Card
+        key={tmpl.id}
+        className="p-3 sm:p-4"
+        data-testid={`card-goal-${tmpl.id}`}
+      >
+        {showMetaHeader && metaDescription && (
+          <p className="font-medium text-xs text-primary mb-2">
+            {metaDescription}
+          </p>
+        )}
+        {tmpl.actions && (
+          <p className="text-sm leading-relaxed mb-3">{tmpl.actions}</p>
+        )}
+
+        <Collapsible>
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-between h-9 text-xs text-muted-foreground mb-2"
+              data-testid={`button-details-${tmpl.id}`}
+            >
+              Ver detalhes
+              <ChevronDown className="h-3 w-3" />
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="space-y-2 text-xs bg-muted/30 rounded-md p-3 mb-3">
+              {tmpl.monitoringIndicator && (
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Indicador:{" "}
+                  </span>
+                  <span>{tmpl.monitoringIndicator}</span>
+                </div>
+              )}
+              {tmpl.baselineIndicator && (
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Linha-Base:{" "}
+                  </span>
+                  <span>{tmpl.baselineIndicator}</span>
+                </div>
+              )}
+              {tmpl.planTarget && (
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Meta Plano:{" "}
+                  </span>
+                  <span>{tmpl.planTarget}</span>
+                </div>
+              )}
+              {tmpl.unitOfMeasure && (
+                <div>
+                  <span className="font-medium text-muted-foreground">
+                    Unidade:{" "}
+                  </span>
+                  <span>{tmpl.unitOfMeasure}</span>
+                </div>
+              )}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+
+        <div className="grid grid-cols-2 gap-2">
+          {PERIODS.map((p) => (
+            <div key={p}>
+              <Label className="text-xs text-muted-foreground mb-1 block">
+                {p}
+              </Label>
+              <Input
+                value={vals[p] || ""}
+                onChange={(e) => updateGoalField(tmpl.id, p, e.target.value)}
+                disabled={!canEdit}
+                className="h-10 text-sm"
+                placeholder="—"
+                data-testid={`input-goal-${tmpl.id}-${p}`}
+              />
+            </div>
+          ))}
+        </div>
+      </Card>
+    );
+  };
+
+  const desktopGoalsTable = (
+    <div className="overflow-x-auto border rounded-lg">
+      <table className="w-full text-sm" data-testid="table-goals">
+        <thead>
+          <tr className="bg-muted/50 border-b">
+            <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
+            <th className="text-left px-3 py-2 font-medium min-w-[250px]">
+              Meta / Ações
+            </th>
+            <th className="text-left px-3 py-2 font-medium min-w-[150px]">
+              Indicador
+            </th>
+            <th className="text-left px-3 py-2 font-medium w-24">
+              Linha-Base
+            </th>
+            <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
+            <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
+            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
+              Q1
+            </th>
+            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
+              Q2
+            </th>
+            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
+              Q3
+            </th>
+            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
+              RAG
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {groupedTemplates.map((group) =>
+            group.items.map((tmpl, idx) => {
+              const vals = goalFormData[tmpl.id.toString()] || {};
+              const showMetaHeader = idx === 0 && group.metaDescription;
+              return (
+                <TooltipProvider key={tmpl.id}>
+                  <tr
+                    className="border-b hover:bg-muted/30 transition-colors"
+                    data-testid={`row-goal-${tmpl.id}`}
+                  >
+                    <td className="px-3 py-2 text-muted-foreground align-top">
+                      {idx === 0 ? group.metaNo : ""}
+                    </td>
+                    <td className="px-3 py-2 align-top">
+                      {showMetaHeader && (
+                        <p className="font-medium text-xs text-primary mb-1">
+                          {group.metaDescription}
+                        </p>
+                      )}
+                      {tmpl.actions && (
+                        <p className="text-xs text-foreground leading-relaxed">
+                          {tmpl.actions}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 align-top">
+                      {tmpl.monitoringIndicator && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <p className="text-xs text-muted-foreground line-clamp-2 cursor-help">
+                              {tmpl.monitoringIndicator}
+                            </p>
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <p>{tmpl.monitoringIndicator}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 align-top text-xs text-muted-foreground">
+                      {tmpl.baselineIndicator && (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="cursor-help line-clamp-2">
+                              {tmpl.baselineIndicator}
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <p>{tmpl.baselineIndicator}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 align-top text-xs font-medium">
+                      {tmpl.planTarget}
+                    </td>
+                    <td className="px-3 py-2 align-top text-xs text-muted-foreground">
+                      {tmpl.unitOfMeasure}
+                    </td>
+                    {PERIODS.map((p) => (
+                      <td
+                        key={p}
+                        className="px-1 py-1 align-top bg-blue-50/50 dark:bg-blue-950/30"
+                      >
+                        <Input
+                          value={vals[p] || ""}
+                          onChange={(e) =>
+                            updateGoalField(tmpl.id, p, e.target.value)
+                          }
+                          disabled={!canEdit}
+                          className="h-8 text-xs text-center"
+                          placeholder="—"
+                          data-testid={`input-goal-${tmpl.id}-${p}`}
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                </TooltipProvider>
+              );
+            })
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <>
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/")} className="mb-4" data-testid="button-back">
+      <div className="mx-auto max-w-7xl px-3 sm:px-4 py-4 sm:py-6">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate("/")}
+          className="mb-3 sm:mb-4 h-10"
+          data-testid="button-back"
+        >
           <ArrowLeft className="h-4 w-4 mr-1" /> Voltar
         </Button>
 
         {objective ? (
-          <div className="mb-6">
-            <p className="text-sm text-muted-foreground mb-1">{objective.directiveName}</p>
-            <div className="flex items-center gap-3 flex-wrap">
+          <div className="mb-4 sm:mb-6">
+            <p className="text-xs sm:text-sm text-muted-foreground mb-1">
+              {objective.directiveName}
+            </p>
+            <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-wrap">
               <Badge variant="outline">{objective.code}</Badge>
-              <h2 className="text-xl font-bold" data-testid="text-objective-title">{objective.name}</h2>
-              <Badge variant={statusInfo.variant} className="gap-1" data-testid="badge-objective-status">
+              <h2
+                className="text-base sm:text-xl font-bold leading-tight"
+                data-testid="text-objective-title"
+              >
+                {objective.name}
+              </h2>
+              <Badge
+                variant={statusInfo.variant}
+                className="gap-1"
+                data-testid="badge-objective-status"
+              >
                 <StatusIcon className="h-3 w-3" />
                 {statusInfo.label}
               </Badge>
               {canEditPermission && !isLocked && (
-                <Badge variant="default" className="ml-auto gap-1">
+                <Badge variant="default" className="gap-1 hidden sm:inline-flex">
                   <PenLine className="h-3 w-3" /> Pode editar
                 </Badge>
               )}
               {isLocked && canEditPermission && (
-                <Badge variant="secondary" className="ml-auto gap-1">
+                <Badge variant="secondary" className="gap-1 hidden sm:inline-flex">
                   <Lock className="h-3 w-3" /> Travado
                 </Badge>
               )}
@@ -259,59 +610,142 @@ export default function ObjectivePage() {
           </div>
         )}
 
-        <div className="flex items-center gap-2 mb-4 flex-wrap">
+        <div className="flex items-center gap-2 mb-3 sm:mb-4">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
-          <Badge variant="secondary" data-testid="badge-year">Ano {REPORT_YEAR}</Badge>
+          <Badge variant="secondary" data-testid="badge-year">
+            Ano {REPORT_YEAR}
+          </Badge>
         </div>
 
         {canEditPermission && (
-          <div className="flex items-center gap-2 mb-6 flex-wrap" data-testid="status-actions">
+          <div
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4 sm:mb-6"
+            data-testid="status-actions"
+          >
             {objStatus === "DRAFT" && (
               <Button
                 onClick={() => finalizeMutation.mutate()}
                 disabled={finalizeMutation.isPending}
                 variant="default"
                 size="sm"
+                className="h-11 sm:h-9"
                 data-testid="button-finalize"
               >
-                {finalizeMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <LockKeyhole className="h-4 w-4 mr-1" />}
+                {finalizeMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                ) : (
+                  <LockKeyhole className="h-4 w-4 mr-1" />
+                )}
                 Finalizar Objetivo
               </Button>
             )}
             {objStatus === "FINALIZED" && (
               <>
-                <Button onClick={() => reviewMutation.mutate()} disabled={reviewMutation.isPending} variant="default" size="sm" data-testid="button-review">
-                  {reviewMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <ShieldCheck className="h-4 w-4 mr-1" />}
+                <Button
+                  onClick={() => reviewMutation.mutate()}
+                  disabled={reviewMutation.isPending}
+                  variant="default"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-review"
+                >
+                  {reviewMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                  ) : (
+                    <ShieldCheck className="h-4 w-4 mr-1" />
+                  )}
                   Marcar como Conferido
                 </Button>
-                <Button onClick={() => navigate(`/objective/${objectiveId}/conferencia`)} variant="outline" size="sm" data-testid="button-conferencia">
+                <Button
+                  onClick={() =>
+                    navigate(`/objective/${objectiveId}/conferencia`)
+                  }
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-conferencia"
+                >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                <Button onClick={() => handleExport("txt")} variant="outline" size="sm" data-testid="button-export-txt">
+                <Button
+                  onClick={() => handleExport("txt")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-txt"
+                >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
                 </Button>
-                <Button onClick={() => handleExport("pdf")} variant="outline" size="sm" data-testid="button-export-pdf">
+                <Button
+                  onClick={() => handleExport("pdf")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-pdf"
+                >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
                 </Button>
-                <Button onClick={() => unfinalizeMutation.mutate()} disabled={unfinalizeMutation.isPending} variant="ghost" size="sm" data-testid="button-unfinalize">
-                  {unfinalizeMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Undo2 className="h-4 w-4 mr-1" />}
+                <Button
+                  onClick={() => unfinalizeMutation.mutate()}
+                  disabled={unfinalizeMutation.isPending}
+                  variant="ghost"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-unfinalize"
+                >
+                  {unfinalizeMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                  ) : (
+                    <Undo2 className="h-4 w-4 mr-1" />
+                  )}
                   Desfazer finalização
                 </Button>
               </>
             )}
             {objStatus === "REVIEWED" && (
               <>
-                <Button onClick={() => navigate(`/objective/${objectiveId}/conferencia`)} variant="outline" size="sm" data-testid="button-conferencia">
+                <Button
+                  onClick={() =>
+                    navigate(`/objective/${objectiveId}/conferencia`)
+                  }
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-conferencia"
+                >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                <Button onClick={() => handleExport("txt")} variant="outline" size="sm" data-testid="button-export-txt">
+                <Button
+                  onClick={() => handleExport("txt")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-txt"
+                >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
                 </Button>
-                <Button onClick={() => handleExport("pdf")} variant="outline" size="sm" data-testid="button-export-pdf">
+                <Button
+                  onClick={() => handleExport("pdf")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-pdf"
+                >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
                 </Button>
-                <Button onClick={() => unfinalizeMutation.mutate()} disabled={unfinalizeMutation.isPending} variant="ghost" size="sm" data-testid="button-unfinalize">
-                  {unfinalizeMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Undo2 className="h-4 w-4 mr-1" />}
+                <Button
+                  onClick={() => unfinalizeMutation.mutate()}
+                  disabled={unfinalizeMutation.isPending}
+                  variant="ghost"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-unfinalize"
+                >
+                  {unfinalizeMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                  ) : (
+                    <Undo2 className="h-4 w-4 mr-1" />
+                  )}
                   Desfazer finalização
                 </Button>
               </>
@@ -327,10 +761,12 @@ export default function ObjectivePage() {
         )}
 
         {hasGoals && (
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
+          <div className="mb-6 sm:mb-8">
+            <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <Target className="h-5 w-5 text-primary" />
-              <h3 className="text-lg font-semibold">Metas e Resultados</h3>
+              <h3 className="text-base sm:text-lg font-semibold">
+                Metas e Resultados
+              </h3>
               {isLocked && canEditPermission && (
                 <p className="ml-auto text-xs text-muted-foreground flex items-center gap-1">
                   <Lock className="h-3 w-3" /> Edição travada
@@ -338,79 +774,21 @@ export default function ObjectivePage() {
               )}
             </div>
 
-            <div className="overflow-x-auto border rounded-lg">
-              <table className="w-full text-sm" data-testid="table-goals">
-                <thead>
-                  <tr className="bg-muted/50 border-b">
-                    <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
-                    <th className="text-left px-3 py-2 font-medium min-w-[250px]">Meta / Ações</th>
-                    <th className="text-left px-3 py-2 font-medium min-w-[150px]">Indicador</th>
-                    <th className="text-left px-3 py-2 font-medium w-24">Linha-Base</th>
-                    <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
-                    <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
-                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q1</th>
-                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q2</th>
-                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">Q3</th>
-                    <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">RAG</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {groupedTemplates.map((group) =>
-                    group.items.map((tmpl, idx) => {
-                      const vals = goalFormData[tmpl.id.toString()] || {};
-                      const showMetaHeader = idx === 0 && group.metaDescription;
-                      return (
-                        <TooltipProvider key={tmpl.id}>
-                          <tr className="border-b hover:bg-muted/30 transition-colors" data-testid={`row-goal-${tmpl.id}`}>
-                            <td className="px-3 py-2 text-muted-foreground align-top">{idx === 0 ? group.metaNo : ""}</td>
-                            <td className="px-3 py-2 align-top">
-                              {showMetaHeader && <p className="font-medium text-xs text-primary mb-1">{group.metaDescription}</p>}
-                              {tmpl.actions && <p className="text-xs text-foreground leading-relaxed">{tmpl.actions}</p>}
-                            </td>
-                            <td className="px-3 py-2 align-top">
-                              {tmpl.monitoringIndicator && (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <p className="text-xs text-muted-foreground line-clamp-2 cursor-help">{tmpl.monitoringIndicator}</p>
-                                  </TooltipTrigger>
-                                  <TooltipContent className="max-w-sm"><p>{tmpl.monitoringIndicator}</p></TooltipContent>
-                                </Tooltip>
-                              )}
-                            </td>
-                            <td className="px-3 py-2 align-top text-xs text-muted-foreground">
-                              {tmpl.baselineIndicator && (
-                                <Tooltip>
-                                  <TooltipTrigger asChild><span className="cursor-help line-clamp-2">{tmpl.baselineIndicator}</span></TooltipTrigger>
-                                  <TooltipContent className="max-w-sm"><p>{tmpl.baselineIndicator}</p></TooltipContent>
-                                </Tooltip>
-                              )}
-                            </td>
-                            <td className="px-3 py-2 align-top text-xs font-medium">{tmpl.planTarget}</td>
-                            <td className="px-3 py-2 align-top text-xs text-muted-foreground">{tmpl.unitOfMeasure}</td>
-                            {PERIODS.map((p) => (
-                              <td key={p} className="px-1 py-1 align-top bg-blue-50/50 dark:bg-blue-950/30">
-                                <Input
-                                  value={vals[p] || ""}
-                                  onChange={(e) => updateGoalField(tmpl.id, p, e.target.value)}
-                                  disabled={!canEdit}
-                                  className="h-8 text-xs text-center"
-                                  placeholder="—"
-                                  data-testid={`input-goal-${tmpl.id}-${p}`}
-                                />
-                              </td>
-                            ))}
-                          </tr>
-                        </TooltipProvider>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {isMobile ? (
+              <div className="space-y-3" data-testid="goals-mobile-cards">
+                {groupedTemplates.map((group) =>
+                  group.items.map((tmpl, idx) =>
+                    mobileGoalCard(tmpl, idx === 0, group.metaDescription)
+                  )
+                )}
+              </div>
+            ) : (
+              desktopGoalsTable
+            )}
           </div>
         )}
 
-        <Card className="p-6 mb-6">
+        <Card className="p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="space-y-3">
             <Label htmlFor="notes-field" className="text-sm font-medium">
               Observações (opcional)
@@ -419,43 +797,88 @@ export default function ObjectivePage() {
               id="notes-field"
               data-testid="textarea-notes"
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => updateNotes(e.target.value)}
               placeholder="Observações adicionais sobre este objetivo..."
               disabled={!canEdit}
               rows={4}
+              className="min-h-[100px] resize-y"
             />
           </div>
         </Card>
 
         {canEdit && (
-          <div className="flex justify-end mb-8">
-            <Button onClick={handleSave} disabled={saveMutation.isPending} size="lg" data-testid="button-save">
-              {saveMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+          <div className="flex flex-col sm:flex-row sm:justify-end gap-2 mb-8">
+            <Button
+              onClick={handleSave}
+              disabled={saveMutation.isPending}
+              size="lg"
+              className="w-full sm:w-auto h-12 sm:h-11"
+              data-testid="button-save"
+            >
+              {saveMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : (
+                <Save className="h-4 w-4 mr-2" />
+              )}
               Salvar
             </Button>
           </div>
         )}
 
         {isLocked && canEditPermission && (
-          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground">
-            <Lock className="h-4 w-4" /> Objetivo finalizado/conferido. Desfaça a finalização para editar.
+          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
+            <Lock className="h-4 w-4 shrink-0" /> Objetivo finalizado/conferido.
+            Desfaça a finalização para editar.
           </div>
         )}
 
         {!canEditPermission && !user && (
           <div className="flex items-center justify-center py-4 mb-8">
-            <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)} data-testid="button-login-to-edit">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-11"
+              onClick={() => setLoginOpen(true)}
+              data-testid="button-login-to-edit"
+            >
               Faça login para editar
             </Button>
           </div>
         )}
 
         {!canEditPermission && user && (
-          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground">
-            <Lock className="h-4 w-4" /> Você não tem permissão para editar este objetivo.
+          <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
+            <Lock className="h-4 w-4 shrink-0" /> Você não tem permissão para
+            editar este objetivo.
           </div>
         )}
       </div>
+
+      {canEdit && hasUnsavedChanges && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 sm:hidden" data-testid="fab-save">
+          <Button
+            onClick={handleSave}
+            disabled={saveMutation.isPending}
+            size="lg"
+            className="h-14 px-6 rounded-full shadow-lg gap-2"
+          >
+            {saveMutation.isPending ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Save className="h-5 w-5" />
+            )}
+            Salvar alterações
+          </Button>
+        </div>
+      )}
+
+      {hasUnsavedChanges && canEdit && (
+        <div className="fixed top-[60px] left-0 right-0 z-40 bg-amber-500/90 text-white text-center text-xs py-1.5 px-3 flex items-center justify-center gap-1.5" data-testid="banner-unsaved">
+          <AlertCircle className="h-3 w-3 shrink-0" />
+          Alterações não salvas
+        </div>
+      )}
+
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
     </>
   );

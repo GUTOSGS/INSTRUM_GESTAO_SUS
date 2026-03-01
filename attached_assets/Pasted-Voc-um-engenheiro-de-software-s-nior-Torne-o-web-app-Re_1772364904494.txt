@@ -1,0 +1,56 @@
+Você é um engenheiro de software sênior. Torne o web app “Relatórios de Gestão 2025” totalmente utilizável no celular (mobile-first), mantendo a mesma API.
+
+1) RESPONSIVIDADE (UI)
+- Adote layout mobile-first em todas as páginas:
+  - Topbar compacta com título “Relatórios de Gestão” e botão de menu (hamburger).
+  - Tabs “Objetivos” e “Exportações” devem virar:
+    - no desktop: tabs horizontais
+    - no mobile: menu lateral (drawer) OU dropdown no topo.
+- Na Home:
+  - Lista de Diretrizes/Objetivos como “cards” empilhados no mobile.
+  - Campo de busca/filtro (ex.: “Pesquisar objetivo”) no topo.
+- Na tela do Objetivo (tabela grande):
+  - No mobile, NÃO renderizar como tabela larga.
+  - Implementar modo “linhas em cards”:
+    - Cada meta vira um card com:
+      - Descrição da Meta (principal)
+      - Botão “Ver detalhes” (accordion) para Ações/Indicadores/Linha-base/Meta Plano/Unidade
+      - Campos de RESULTADO (Q1/Q2/Q3/RAG) como 4 textareas empilhadas (ou tabs por período).
+  - No desktop, manter a tabela completa.
+- Botões:
+  - “Salvar”, “Finalizar”, “Conferir”, “Exportar” com largura 100% no mobile.
+  - Floating action button (FAB) opcional para “Salvar” quando estiver rolando.
+
+2) UX MOBILE
+- Inputs:
+  - Textareas com auto-resize.
+  - Debounce e indicador “Alterações não salvas”.
+- Feedback:
+  - Toast/snackbar de “Salvo com sucesso”.
+  - Loading states leves.
+- Acessibilidade:
+  - fontes e espaçamentos adequados, botões com área de toque >= 44px.
+
+3) PWA (opcional, mas recomendado)
+- Adicionar suporte básico a PWA:
+  - manifest.json (nome, ícone, theme_color)
+  - meta tags para “Add to Home Screen”
+  - service worker simples (cache de assets) OU usar next-pwa se já estiver ok no projeto
+- Garantir que funcione bem como “instalável” no Android/iOS (pelo navegador).
+
+4) EXPORTAÇÕES NO MOBILE
+- Na aba “Exportações”:
+  - Botões grandes para baixar TXT/PDF (geral e por setor).
+  - No mobile, após clique, mostrar instrução curta: “O arquivo será baixado pelo navegador”.
+
+5) TESTES (ACEITE)
+- Testar em viewport 360x800:
+  - Home lista diretrizes/objetivos sem scroll horizontal.
+  - Tela do objetivo sem tabela estourando: metas em cards, detalhes em accordion.
+  - Preencher Q1..RAG e salvar usando celular.
+  - Exportações baixam TXT/PDF sem login.
+- Desktop continua com tabela completa.
+
+ENTREGA:
+- Liste arquivos alterados.
+- Faça mudanças em passos pequenos e verificáveis.

@@ -4,36 +4,60 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LoginModal } from "./login-modal";
-import { LogIn, LogOut, User, Shield, ShieldCheck } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { LogIn, LogOut, User, Shield, ShieldCheck, Menu } from "lucide-react";
 
 export function Header() {
   const { user, logout, isAdmin } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [, navigate] = useLocation();
+
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout();
+  };
 
   return (
     <>
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto max-w-6xl flex items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")} data-testid="link-home">
-            <div className="flex items-center justify-center h-9 w-9 rounded-md bg-primary text-primary-foreground">
-              <Shield className="h-5 w-5" />
+        <div className="mx-auto max-w-6xl flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+          <div
+            className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0"
+            onClick={() => navigate("/")}
+            data-testid="link-home"
+          >
+            <div className="flex items-center justify-center h-8 w-8 sm:h-9 sm:w-9 rounded-md bg-primary text-primary-foreground shrink-0">
+              <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-base font-semibold leading-tight">SEMUS</h1>
-              <span className="text-xs text-muted-foreground leading-tight">
+            <div className="flex flex-col min-w-0">
+              <h1 className="text-sm sm:text-base font-semibold leading-tight truncate">
+                SEMUS
+              </h1>
+              <span className="text-[10px] sm:text-xs text-muted-foreground leading-tight truncate">
                 Relatórios de Gestão
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+
+          <div className="hidden sm:flex items-center gap-2">
             {user ? (
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <User className="h-4 w-4" />
                   <span data-testid="text-username">{user.username}</span>
                   {isAdmin && (
-                    <Badge variant="default" className="gap-1 text-[10px]" data-testid="badge-admin">
+                    <Badge
+                      variant="default"
+                      className="gap-1 text-[10px]"
+                      data-testid="badge-admin"
+                    >
                       <ShieldCheck className="h-3 w-3" /> Admin
                     </Badge>
                   )}
@@ -52,6 +76,65 @@ export function Header() {
               <Button
                 variant="default"
                 size="sm"
+                onClick={() => setLoginOpen(true)}
+                data-testid="button-login"
+              >
+                <LogIn className="h-4 w-4 mr-1" />
+                Entrar
+              </Button>
+            )}
+          </div>
+
+          <div className="sm:hidden">
+            {user ? (
+              <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-10 w-10"
+                    data-testid="button-menu"
+                  >
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-64">
+                  <SheetHeader>
+                    <SheetTitle className="text-left">Menu</SheetTitle>
+                  </SheetHeader>
+                  <div className="flex flex-col gap-4 pt-4">
+                    <div className="flex items-center gap-2 text-sm">
+                      <User className="h-4 w-4 text-muted-foreground" />
+                      <span data-testid="text-username-mobile">
+                        {user.username}
+                      </span>
+                    </div>
+                    {isAdmin && (
+                      <Badge
+                        variant="default"
+                        className="gap-1 text-xs w-fit"
+                        data-testid="badge-admin-mobile"
+                      >
+                        <ShieldCheck className="h-3 w-3" /> Admin
+                      </Badge>
+                    )}
+                    <Button
+                      variant="secondary"
+                      className="w-full justify-start h-11"
+                      onClick={handleLogout}
+                      data-testid="button-logout-mobile"
+                    >
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Sair
+                    </Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
+            ) : (
+              <Button
+                variant="default"
+                size="sm"
+                className="h-10 px-3"
                 onClick={() => setLoginOpen(true)}
                 data-testid="button-login"
               >

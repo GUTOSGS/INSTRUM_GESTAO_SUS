@@ -19,11 +19,12 @@ import {
   FileText,
   AlertTriangle,
   CheckCircle2,
-  Clock,
   PenLine,
   ShieldCheck,
   LockKeyhole,
+  Info,
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface AdminSummary {
   year: number;
@@ -42,6 +43,7 @@ export default function AdminExportPanel() {
   const [includeDraft, setIncludeDraft] = useState(false);
   const [mode, setMode] = useState<string>("full");
   const [period, setPeriod] = useState<string>("Q1");
+  const { toast } = useToast();
 
   const { data, isLoading } = useQuery<AdminSummary>({
     queryKey: ["/api/admin/summary"],
@@ -54,6 +56,10 @@ export default function AdminExportPanel() {
     params.set("mode", mode);
     if (mode === "period") params.set("period", period);
     window.open(`/api/admin/export/${format}?${params.toString()}`, "_blank");
+    toast({
+      title: "Exportação iniciada",
+      description: "O arquivo será baixado pelo navegador.",
+    });
   };
 
   if (isLoading) {
@@ -66,49 +72,80 @@ export default function AdminExportPanel() {
   }
 
   if (!data) {
-    return <p className="text-muted-foreground">Não foi possível carregar os dados.</p>;
+    return (
+      <p className="text-muted-foreground">
+        Não foi possível carregar os dados.
+      </p>
+    );
   }
 
   const draftObjs = data.objectives.filter((o) => o.status === "DRAFT");
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <PenLine className="h-4 w-4 text-muted-foreground" />
-            <p className="text-sm font-medium">Rascunho</p>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+            <PenLine className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
+            <p className="text-xs sm:text-sm font-medium">Rascunho</p>
           </div>
-          <p className="text-3xl font-bold" data-testid="text-count-draft">{data.counts.DRAFT}</p>
+          <p
+            className="text-2xl sm:text-3xl font-bold"
+            data-testid="text-count-draft"
+          >
+            {data.counts.DRAFT}
+          </p>
         </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <LockKeyhole className="h-4 w-4 text-blue-500" />
-            <p className="text-sm font-medium">Finalizados</p>
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+            <LockKeyhole className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-500" />
+            <p className="text-xs sm:text-sm font-medium">Finalizados</p>
           </div>
-          <p className="text-3xl font-bold" data-testid="text-count-finalized">{data.counts.FINALIZED}</p>
+          <p
+            className="text-2xl sm:text-3xl font-bold"
+            data-testid="text-count-finalized"
+          >
+            {data.counts.FINALIZED}
+          </p>
         </Card>
-        <Card className="p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            <p className="text-sm font-medium">Conferidos</p>
+        <Card className="p-3 sm:p-4">
+          <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">
+            <ShieldCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500" />
+            <p className="text-xs sm:text-sm font-medium">Conferidos</p>
           </div>
-          <p className="text-3xl font-bold" data-testid="text-count-reviewed">{data.counts.REVIEWED}</p>
+          <p
+            className="text-2xl sm:text-3xl font-bold"
+            data-testid="text-count-reviewed"
+          >
+            {data.counts.REVIEWED}
+          </p>
         </Card>
       </div>
 
       {draftObjs.length > 0 && (
-        <Card className="p-4">
+        <Card className="p-3 sm:p-4">
           <div className="flex items-center gap-2 mb-3">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
-            <p className="text-sm font-semibold">Objetivos ainda em rascunho ({draftObjs.length})</p>
+            <p className="text-sm font-semibold">
+              Objetivos ainda em rascunho ({draftObjs.length})
+            </p>
           </div>
-          <div className="max-h-48 overflow-y-auto space-y-1.5" data-testid="list-draft-objectives">
+          <div
+            className="max-h-48 overflow-y-auto space-y-1.5"
+            data-testid="list-draft-objectives"
+          >
             {draftObjs.map((o) => (
-              <div key={o.id} className="flex items-center gap-2 text-sm p-1.5 rounded bg-amber-50 dark:bg-amber-950/30">
-                <Badge variant="outline" className="text-[10px] shrink-0">{o.code}</Badge>
-                <span className="text-muted-foreground">{o.directiveName}</span>
-                <span className="font-medium">{o.name}</span>
+              <div
+                key={o.id}
+                className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm p-1.5 rounded bg-amber-50 dark:bg-amber-950/30"
+              >
+                <Badge variant="outline" className="text-[10px] shrink-0">
+                  {o.code}
+                </Badge>
+                <span className="text-muted-foreground hidden sm:inline">
+                  {o.directiveName}
+                </span>
+                <span className="font-medium truncate">{o.name}</span>
               </div>
             ))}
           </div>
@@ -116,16 +153,20 @@ export default function AdminExportPanel() {
       )}
 
       {draftObjs.length === 0 && (
-        <Card className="p-4">
+        <Card className="p-3 sm:p-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            <p className="text-sm font-medium text-emerald-600">Todos os objetivos estão finalizados ou conferidos.</p>
+            <p className="text-sm font-medium text-emerald-600">
+              Todos os objetivos estão finalizados ou conferidos.
+            </p>
           </div>
         </Card>
       )}
 
-      <Card className="p-6">
-        <h4 className="text-sm font-semibold mb-4">Exportar todos os objetivos</h4>
+      <Card className="p-4 sm:p-6">
+        <h4 className="text-sm font-semibold mb-4">
+          Exportar todos os objetivos
+        </h4>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <Switch
@@ -139,10 +180,10 @@ export default function AdminExportPanel() {
             </Label>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            <Label className="text-sm w-20 shrink-0">Período:</Label>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
+            <Label className="text-sm shrink-0">Período:</Label>
             <Select value={mode} onValueChange={setMode}>
-              <SelectTrigger className="w-48" data-testid="select-mode">
+              <SelectTrigger className="w-full sm:w-48" data-testid="select-mode">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -152,7 +193,10 @@ export default function AdminExportPanel() {
             </Select>
             {mode === "period" && (
               <Select value={period} onValueChange={setPeriod}>
-                <SelectTrigger className="w-32" data-testid="select-period">
+                <SelectTrigger
+                  className="w-full sm:w-32"
+                  data-testid="select-period"
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -165,13 +209,28 @@ export default function AdminExportPanel() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 pt-2">
-            <Button onClick={() => handleExport("txt")} variant="outline" data-testid="button-admin-export-txt">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 pt-2">
+            <Button
+              onClick={() => handleExport("txt")}
+              variant="outline"
+              className="h-12 sm:h-9"
+              data-testid="button-admin-export-txt"
+            >
               <FileText className="h-4 w-4 mr-2" /> Exportar TXT
             </Button>
-            <Button onClick={() => handleExport("pdf")} variant="outline" data-testid="button-admin-export-pdf">
+            <Button
+              onClick={() => handleExport("pdf")}
+              variant="outline"
+              className="h-12 sm:h-9"
+              data-testid="button-admin-export-pdf"
+            >
               <FileDown className="h-4 w-4 mr-2" /> Exportar PDF
             </Button>
+          </div>
+
+          <div className="flex items-start gap-2 text-xs text-muted-foreground pt-1 sm:hidden">
+            <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+            <span>O arquivo será baixado pelo navegador.</span>
           </div>
         </div>
       </Card>

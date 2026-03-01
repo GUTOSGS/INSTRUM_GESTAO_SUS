@@ -1,7 +1,7 @@
 # SEMUS - Relatórios de Gestão
 
 ## Overview
-Web application for collecting health management report results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Fixed to year 2025. Features authentication with role-based permissions (ADMIN/EDITOR). Includes a Goals/Metas system with goal templates extracted from a DOCX document, and users can fill in result values per period. Supports an ObjectiveStatus workflow (DRAFT → FINALIZED → REVIEWED) with conference/review page and TXT/PDF exports. Admin users can export all objectives aggregated.
+Web application for collecting health management report results by period (Q1, Q2, Q3, RAG) organized by Directives and Objectives. Fixed to year 2025. Features authentication with role-based permissions (ADMIN/EDITOR). Includes a Goals/Metas system with goal templates extracted from a DOCX document, and users can fill in result values per period. Supports an ObjectiveStatus workflow (DRAFT → FINALIZED → REVIEWED) with conference/review page and TXT/PDF exports. Admin users can export all objectives aggregated. Fully mobile-responsive (mobile-first) with PWA support.
 
 ## Architecture
 - **Frontend**: React + Vite + TypeScript + Tailwind CSS + shadcn/ui
@@ -10,6 +10,16 @@ Web application for collecting health management report results by period (Q1, Q
 - **Authentication**: Cookie-based sessions with bcrypt password hashing
 - **Routing**: wouter (frontend), Express (backend)
 - **PDF Export**: pdfkit
+- **PWA**: manifest.json + meta tags for Add to Home Screen
+
+## Mobile-First Design
+- **Header**: Compact topbar; hamburger menu (Sheet) on mobile when logged in, inline user info on desktop
+- **Home page**: Search/filter input; objectives as single-column stacked cards on mobile, 2-3 column grid on desktop; admin tabs use Select dropdown on mobile, horizontal Tabs on desktop
+- **Objective page**: Goals shown as cards with collapsible details on mobile (<768px), full table on desktop; FAB save button on mobile when unsaved changes exist; "Alterações não salvas" banner; full-width action buttons on mobile
+- **Conferencia page**: Card-based result display on mobile, table on desktop
+- **Admin exports**: Stacked full-width buttons on mobile with download instruction text; responsive Select controls
+- **Touch targets**: All interactive elements minimum 44px (h-11/h-12) on mobile
+- **PWA**: manifest.json, apple-mobile-web-app meta tags, theme-color
 
 ## Data Model
 - **Directives**: Top-level categories (Atenção Básica, MAC, etc.)
@@ -30,12 +40,14 @@ Web application for collecting health management report results by period (Q1, Q
 - `server/seed.ts` - Initial data: taxonomy, accounts (incl admin), permissions, goal templates
 - `server/db.ts` - Database connection
 - `client/src/lib/auth.tsx` - Auth context provider (includes isAdmin)
-- `client/src/pages/home.tsx` - Directives/Objectives listing with admin Exportações tab
-- `client/src/pages/admin-exports.tsx` - Admin export panel with summary, filters, TXT/PDF buttons
-- `client/src/pages/objective.tsx` - Objective detail: goals table, notes textarea, save button, status actions
-- `client/src/pages/conferencia.tsx` - Conference/review page with summary stats and export buttons
-- `client/src/components/header.tsx` - App header with login/logout and admin badge
+- `client/src/pages/home.tsx` - Directives/Objectives listing with search filter and admin Exportações (dropdown on mobile, tabs on desktop)
+- `client/src/pages/admin-exports.tsx` - Admin export panel with summary, filters, TXT/PDF buttons (responsive)
+- `client/src/pages/objective.tsx` - Objective detail: mobile=cards with collapsible details, desktop=table; FAB save, unsaved indicator
+- `client/src/pages/conferencia.tsx` - Conference/review page: mobile=cards, desktop=table
+- `client/src/components/header.tsx` - App header with hamburger menu (mobile) / inline (desktop)
 - `client/src/components/login-modal.tsx` - Login dialog
+- `client/public/manifest.json` - PWA manifest
+- `client/index.html` - HTML with PWA meta tags, apple-mobile-web-app, OG tags
 - `scripts/extract_goals.mjs` - DOCX parser that extracts goals to data/goals_2025.json
 - `data/goals_2025.json` - Extracted goal templates (357 rows across 18 objectives)
 
