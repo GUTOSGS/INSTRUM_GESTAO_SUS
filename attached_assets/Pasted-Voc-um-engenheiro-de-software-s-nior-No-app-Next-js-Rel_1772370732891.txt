@@ -1,0 +1,67 @@
+Você é um engenheiro de software sênior. No app Next.js “Relatórios de Gestão 2025”, implemente uma INTRODUÇÃO na Home (aba “Objetivos”), com duas imagens (SUS e SEMUS Varginha) e conteúdo textual baseado no DOCX fornecido.
+
+1) ASSETS (IMAGENS)
+- Criar pasta: /public/branding/
+- Usar estes arquivos (o usuário vai subir depois):
+  - /public/branding/sus.png
+  - /public/branding/semus-varginha.png
+- Renderizar via next/image com:
+  - layout responsivo
+  - max-height no desktop e menor no mobile
+  - alt text:
+    - "Sistema Único de Saúde (SUS)"
+    - "SEMUS Varginha"
+
+Se a imagem não existir (404), mostrar um placeholder (ex.: caixa cinza com texto “Envie a imagem …”) sem quebrar a página.
+
+2) CONTEÚDO DA INTRODUÇÃO
+- Criar um arquivo estático em Markdown:
+  /src/content/introducao.md
+- Inserir o texto (formatado e legível), com estes blocos:
+
+2.1) Texto base (parágrafos):
+- Explicar que RG e RDQA são instrumentos de transparência, controle social e avaliação no SUS.
+- RG: finalidade, estrutura, prazo/fluxo (Sargsus) e base legal.
+- RDQA: finalidade, conteúdo mínimo, prazos de audiência pública e base legal.
+- Diferenças e conexões (DIGISUS/SIOPS).
+
+2.2) Bloco “No nosso caso (RAG 2025)”:
+- Informar que estamos no fechamento do RAG 2025 e precisamos preencher resultados apurados.
+- Reforçar que metas podem ser atingidas em Q1/Q2/Q3 e o consolidado anual no RAG.
+- Listar períodos:
+  - RDQA 1 – janeiro a abril de 2025
+  - RDQA 2 – maio a setembro de 2025
+  - RDQA 3 – outubro a dezembro de 2025
+  - RAG – consolidado anual (RAG)
+- Aviso de prazo: apresentar ao Conselho de Saúde até 30 de março.
+- Reforçar símbolos: Q1, Q2, Q3 e RAG.
+
+3) UI/UX: Onde e como mostrar a Introdução
+- Na Home (aba “Objetivos”), acima da lista de Diretrizes/Objetivos:
+  - Card/section “Introdução”
+  - Linha com duas logos (SUS e SEMUS Varginha)
+  - Conteúdo markdown renderizado (headings, listas, negrito)
+  - Botão “Recolher/Expandir” (accordion) para não poluir a tela no celular
+  - Por padrão:
+    - Desktop: expandido
+    - Mobile: recolhido (com “Ver introdução”)
+
+4) RESPONSIVO (mobile-first)
+- No mobile:
+  - Logos empilhadas (uma por linha) ou lado a lado com width 50% cada, sem estourar.
+  - Texto com padding adequado, fonte legível.
+- Garantir que não exista scroll horizontal.
+
+5) SEM ALTERAR LÓGICA DO SISTEMA
+- Não mudar autenticação, permissões e autosave.
+- Apenas adicionar a seção de introdução e assets.
+
+6) README
+- Adicionar instrução:
+  - “Envie as imagens para /public/branding/sus.png e /public/branding/semus-varginha.png”
+  - “O texto da introdução fica em /src/content/introducao.md”
+
+ENTREGA:
+- Liste arquivos alterados.
+- Mostre como testar (npm run dev e abrir Home).
+- Faça mudanças em passos pequenos e verificáveis.

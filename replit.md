@@ -41,7 +41,10 @@ Web application for collecting health management report results by period (Q1, Q
 - `server/db.ts` - Database connection
 - `client/src/lib/auth.tsx` - Auth context provider (includes isAdmin, mustChangePassword)
 - `client/src/hooks/use-autosave.ts` - Autosave hook (debounce 900ms, maxWait 10s, retry backoff, localStorage backup)
-- `client/src/pages/home.tsx` - Directives/Objectives listing with search filter and admin Exportações (dropdown on mobile, tabs on desktop)
+- `client/src/content/introducao.ts` - Introduction markdown content (RG/RDQA explanation, periods, deadlines)
+- `client/src/components/introducao.tsx` - Introduction section component with collapsible accordion, branding logos, markdown rendering
+- `client/public/branding/` - Branding images directory (sus.png, semus-varginha.png — upload manually)
+- `client/src/pages/home.tsx` - Directives/Objectives listing with Introduction section, search filter, and admin Exportações (dropdown on mobile, tabs on desktop)
 - `client/src/pages/admin-exports.tsx` - Admin export panel with summary, filters, TXT/PDF buttons (responsive)
 - `client/src/pages/objective.tsx` - Objective detail with autosave: mobile=cards with collapsible details, desktop=table; save status indicator; restore backup banner
 - `client/src/pages/conferencia.tsx` - Conference/review page: mobile=cards, desktop=table

@@ -32,6 +32,7 @@ import {
   SearchIcon,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
+import { Introducao } from "@/components/introducao";
 
 interface ObjectiveWithPerm {
   id: number;
@@ -140,6 +141,7 @@ export default function Home() {
 
   const objectivesContent = (
     <div className="space-y-6 sm:space-y-8">
+      <Introducao />
       <div className="relative">
         <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
