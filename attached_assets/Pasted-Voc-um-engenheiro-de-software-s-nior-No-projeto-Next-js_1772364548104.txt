@@ -1,0 +1,126 @@
+Você é um engenheiro de software sênior. No projeto Next.js + Prisma (Relatórios de Gestão 2025), implemente uma segunda aba "Exportações" com downloads públicos (sem autenticação) para arquivos consolidados, e permita consolidado por setor. Cada usuário também deve ter um botão "Baixar consolidado do meu setor".
+
+Premissas existentes:
+- Ano fixo: 2025.
+- Metas (GoalTemplate) read-only; resultados (GoalResult Q1/Q2/Q3/RAG) editáveis quando status do objetivo = DRAFT e usuário tem permissão.
+- Há ObjectiveStatus com notes (Observações opcionais) e status DRAFT/FINALIZED/REVIEWED.
+- Já existe export por objetivo (txt/pdf) apenas após FINALIZED/REVIEWED.
+
+NOVO OBJETIVO:
+A) Aba "Exportações" visível para TODOS (sem login).
+B) Downloads públicos (sem login) para:
+   - Consolidado Geral (todos os objetivos)
+   - Consolidado por Setor
+C) Usuário logado vê um atalho "Baixar consolidado do meu setor" (mas o endpoint continua público).
+
+1) DEFINIÇÃO DE "SETOR"
+Implemente Setor como entidade no banco e associe:
+- Contas (Account) -> Sector
+- Objetivos (Objective) -> Sector (ou inferir por Diretriz, mas quero setor explícito para controle)
+
+1.1) Prisma: novas tabelas/campos
+- Sector
+  - id (uuid)
+  - name (string)  // ex: "Atenção Básica", "Média e Alta Complexidade", "Assistência Farmacêutica", "Vigilância em Saúde", "Administração Geral"
+  - slug (string unique) // ex: atencao-basica, mac, assistencia-farmaceutica, vigilancia-em-saude, administracao-geral
+
+- Objective: adicionar sectorId (FK -> Sector)
+- Account: adicionar sectorId (FK -> Sector) (nullable=false para as contas SEMUS)
+
+1.2) Seed de setores e vínculos
+Crie 5 setores (um por DIRETRIZ):
+- Atenção Básica
+- Média e Alta Complexidade
+- Assistência Farmacêutica
+- Vigilância em Saúde
+- Administração Geral
+
+Ao semear objectives, atribua o sectorId conforme a diretriz do objetivo.
+Ao semear accounts, atribua sectorId conforme:
+- semus_ab13, semus_ab2 -> Atenção Básica
+- semus_mac123, semus_mac4..mac8 -> Média e Alta Complexidade
+- semus_af1 -> Assistência Farmacêutica
+- semus_vs124, semus_vs3, semus_vs5 -> Vigilância em Saúde
+- semus_adm1 -> Administração Geral
+- semus_admin -> pode ter sectorId qualquer (ex: Administração Geral) (mas não depende dele)
+
+2) EXPORTAÇÃO PÚBLICA (SEM LOGIN)
+Crie endpoints públicos (sem exigir sessão):
+- GET /api/public/export/txt?includeDraft=0|1&mode=full|period&period=Q1|Q2|Q3|RAG
+- GET /api/public/export/pdf?includeDraft=0|1&mode=full|period&period=Q1|Q2|Q3|RAG
+
+E por setor:
+- GET /api/public/export/sector/:sectorSlug/txt?includeDraft=0|1&mode=full|period&period=Q1|Q2|Q3|RAG
+- GET /api/public/export/sector/:sectorSlug/pdf?includeDraft=0|1&mode=full|period&period=Q1|Q2|Q3|RAG
+
+Regras:
+- Ano fixo 2025 (não aceite year via query; se vier, ignore ou retorne 400).
+- includeDraft default = 0 (ou seja, por padrão exporta apenas objetivos FINALIZED/REVIEWED).
+- Se includeDraft=1, inclua DRAFT mas marque claramente statusObjetivo na saída.
+- Se mode=period, exporte somente o período selecionado (preencha só a coluna do período e deixe as demais vazias ou omitidas; escolha uma abordagem e mantenha consistente em txt/pdf).
+
+Conteúdo do TXT (TSV para colar em Excel):
+Colunas (geral e setor):
+Diretriz | Setor | Objetivo | statusObjetivo | metaNo | order | Descrição da Meta | Ações |
+Indicador para monitoramento e avaliação | Indicador (Linha-Base) | Meta Plano (2022-2025) | Unidade de Medida |
+Q1 | Q2 | Q3 | RAG | ObservaçõesObjetivo
+
+- Sanitizar quebras de linha dentro das células para manter TSV estável (trocar \n por espaço).
+Headers:
+- Content-Type: text/plain; charset=utf-8
+- Content-Disposition: attachment; filename="relatorios_gestao_2025_consolidado(_<setor>).txt"
+
+Conteúdo do PDF:
+- Gerar server-side com pdfkit (sem headless).
+- Seções por Diretriz -> Objetivo.
+- Incluir no topo: “RELATÓRIOS DE GESTÃO — 2025 (CONSOLIDADO)” e data/hora export.
+- Tabela com as mesmas colunas do TXT.
+Headers:
+- Content-Type: application/pdf
+- Content-Disposition: attachment; filename="relatorios_gestao_2025_consolidado(_<setor>).pdf"
+
+3) UI: Segunda aba "Exportações" (acesso livre)
+3.1) Navegação
+- Criar tabs no topo:
+  - "Objetivos"
+  - "Exportações"
+Sem exigir login para visualizar "Exportações".
+
+3.2) Página Exportações
+- Mostrar:
+  - Botões:
+    - "Baixar Consolidado Geral (TXT)"
+    - "Baixar Consolidado Geral (PDF)"
+  - Seletor de Setor (dropdown com os 5 setores):
+    - "Baixar Consolidado do Setor (TXT)"
+    - "Baixar Consolidado do Setor (PDF)"
+  - Toggle:
+    - "Incluir rascunhos (DRAFT)" (default OFF)
+  - Modo:
+    - "Completo (Q1+Q2+Q3+RAG)" (default)
+    - ou "Somente Q1/Q2/Q3/RAG"
+- As ações chamam diretamente os endpoints /api/public/export...
+
+4) Atalho: “Baixar consolidado do meu setor”
+4.1) Se usuário estiver logado (qualquer editor/admin):
+- Em "Objetivos" e/ou na tela do objetivo, exibir botão:
+  "Baixar consolidado do meu setor"
+- Este botão deve usar o sectorId/slug do usuário logado (GET /api/me já devolve isso)
+- O botão só monta a URL pública /api/public/export/sector/:slug/pdf (ou txt) e baixa.
+
+5) Segurança (pedido do cliente = download livre)
+- Não exigir autenticação nos endpoints /api/public/export...
+- Se quiser, inclua uma constante opcional PUBLIC_EXPORT_ENABLED=true e um comentário no README avisando que é público.
+
+6) Testes (manual)
+- Abrir "Exportações" sem login e baixar:
+  - Consolidado geral TXT/PDF (apenas finalizados/conferidos por padrão)
+  - Consolidado por setor TXT/PDF
+- Ligar includeDraft e ver DRAFT incluído com status marcado.
+- Logar como semus_ab2 e usar botão “Baixar consolidado do meu setor”; deve baixar Atenção Básica.
+- Confirmar que edição continua exigindo login/permissão (nada mudou).
+
+ENTREGA:
+- Liste arquivos alterados.
+- Inclua comandos de migrate/seed/dev.
+- Faça em passos pequenos e verificáveis.
