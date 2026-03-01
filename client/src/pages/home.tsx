@@ -30,8 +30,10 @@ import {
   Settings2,
   FileDown,
   SearchIcon,
+  Users,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
+import AdminUsersPanel from "./admin-users";
 import { Introducao } from "@/components/introducao";
 
 interface ObjectiveWithPerm {
@@ -266,6 +268,9 @@ export default function Home() {
                   <SelectItem value="exportacoes">
                     Exportações
                   </SelectItem>
+                  <SelectItem value="usuarios">
+                    Usuários
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -279,12 +284,16 @@ export default function Home() {
                   <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
                     <FileDown className="h-4 w-4 mr-1" /> Exportações
                   </TabsTrigger>
+                  <TabsTrigger value="usuarios" data-testid="tab-usuarios">
+                    <Users className="h-4 w-4 mr-1" /> Usuários
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
 
             {activeTab === "objetivos" && objectivesContent}
             {activeTab === "exportacoes" && <AdminExportPanel />}
+            {activeTab === "usuarios" && <AdminUsersPanel />}
           </>
         ) : (
           objectivesContent

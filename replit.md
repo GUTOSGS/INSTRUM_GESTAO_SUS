@@ -46,6 +46,7 @@ Web application for collecting health management report results by period (Q1, Q
 - `client/public/branding/` - Branding images directory (sus.png, semus-varginha.png — upload manually)
 - `client/src/pages/home.tsx` - Directives/Objectives listing with Introduction section, search filter, and admin Exportações (dropdown on mobile, tabs on desktop)
 - `client/src/pages/admin-exports.tsx` - Admin export panel with summary, filters, TXT/PDF buttons (responsive)
+- `client/src/pages/admin-users.tsx` - Admin user management panel with password reset
 - `client/src/pages/objective.tsx` - Objective detail with autosave: mobile=cards with collapsible details, desktop=table; save status indicator; restore backup banner
 - `client/src/pages/conferencia.tsx` - Conference/review page: mobile=cards, desktop=table
 - `client/src/components/header.tsx` - App header with hamburger menu (mobile) / inline (desktop), includes "Trocar senha" button
@@ -68,11 +69,15 @@ Web application for collecting health management report results by period (Q1, Q
 - **Status indicator**: "Tudo salvo" / "Alterações não salvas" / "Salvando…" / "Salvo" / "Falha ao salvar — tentando novamente"
 
 ## Password Change
-- Users can change password via "Trocar senha" in header menu
-- Forced change on first login when mustChangePassword=true (all seeded accounts)
+- Users can change password via "Trocar senha" in header menu (optional, not forced)
 - Validates: current password correct, new password ≥8 chars, new ≠ current, confirm matches
-- Blocks navigation until password changed (allows logout only)
 - Audit log entry on password change
+
+## Admin User Management
+- Admin has "Usuários" tab on home page listing all accounts
+- Admin can reset any user's password via "Resetar" button
+- Reset sets mustChangePassword=1 (informational, not blocking)
+- Endpoints: GET /api/admin/accounts, POST /api/admin/reset-password
 
 ## API Endpoints
 - `POST /api/auth/login` - Login (returns role, mustChangePassword)

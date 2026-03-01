@@ -146,6 +146,51 @@ export async function registerRoutes(
     return res.json({ ok: true });
   });
 
+  app.get("/api/admin/accounts", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+    const account = await storage.getAccountById(req.session.accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso negado." });
+    }
+    const allAccounts = await storage.getAllAccounts();
+    return res.json(allAccounts);
+  });
+
+  app.post("/api/admin/reset-password", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+    const adminAccount = await storage.getAccountById(req.session.accountId);
+    if (!adminAccount || adminAccount.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso negado." });
+    }
+
+    const { accountId, newPassword } = req.body;
+    if (!accountId || typeof accountId !== "number") {
+      return res.status(400).json({ message: "ID da conta é obrigatório." });
+    }
+    if (!newPassword || typeof newPassword !== "string" || newPassword.length < 8) {
+      return res.status(400).json({ message: "A nova senha deve ter pelo menos 8 caracteres." });
+    }
+
+    const target = await storage.getAccountById(accountId);
+    if (!target) {
+      return res.status(404).json({ message: "Conta não encontrada." });
+    }
+
+    const hash = await bcrypt.hash(newPassword, 10);
+    await storage.resetAccountPassword(accountId, hash);
+
+    await storage.createAuditLog({
+      accountId: adminAccount.id,
+      action: "ADMIN_RESET_PASSWORD",
+    });
+
+    return res.json({ ok: true });
+  });
+
   app.get("/api/directives", async (req, res) => {
     const tree = await storage.getDirectivesWithObjectives();
     let editableObjectiveIds: number[] = [];

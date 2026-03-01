@@ -68,6 +68,8 @@ export interface IStorage {
   getAllGoalTemplatesForYear(year: number): Promise<GoalTemplate[]>;
   getAllGoalResultsForYear(year: number): Promise<GoalResult[]>;
   updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
+  getAllAccounts(): Promise<Array<{ id: number; username: string; role: string; mustChangePassword: number }>>;
+  resetAccountPassword(accountId: number, passwordHash: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -334,6 +336,29 @@ export class DatabaseStorage implements IStorage {
       .set({
         passwordHash,
         mustChangePassword: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(accounts.id, accountId));
+  }
+
+  async getAllAccounts() {
+    return db
+      .select({
+        id: accounts.id,
+        username: accounts.username,
+        role: accounts.role,
+        mustChangePassword: accounts.mustChangePassword,
+      })
+      .from(accounts)
+      .orderBy(asc(accounts.username));
+  }
+
+  async resetAccountPassword(accountId: number, passwordHash: string) {
+    await db
+      .update(accounts)
+      .set({
+        passwordHash,
+        mustChangePassword: 1,
         updatedAt: new Date(),
       })
       .where(eq(accounts.id, accountId));
