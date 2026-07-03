@@ -11,7 +11,7 @@ O Relatório Anual de Gestão é o instrumento que apresenta os **resultados alc
 - Ações desenvolvidas e resultados alcançados
 - Análise da execução orçamentária e financeira
 
-O RAG deve ser elaborado anualmente e enviado ao Conselho de Saúde e ao sistema **SARGSUS** (Sistema de Apoio ao Relatório de Gestão do SUS), conforme determinam a **Lei Complementar nº 141/2012** e a **Lei nº 8.142/90**.
+O RAG deve ser elaborado anualmente e enviado ao Conselho de Saúde e ao sistema **DIGISUS** (Sistema de Apoio ao Relatório de Gestão do SUS), conforme determinam a **Lei Complementar nº 141/2012** e a **Lei nº 8.142/90**.
 
 ### Relatório Detalhado do Quadrimestre Anterior (RDQA)
 
