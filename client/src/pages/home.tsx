@@ -324,11 +324,11 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-3 sm:gap-5">
-              <img src={semusOfficialLogoPath} alt="SEMUS Varginha — Secretaria Municipal de Saúde" className="h-12 w-36 object-contain" />
               <img src={prefeituraLogoPath} alt="Prefeitura Municipal de Varginha" className="h-16 w-28 rounded object-cover object-center mix-blend-multiply" />
               <div className="rounded-md bg-[#075c73] px-2 py-1.5">
                 <img src={cuidaMaisLogoPath} alt="Cuida Mais Varginha" className="h-8 w-auto object-contain" />
               </div>
+              <img src={semusOfficialLogoPath} alt="SEMUS Varginha — Secretaria Municipal de Saúde" className="h-12 w-36 object-contain" />
             </div>
           </div>
         </Card>
