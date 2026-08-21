@@ -92,21 +92,21 @@ const directiveIcons: Record<string, typeof Stethoscope> = {
 };
 
 const directiveColors: Record<string, string> = {
-  "atencao-basica": "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
-  "media-alta-complexidade": "bg-teal-600/10 text-teal-800 dark:text-teal-300",
-  "assistencia-farmaceutica": "bg-lime-600/10 text-lime-800 dark:text-lime-300",
-  "vigilancia-saude": "bg-green-600/10 text-green-800 dark:text-green-300",
-  "administracao-geral": "bg-emerald-800/10 text-emerald-950 dark:text-emerald-200",
-  "vigilancia-sanitaria": "bg-teal-800/10 text-teal-950 dark:text-teal-200",
+  "atencao-basica": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
+  "media-alta-complexidade": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
+  "assistencia-farmaceutica": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
+  "vigilancia-saude": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
+  "administracao-geral": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
+  "vigilancia-sanitaria": "bg-[#004552]/10 text-[#004552] dark:text-[#63c8d3]",
 };
 
 const directiveIconBg: Record<string, string> = {
-  "atencao-basica": "bg-emerald-700",
-  "media-alta-complexidade": "bg-teal-700",
-  "assistencia-farmaceutica": "bg-lime-700",
-  "vigilancia-saude": "bg-green-700",
-  "administracao-geral": "bg-emerald-900",
-  "vigilancia-sanitaria": "bg-teal-900",
+  "atencao-basica": "bg-[#004552]",
+  "media-alta-complexidade": "bg-[#004552]",
+  "assistencia-farmaceutica": "bg-[#004552]",
+  "vigilancia-saude": "bg-[#004552]",
+  "administracao-geral": "bg-[#004552]",
+  "vigilancia-sanitaria": "bg-[#004552]",
 };
 
 const objectiveIcons = [
@@ -359,7 +359,7 @@ export default function Home() {
   return (
     <>
       <div className="mx-auto max-w-6xl px-3 sm:px-4 py-4 sm:py-8">
-        <Card className="mb-5 overflow-hidden border-primary/15 bg-gradient-to-r from-primary/5 via-background to-emerald-500/5">
+        <Card className="mb-5 overflow-hidden border-primary/15 bg-gradient-to-r from-primary/5 via-background to-[#004552]/5">
           <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
