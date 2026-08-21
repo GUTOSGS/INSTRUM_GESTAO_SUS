@@ -47,6 +47,13 @@ export const accounts = pgTable("accounts", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const documentLinks = pgTable("document_links", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  pmsUrl: text("pms_url").notNull().default(""),
+  pas2026Url: text("pas_2026_url").notNull().default(""),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const permissions = pgTable("permissions", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   accountId: integer("account_id").notNull().references(() => accounts.id),
@@ -152,6 +159,17 @@ export const upsertEntrySchema = z.object({
 
 export const MAX_OBJECTIVE_NOTES_LENGTH = 10000;
 
+export const documentLinksSchema = z.object({
+  pmsUrl: z.string().trim().max(2000).refine(
+    (value) => !value || /^https?:\/\//i.test(value),
+    "Informe um link válido iniciado por http:// ou https://."
+  ),
+  pas2026Url: z.string().trim().max(2000).refine(
+    (value) => !value || /^https?:\/\//i.test(value),
+    "Informe um link válido iniciado por http:// ou https://."
+  ),
+});
+
 export const loginSchema = z.object({
   username: z.string().min(1),
   password: z.string().min(1),
@@ -188,3 +206,5 @@ export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type GoalResultUpdate = z.infer<typeof goalResultUpdateSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type DocumentLinksInput = z.infer<typeof documentLinksSchema>;
+export type DocumentLink = typeof documentLinks.$inferSelect;

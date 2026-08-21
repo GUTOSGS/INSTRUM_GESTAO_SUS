@@ -4,6 +4,7 @@ import {
   directives,
   objectives,
   accounts,
+  documentLinks,
   permissions,
   entries,
   auditLog,
@@ -13,6 +14,8 @@ import {
   type Directive,
   type Objective,
   type Account,
+  type DocumentLink,
+  type DocumentLinksInput,
   type Permission,
   type Entry,
   type UpsertEntry,
@@ -70,6 +73,8 @@ export interface IStorage {
   updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
   getAllAccounts(): Promise<Array<{ id: number; username: string; role: string; mustChangePassword: number }>>;
   resetAccountPassword(accountId: number, passwordHash: string): Promise<void>;
+  getDocumentLinks(): Promise<Pick<DocumentLink, "pmsUrl" | "pas2026Url">>;
+  upsertDocumentLinks(data: DocumentLinksInput): Promise<DocumentLink>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -368,6 +373,31 @@ export class DatabaseStorage implements IStorage {
         updatedAt: new Date(),
       })
       .where(eq(accounts.id, accountId));
+  }
+
+  async getDocumentLinks() {
+    const [links] = await db.select().from(documentLinks).limit(1);
+    return links
+      ? { pmsUrl: links.pmsUrl, pas2026Url: links.pas2026Url }
+      : { pmsUrl: "", pas2026Url: "" };
+  }
+
+  async upsertDocumentLinks(data: DocumentLinksInput) {
+    const [existing] = await db.select().from(documentLinks).limit(1);
+    if (existing) {
+      const [updated] = await db
+        .update(documentLinks)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(documentLinks.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const [created] = await db
+      .insert(documentLinks)
+      .values({ ...data, updatedAt: new Date() })
+      .returning();
+    return created;
   }
 }
 

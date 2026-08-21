@@ -51,9 +51,12 @@ import {
   Landmark,
   Megaphone,
   BookOpenCheck,
+  ExternalLink,
+  FileText,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
+import AdminDocumentLinksPanel from "./admin-document-links";
 import { Introducao } from "@/components/introducao";
 import prefeituraLogoPath from "@assets/PREF_VARGINHA_1787275606725.jpeg";
 import cuidaMaisLogoPath from "@assets/CUIDA_MAIS_VARG_1787275606725.png";
@@ -72,6 +75,11 @@ interface DirectiveWithObjectives {
   name: string;
   slug: string;
   objectives: ObjectiveWithPerm[];
+}
+
+interface OfficialDocumentLinks {
+  pmsUrl: string;
+  pas2026Url: string;
 }
 
 const directiveIcons: Record<string, typeof Stethoscope> = {
@@ -128,6 +136,9 @@ export default function Home() {
   });
   const { data: pas2027Tree, isLoading: pas2027Loading } = useQuery<DirectiveWithObjectives[]>({
     queryKey: ["/api/pas-2027/directives"],
+  });
+  const { data: documentLinks } = useQuery<OfficialDocumentLinks>({
+    queryKey: ["/api/document-links"],
   });
 
   const activeTree = activeCycle === "pas2026" ? pas2026Tree : activeCycle === "pas2027" ? pas2027Tree : tree;
@@ -368,6 +379,40 @@ export default function Home() {
             </div>
           </div>
         </Card>
+        <Card className="mb-5 border-primary/20 bg-primary/5 p-4 sm:p-5" data-testid="card-official-documents">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                <FileText className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-semibold">Documentos oficiais</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Consulte o Plano Municipal de Saúde e a Programação Anual de Saúde vigentes.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {documentLinks?.pmsUrl && (
+                <Button size="sm" variant="outline" asChild data-testid="link-pms-2026-2029">
+                  <a href={documentLinks.pmsUrl} target="_blank" rel="noreferrer">
+                    PMS 2026–2029 <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                  </a>
+                </Button>
+              )}
+              {documentLinks?.pas2026Url && (
+                <Button size="sm" asChild data-testid="link-pas-2026">
+                  <a href={documentLinks.pas2026Url} target="_blank" rel="noreferrer">
+                    PAS 2026 <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                  </a>
+                </Button>
+              )}
+              {!documentLinks?.pmsUrl && !documentLinks?.pas2026Url && (
+                <span className="self-center text-sm text-muted-foreground">Links em atualização.</span>
+              )}
+            </div>
+          </div>
+        </Card>
         <div className="mb-5 sm:mb-8">
           <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
             <ClipboardList className="h-5 w-5 sm:h-7 sm:w-7 text-primary shrink-0" />
@@ -406,6 +451,9 @@ export default function Home() {
                   <SelectItem value="usuarios">
                     Usuários
                   </SelectItem>
+                  <SelectItem value="documentos">
+                    Documentos
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -422,6 +470,9 @@ export default function Home() {
                   <TabsTrigger value="usuarios" data-testid="tab-usuarios">
                     <Users className="h-4 w-4 mr-1" /> Usuários
                   </TabsTrigger>
+                  <TabsTrigger value="documentos" data-testid="tab-documentos">
+                    <FileText className="h-4 w-4 mr-1" /> Documentos
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -429,6 +480,7 @@ export default function Home() {
             {activeTab === "objetivos" && objectivesContent}
             {activeTab === "exportacoes" && <AdminExportPanel />}
             {activeTab === "usuarios" && <AdminUsersPanel />}
+            {activeTab === "documentos" && <AdminDocumentLinksPanel />}
           </>
         ) : (
           objectivesContent

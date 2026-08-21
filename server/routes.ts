@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { goalResultUpdateSchema, loginSchema, changePasswordSchema, MAX_OBJECTIVE_NOTES_LENGTH } from "@shared/schema";
+import { goalResultUpdateSchema, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -190,6 +190,31 @@ export async function registerRoutes(
     });
 
     return res.json({ ok: true });
+  });
+
+  app.get("/api/document-links", async (_req, res) => {
+    return res.json(await storage.getDocumentLinks());
+  });
+
+  app.put("/api/admin/document-links", async (req, res) => {
+    if (!req.session.accountId) {
+      return res.status(401).json({ message: "Não autenticado." });
+    }
+    const account = await storage.getAccountById(req.session.accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso negado." });
+    }
+    const parsed = documentLinksSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: parsed.error.issues[0]?.message || "Links inválidos." });
+    }
+
+    const links = await storage.upsertDocumentLinks(parsed.data);
+    await storage.createAuditLog({
+      accountId: account.id,
+      action: "UPDATE_OFFICIAL_DOCUMENT_LINKS",
+    });
+    return res.json({ pmsUrl: links.pmsUrl, pas2026Url: links.pas2026Url });
   });
 
   app.get("/api/directives", async (req, res) => {
