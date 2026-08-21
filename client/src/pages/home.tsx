@@ -31,6 +31,26 @@ import {
   FileDown,
   SearchIcon,
   Users,
+  ShieldCheck,
+  HeartPulse,
+  Brain,
+  Activity,
+  Ambulance,
+  HeartHandshake,
+  ClipboardCheck,
+  FileHeart,
+  Cross,
+  Hospital,
+  Syringe,
+  HandHeart,
+  Microscope,
+  Leaf,
+  Accessibility,
+  BadgePlus,
+  ChartNoAxesCombined,
+  Landmark,
+  Megaphone,
+  BookOpenCheck,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
@@ -60,24 +80,33 @@ const directiveIcons: Record<string, typeof Stethoscope> = {
   "assistencia-farmaceutica": Pill,
   "vigilancia-saude": Search,
   "administracao-geral": Settings2,
+  "vigilancia-sanitaria": ShieldCheck,
 };
 
 const directiveColors: Record<string, string> = {
-  "atencao-basica": "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-  "media-alta-complexidade": "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-  "assistencia-farmaceutica":
-    "bg-purple-500/10 text-purple-700 dark:text-purple-400",
-  "vigilancia-saude": "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  "administracao-geral": "bg-rose-500/10 text-rose-700 dark:text-rose-400",
+  "atencao-basica": "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+  "media-alta-complexidade": "bg-teal-600/10 text-teal-800 dark:text-teal-300",
+  "assistencia-farmaceutica": "bg-lime-600/10 text-lime-800 dark:text-lime-300",
+  "vigilancia-saude": "bg-green-600/10 text-green-800 dark:text-green-300",
+  "administracao-geral": "bg-emerald-800/10 text-emerald-950 dark:text-emerald-200",
+  "vigilancia-sanitaria": "bg-teal-800/10 text-teal-950 dark:text-teal-200",
 };
 
 const directiveIconBg: Record<string, string> = {
-  "atencao-basica": "bg-emerald-500",
-  "media-alta-complexidade": "bg-blue-500",
-  "assistencia-farmaceutica": "bg-purple-500",
-  "vigilancia-saude": "bg-amber-500",
-  "administracao-geral": "bg-rose-500",
+  "atencao-basica": "bg-emerald-700",
+  "media-alta-complexidade": "bg-teal-700",
+  "assistencia-farmaceutica": "bg-lime-700",
+  "vigilancia-saude": "bg-green-700",
+  "administracao-geral": "bg-emerald-900",
+  "vigilancia-sanitaria": "bg-teal-900",
 };
+
+const objectiveIcons = [
+  HeartPulse, Brain, Activity, Ambulance, HeartHandshake, ClipboardCheck,
+  FileHeart, Cross, Hospital, Search, Syringe, HandHeart, Microscope,
+  Leaf, Accessibility, BadgePlus, ChartNoAxesCombined, Landmark, Megaphone,
+  BookOpenCheck,
+];
 
 export default function Home() {
   const { user, isAdmin } = useAuth();
@@ -268,14 +297,20 @@ export default function Home() {
             </div>
 
             <div className="grid gap-2 sm:gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {directive.objectives.map((obj) => (
+              {directive.objectives.map((obj) => {
+                const ObjectiveIcon = objectiveIcons[obj.id % objectiveIcons.length];
+
+                return (
                 <Card
                   key={obj.id}
-                  className="group cursor-pointer hover-elevate p-3 sm:p-4 transition-colors active:bg-muted/50"
+                  className="group cursor-pointer border-border/80 p-3 sm:p-4 transition-all hover:border-primary/40 hover:shadow-md active:bg-muted/50"
                   onClick={() => handleObjectiveClick(obj)}
                   data-testid={`card-objective-${obj.id}`}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${colorClasses}`}>
+                      <ObjectiveIcon className="h-4 w-4" />
+                    </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <Badge
@@ -301,7 +336,8 @@ export default function Home() {
                     <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           </section>
         );
