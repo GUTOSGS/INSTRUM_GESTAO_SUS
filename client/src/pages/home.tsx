@@ -37,6 +37,7 @@ import AdminUsersPanel from "./admin-users";
 import { Introducao } from "@/components/introducao";
 import prefeituraLogoPath from "@assets/PREF_VARGINHA_1787275606725.jpeg";
 import cuidaMaisLogoPath from "@assets/CUIDA_MAIS_VARG_1787275606725.png";
+import semusOfficialLogoPath from "@assets/LOGO-OFICIAL-COLORIDA-004455FF_1787275790014.png";
 
 interface ObjectiveWithPerm {
   id: number;
@@ -323,6 +324,7 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center gap-3 sm:gap-5">
+              <img src={semusOfficialLogoPath} alt="SEMUS Varginha — Secretaria Municipal de Saúde" className="h-12 w-36 object-contain" />
               <img src={prefeituraLogoPath} alt="Prefeitura Municipal de Varginha" className="h-16 w-28 rounded object-cover object-center mix-blend-multiply" />
               <div className="rounded-md bg-[#075c73] px-2 py-1.5">
                 <img src={cuidaMaisLogoPath} alt="Cuida Mais Varginha" className="h-8 w-auto object-contain" />
