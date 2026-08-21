@@ -36,29 +36,25 @@ Ambos os instrumentos alimentam o **DIGISUS Gestor** e devem manter consistênci
 
 ---
 
-## No nosso caso (RAG 2025)
+## No nosso caso
 
-Estamos no processo de fechamento do **RAG 2025** e precisamos preencher os **resultados apurados** para cada meta de cada objetivo.
+O sistema está organizado por **ciclos de planejamento**, preservando o histórico e destacando o trabalho que está em curso.
 
-As metas podem ser atingidas nos períodos quadrimestrais (Q1, Q2, Q3) e o **consolidado anual** é registrado no **RAG**.
+### Ciclo 2021–2025 — RDQAs e RAG
 
-### Períodos de referência
+Esta área reúne o acompanhamento e a consolidação do ciclo anterior. Nela, os resultados dos objetivos podem ser consultados por quadrimestre e pelo Relatório Anual de Gestão (RAG).
 
-| Sigla | Período |
-|-------|---------|
-| **Q1 (RDQA 1)** | Janeiro a Abril de 2025 |
-| **Q2 (RDQA 2)** | Maio a Setembro de 2025 |
-| **Q3 (RDQA 3)** | Outubro a Dezembro de 2025 |
-| **RAG** | Consolidado anual |
+### Ciclo 2026–2029 — foco atual
 
-### Prazo importante
+O foco atual da SEMUS é o Plano de Saúde 2026–2029 e suas Programações Anuais de Saúde. As abas **PAS 2026** e **PAS 2027** reúnem as metas de cada ano para acompanhamento pelas chefias responsáveis.
 
-O Relatório Anual de Gestão deve ser apresentado ao **Conselho de Saúde até 30 de março**.
+Cada chefia deve registrar o resultado apurado para as metas sob sua responsabilidade nos períodos:
 
-### Legenda dos períodos no sistema
+| Sigla | Referência no sistema |
+|-------|------------------------|
+| **Q1** | 1º quadrimestre |
+| **Q2** | 2º quadrimestre |
+| **Q3** | 3º quadrimestre |
 
-- **Q1** — 1º quadrimestre (RDQA 1)
-- **Q2** — 2º quadrimestre (RDQA 2)
-- **Q3** — 3º quadrimestre (RDQA 3)
-- **RAG** — Relatório Anual de Gestão (consolidado)
+Os registros permitem o monitoramento contínuo das metas, apoiam a tomada de decisão e mantêm o histórico necessário para a prestação de contas e o controle social.
 `;

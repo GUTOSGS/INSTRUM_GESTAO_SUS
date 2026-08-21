@@ -35,6 +35,8 @@ import {
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
 import { Introducao } from "@/components/introducao";
+import prefeituraLogoPath from "@assets/PREF_VARGINHA_1787275606725.jpeg";
+import cuidaMaisLogoPath from "@assets/CUIDA_MAIS_VARG_1787275606725.png";
 
 interface ObjectiveWithPerm {
   id: number;
@@ -85,7 +87,8 @@ export default function Home() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("objetivos");
-  const [activeCycle, setActiveCycle] = useState<"rdqa" | "pas2026" | "pas2027">("rdqa");
+  const [activeCycle, setActiveCycle] = useState<"rdqa" | "pas2026" | "pas2027">("pas2026");
+  const planningCycle = activeCycle === "rdqa" ? "2021-2025" : "2026-2029";
 
   const { data: tree, isLoading } = useQuery<DirectiveWithObjectives[]>({
     queryKey: ["/api/directives"],
@@ -152,31 +155,66 @@ export default function Home() {
 
   const objectivesContent = (
     <div className="space-y-6 sm:space-y-8">
-      <Tabs value={activeCycle} onValueChange={(value) => setActiveCycle(value as "rdqa" | "pas2026" | "pas2027")}>
-        <TabsList className="grid w-full max-w-2xl grid-cols-3 h-auto p-1">
-          <TabsTrigger value="rdqa" className="min-h-12 text-left whitespace-normal">
+      <Tabs
+        value={planningCycle}
+        onValueChange={(value) =>
+          setActiveCycle(
+            value === "2021-2025"
+              ? "rdqa"
+              : activeCycle === "pas2027"
+                ? "pas2027"
+                : "pas2026"
+          )
+        }
+      >
+        <TabsList className="grid w-full max-w-2xl grid-cols-2 h-auto p-1">
+          <TabsTrigger value="2021-2025" className="min-h-12 text-left whitespace-normal" data-testid="tab-cycle-2021-2025">
             <span>
-              <span className="block font-medium">RDQAs e RAG</span>
-              <span className="block text-[10px] text-muted-foreground">Ciclo anual de acompanhamento</span>
+              <span className="block font-medium">Ciclo 2021–2025</span>
+              <span className="block text-[10px] text-muted-foreground">Histórico de planejamento</span>
             </span>
           </TabsTrigger>
-          <TabsTrigger value="pas2026" className="min-h-12 text-left whitespace-normal" data-testid="tab-pas-2026">
+          <TabsTrigger value="2026-2029" className="min-h-12 text-left whitespace-normal" data-testid="tab-cycle-2026-2029">
             <span>
-              <span className="block font-medium">PAS 2026</span>
-              <span className="block text-[10px] text-muted-foreground">Plano de Saúde 2026–2029</span>
-            </span>
-          </TabsTrigger>
-          <TabsTrigger value="pas2027" className="min-h-12 text-left whitespace-normal" data-testid="tab-pas-2027">
-            <span>
-              <span className="block font-medium">PAS 2027</span>
-              <span className="block text-[10px] text-muted-foreground">Plano de Saúde 2026–2029</span>
+              <span className="block font-medium">Ciclo 2026–2029</span>
+              <span className="block text-[10px] text-muted-foreground">Foco atual da SEMUS</span>
             </span>
           </TabsTrigger>
         </TabsList>
+        {planningCycle === "2021-2025" ? (
+          <div className="mt-3 flex items-center gap-2 rounded-lg border bg-muted/30 p-2">
+            <span className="px-2 text-xs font-medium text-muted-foreground">Subpasta</span>
+            <Button size="sm" variant="secondary" onClick={() => setActiveCycle("rdqa")} data-testid="tab-rdqa-rag">
+              RDQAs e RAG
+            </Button>
+          </div>
+        ) : (
+          <Tabs value={activeCycle} onValueChange={(value) => setActiveCycle(value as "pas2026" | "pas2027")} className="mt-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 p-2">
+              <span className="px-2 text-xs font-semibold text-primary">Subpastas do foco atual</span>
+              <TabsList className="h-9">
+                <TabsTrigger value="pas2026" className="gap-1 font-semibold" data-testid="tab-pas-2026">
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className="flex items-center gap-1">PAS 2026 <Badge className="h-4 px-1 text-[9px]">Foco atual</Badge></span>
+                    <span className="text-[10px] font-normal text-muted-foreground">(RDQA 1, 2, 3 E RAG)</span>
+                  </span>
+                </TabsTrigger>
+                <TabsTrigger value="pas2027" data-testid="tab-pas-2027">
+                  <span className="flex flex-col items-start leading-tight">
+                    <span>PAS 2027</span>
+                    <span className="text-[10px] font-normal text-muted-foreground">(RDQA 1, 2, 3 E RAG)</span>
+                  </span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+          </Tabs>
+        )}
       </Tabs>
       {activeCycle !== "rdqa" && (
         <Card className="p-3 sm:p-4 border-primary/20 bg-primary/5">
-          <p className="text-sm font-semibold">Ciclo de planejamento: Plano de Saúde 2026–2029</p>
+          <p className="text-sm font-semibold">
+            {activeCycle === "pas2026" ? "PAS 2026 — foco atual do ciclo 2026–2029" : "Ciclo de planejamento: Plano de Saúde 2026–2029"}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
             Esta programação anual detalha as metas de {activeCycle === "pas2026" ? "2026" : "2027"}. Cada chefia registra os resultados por meta em Q1, Q2 e Q3.
           </p>
@@ -273,6 +311,25 @@ export default function Home() {
   return (
     <>
       <div className="mx-auto max-w-6xl px-3 sm:px-4 py-4 sm:py-8">
+        <Card className="mb-5 overflow-hidden border-primary/15 bg-gradient-to-r from-primary/5 via-background to-emerald-500/5">
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <ClipboardList className="h-6 w-6" />
+              </div>
+              <div>
+                <p className="text-lg font-bold leading-tight">SEMUS</p>
+                <p className="text-xs text-muted-foreground">Secretaria Municipal de Saúde de Varginha</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 sm:gap-5">
+              <img src={prefeituraLogoPath} alt="Prefeitura Municipal de Varginha" className="h-16 w-28 rounded object-cover object-center mix-blend-multiply" />
+              <div className="rounded-md bg-[#075c73] px-2 py-1.5">
+                <img src={cuidaMaisLogoPath} alt="Cuida Mais Varginha" className="h-8 w-auto object-contain" />
+              </div>
+            </div>
+          </div>
+        </Card>
         <div className="mb-5 sm:mb-8">
           <div className="flex items-center gap-2 sm:gap-3 mb-1 sm:mb-2">
             <ClipboardList className="h-5 w-5 sm:h-7 sm:w-7 text-primary shrink-0" />
@@ -280,16 +337,16 @@ export default function Home() {
               className="text-lg sm:text-2xl font-bold"
               data-testid="text-page-title"
             >
-              {activeCycle === "rdqa" ? "RDQAs e RAG" : "Programação Anual de Saúde"}
+              {activeCycle === "rdqa" ? "Ciclo 2021–2025" : "Ciclo 2026–2029"}
             </h2>
             <Badge variant="secondary" className="shrink-0">
-              {activeCycle === "rdqa" ? "2025" : activeCycle === "pas2026" ? "PAS 2026" : "PAS 2027"}
+              {activeCycle === "rdqa" ? "RDQAs e RAG" : activeCycle === "pas2026" ? "PAS 2026 · Foco atual" : "PAS 2027"}
             </Badge>
           </div>
           <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
             {activeCycle !== "rdqa"
               ? `Acesse uma diretriz para acompanhar a meta anual de ${activeCycle === "pas2026" ? "2026" : "2027"} e registrar resultados por período (Q1, Q2 e Q3).`
-              : "Selecione um objetivo para visualizar ou preencher os resultados por período (Q1, Q2, Q3, RAG)."}
+              : "Consulte o histórico do ciclo anterior por meio dos relatórios RDQAs e RAG."}
             {!user && " Faça login para editar os resultados."}
           </p>
         </div>

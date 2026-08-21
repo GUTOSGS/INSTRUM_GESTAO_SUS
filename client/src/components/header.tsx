@@ -44,7 +44,7 @@ export function Header() {
                 SEMUS
               </h1>
               <span className="text-[10px] sm:text-xs text-muted-foreground leading-tight truncate">
-                {pasYear ? `PAS ${pasYear}` : "RDQAs e RAG"}
+                {pasYear ? `PAS ${pasYear}` : "Ciclos de planejamento"}
               </span>
             </div>
           </div>
