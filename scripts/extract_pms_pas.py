@@ -28,6 +28,10 @@ CODE = re.compile(r"^\d+(?:\.\d+)+$")
 # Restrict this to one or two digits so date ranges such as "2026–2029"
 # are always kept as part of the action text.
 ACTION_ITEM = re.compile(r"^\s*(?:[1-9]|[1-9]\d)\s*[.\-–]\s*")
+ACTION_MARKER = re.compile(r"(?:^|\s)(?:[1-9]|[1-9]\d)\s*[.\-–]\s+\S")
+ANNUAL_VALUE_SEQUENCE = re.compile(
+    r"(?:^|\s)[><≥≤=]*\d+(?:[.,]\d+)?%?\s+[><≥≤=]*\d+(?:[.,]\d+)?%?(?:$|\s)"
+)
 DIRECTIVE = re.compile(r"DIRETRIZ\s+N[º°]?\s*(\d+)", re.IGNORECASE)
 OBJECTIVE = re.compile(r"OBJETIVO\s+N[º°]?\s*(\d+)", re.IGNORECASE)
 HEADER_WORDS = (
@@ -91,6 +95,7 @@ def clean(value: str | None) -> str:
     text = re.sub(r"(\d)\s+%", r"\1%", text)
     text = re.sub(r"baseline\+(\d)\s+(\d+%)", r"baseline+\1\2", text)
     text = re.sub(r"baseline\+(\d)\s+(\d+ p\.p\.)", r"baseline+\1\2", text)
+    text = re.sub(r"baseline\+(\d+)\s*,\s*(\d+)", r"baseline+\1,\2", text)
     return text
 
 
@@ -177,28 +182,30 @@ def merge_continuation(
     # has its own action or monitoring indicator, it is an independent
     # monitoring record and must not be appended to the prior action. Keep the
     # shared goal context, but use the continuation's specific values.
-    has_own_measurement = (
-        # Twelve-column PMS tables have no action column: a new populated
-        # indicator/value tuple is the only reliable record boundary. In the
-        # wider tables, cells can wrap independently across visual rows, so
-        # only an explicit action enumerator may create a new record.
+    measurement_fields = (
+        "baselineValue",
+        "planTarget",
+        "target2026",
+        "target2027",
+    )
+    has_own_measurement = any(continuation[field] for field in measurement_fields)
+    is_distinct_indicator = (
         len(values) == 12
         and bool(continuation["indicator"])
-        and any(
-            continuation[field]
-            for field in (
-                "baselineValue",
-                "planTarget",
-                "target2026",
-                "target2027",
-            )
-        )
+        and bool(re.match(r"^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ%]", continuation["indicator"]))
     )
-    if ACTION_ITEM.match(continuation["actions"]) or has_own_measurement:
-        expanded = empty_row()
-        expanded["code"] = previous["code"]
-        expanded["description"] = previous["description"]
-        expanded["sector"] = previous["sector"]
+    is_distinct_action = (
+        bool(continuation["actions"])
+        and bool(continuation["indicator"])
+        and has_own_measurement
+        and bool(re.match(r"^[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ]", continuation["actions"]))
+        and previous["actions"].endswith((".", "!", "?"))
+    )
+    if ACTION_ITEM.match(continuation["actions"]) or is_distinct_action or is_distinct_indicator:
+        # Start from the preceding row so a second indicator shown on its own
+        # visual line inherits the shared target values. Any values explicitly
+        # present in the continuation replace that inherited context.
+        expanded = previous.copy()
         for field, value in continuation.items():
             if field == "code":
                 continue
@@ -206,10 +213,24 @@ def merge_continuation(
                 expanded[field] = value
         return expanded
 
+    text_fields = {
+        "description",
+        "actions",
+        "indicator",
+        "sector",
+        "baselineUnit",
+        "targetUnit",
+    }
     for field, value in continuation.items():
         if field == "code" or not value:
             continue
-        previous[field] = f"{previous[field]} {value}".strip()
+        if field in text_fields:
+            previous[field] = f"{previous[field]} {value}".strip()
+        else:
+            # Numeric/year/annual-target cells can appear only in the final
+            # visual line of a wrapped record. Replacing them avoids turning
+            # a fragmented table row into values such as "1 100%".
+            previous[field] = value
     return None
 
 
@@ -316,6 +337,18 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
                 "0.00", "2025", "Número", "1.00", "Número", "1.00", "1.00"),
         ],
         (5, 2): [
+            row("5.2.2", "Manter o Sistema de Reconhecimento Geográfico (SISLOC) atualizado.",
+                "Base de dados do SISLOC atualizada anualmente.", "Número de atualizações",
+                "1", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.2.2", "Manter o Sistema de Reconhecimento Geográfico (SISLOC) atualizado.",
+                "Registrar no SISLOC o quantitativo de imóveis por tipo.", "Número de atualizações",
+                "1", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.2.2", "Manter o Sistema de Reconhecimento Geográfico (SISLOC) atualizado.",
+                "Registrar no SISLOC o quantitativo de pessoas por domicílio.", "Número de atualizações",
+                "1", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.2.2", "Manter o Sistema de Reconhecimento Geográfico (SISLOC) atualizado.",
+                "Registrar no SISLOC o quantitativo de cães e gatos.", "Número de atualizações",
+                "1", "2025", "Número", "4", "Número", "1", "1"),
             row("5.2.5", "Ampliação do quadro de funcionários do setor",
                 "Nomear 1 (um) agente fiscal para compor o quadro de funcionários da Vigilância Ambiental.",
                 "Agentes contratados", "0.00", "2025", "Número", "1", "Número", "1", "0"),
@@ -362,8 +395,56 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
                 "80", "Porcentagem", "50%", "60%"),
             row("5.2.9", "Aquisição de caminhão para apoiar as ações realizadas pela VA",
                 "Adquirir caminhão", "Número", "0", "2021", "Número", "1", "Número", "1", "0"),
+            row("5.2.6", "Manter parcerias intersetoriais para o combate ao Aedes",
+                "Manter a continuidade das parcerias com os setores de Posturas, Obras, Meio Ambiente, Agricultura e Educação para a execução de ações de combate ao vetor.",
+                "% de parcerias mantidas", "100%", "2025", "Porcentagem", "100", "Porcentagem", "100%", "100%"),
+            row("5.2.6", "Manter parcerias intersetoriais para o combate ao Aedes",
+                "Buscar parcerias com setores privados, tornando-os participantes das ações de controle das arboviroses.",
+                "Parcerias estabelecidas (relatórios quadrimestrais)", "12", "2025", "Número", "12", "Número", "3", "3"),
         ],
         (5, 1): [
+            row("5.1.1", "Investigar e encerrar oportunamente os casos notificados no SINAN",
+                "Encerrar os casos notificados de doenças transmissíveis e agravos não transmissíveis em até 60 dias.",
+                "% de casos encerrados", "80%", "2025", "Porcentagem", "80%", "Porcentagem", "70%", "75%"),
+            row("5.1.1", "Investigar e encerrar oportunamente os casos notificados no SINAN",
+                "Investigar e encerrar surtos de DDA e DTA em até 60 dias.",
+                "% de casos encerrados", "80%", "2025", "Porcentagem", "80%", "Porcentagem", "70%", "75%"),
+            row("5.1.1", "Investigar e encerrar oportunamente os casos notificados no SINAN",
+                "Investigar e encerrar surtos de doenças transmissíveis e agravos inusitados em até 60 dias.",
+                "% de casos encerrados", "80%", "2025", "Porcentagem", "80%", "Porcentagem", "70%", "75%"),
+            row("5.1.2", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar os enfermeiros da Atenção Primária, dos núcleos hospitalares (NHE), da UPA, do Pronto Atendimento e do NAMI em ações de vigilância epidemiológica e na atualização das portarias que estabelecem as doenças e os agravos de notificação compulsória.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.2", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar as coordenações das UBS, do NHE, da UPA e do Pronto-Socorro sobre arboviroses.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.2", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar as coordenações das UBS, do NHE, da UPA, do Pronto-Socorro e do NAMI sobre sífilis adquirida, sífilis em gestantes e sífilis congênita.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.3", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar as coordenações das UBS, do NHE, da UPA, do Pronto-Socorro e do NAMI sobre sintomáticos respiratórios e tuberculose.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.3", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar médicos da atenção primária sobre manejo clínico e acompanhamento de casos de hanseníase.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.3", "Viabilizar a educação permanente para os serviços de saúde",
+                "Capacitar as coordenações das UBS, do NHE, da UPA, do Pronto-Socorro e do NAMI sobre violências.",
+                "Número de capacitações realizadas (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.4", "Manter ativa a Vigilância Laboratorial das Doenças de Notificação Compulsória",
+                "Coletar amostras biológicas para diagnóstico de doenças exantemáticas para encerramento por critério laboratorial.",
+                "% de amostras coletadas", "70%", "2025", "Porcentagem", "90%", "Porcentagem", "80%", "85%"),
+            row("5.1.4", "Manter ativa a Vigilância Laboratorial das Doenças de Notificação Compulsória",
+                "Coletar amostras em casos de surto de DDA.",
+                "% de coletas realizadas", "60%", "2025", "Porcentagem", "90%", "Porcentagem", "70%", "80%"),
+            row("5.1.4", "Manter ativa a Vigilância Laboratorial das Doenças de Notificação Compulsória",
+                "Coletar amostras em casos de surto suspeito de DTA (bromatológica).",
+                "% de coletas realizadas", "50%", "2025", "Porcentagem", "80%", "Porcentagem", "50%", "60%"),
+            row("5.1.4", "Manter ativa a Vigilância Laboratorial das Doenças de Notificação Compulsória",
+                "Monitorar diariamente o gerenciador de amostras laboratoriais quanto à liberação de laudos para o encerramento de casos.",
+                "% laudos monitorados quanto à liberação", "100%", "2025", "Porcentagem", "100%", "Porcentagem", "100%", "100%"),
+            row("5.1.4", "Manter ativa a Vigilância Laboratorial das Doenças de Notificação Compulsória",
+                "Coletar amostras para pesquisa de vírus respiratórios em surtos em ILPIs e pré-escolas.",
+                "% de coletas realizadas", "70%", "2024", "Porcentagem", "90%", "Porcentagem", "80%", "85%"),
             row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
                 "Realizar encerramento de óbitos no SIM em até 60 dias após a ocorrência.",
                 "% de casos encerrados no SIM", "70%", "2025", "Porcentagem", "90%", "Porcentagem", "70%", "80%"),
@@ -416,8 +497,77 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
             row("5.1.24", "Manter e ampliar as ações de vacinação extramuros com a utilização do Vacimóvel",
                 "Ampliar o número de ações realizadas mensalmente.",
                 "Número de ações realizadas mensalmente", "20", "2025", "Número", "80", "Número", "20", "20"),
+            row("5.1.10", "Implementar ações de combate às arboviroses urbanas transmitidas pelo Aedes",
+                "Elaborar Plano Municipal de Contingência.", "Número", "01", "2025", "Número", "1", "Número", "1", "1"),
+            row("5.1.10", "Implementar ações de combate às arboviroses urbanas transmitidas pelo Aedes",
+                "Aumentar o diagnóstico das arboviroses pela metodologia de PCR em período não epidêmico.",
+                "% de coletas realizadas", "10%", "2025", "Porcentagem", "50%", "Porcentagem", "20%", "30%"),
+            row("5.1.10", "Implementar ações de combate às arboviroses urbanas transmitidas pelo Aedes",
+                "Digitar e encerrar casos no SINAN em até 60 dias.",
+                "% de fichas digitadas e encerradas", "80%", "2024", "Porcentagem", "90%", "Porcentagem", "80%", "85%"),
+            row("5.1.10", "Implementar ações de combate às arboviroses urbanas transmitidas pelo Aedes",
+                "Elaborar e divulgar boletim de arboviroses.", "Número", "6", "2025", "Número", "8", "Número", "8", "8"),
+            row("5.1.11", "Implementar ações de controle e monitoramento dos casos de hanseníase",
+                "Avaliar contatos de casos de hanseníase.", "% de contatos de casos de hanseníase",
+                "70%", "2025", "Percentual", "85%", "Percentual", "70%", "75%"),
+            row("5.1.11", "Implementar ações de controle e monitoramento dos casos de hanseníase",
+                "Divulgar informações acerca dos sinais e sintomas da hanseníase nas comunidades.",
+                "Ações de divulgação (anual)", "0", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.1.11", "Implementar ações de controle e monitoramento dos casos de hanseníase",
+                "Realizar dose supervisionada de casos de hanseníase.",
+                "% de casos com realização de dose supervisionada", "90", "2021", "Porcentagem", "100", "Porcentagem", "90", "100"),
+            row("5.1.11", "Implementar ações de controle e monitoramento dos casos de hanseníase",
+                "Realizar Boletim de casos de hanseníase.", "Número", "00", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.12", "Realizar ações referentes ao Programa Vigiagua",
+                "Realizar coleta e análise da água mediante ocorrência de surto de DDA ou DTA.",
+                "Percentual de coletas realizadas", "70%", "2024", "Porcentagem", "95%", "Porcentagem", "70%", "80%"),
+            row("5.1.12", "Realizar ações referentes ao Programa Vigiagua",
+                "Realizar análise do residual de agente desinfetante na água para consumo humano (cloro, turbidez e coliformes).",
+                "% de conformidade com o SISAGUA", "75%", "2025", "Porcentagem", "80%", "Porcentagem", "75%", "78%"),
+            row("5.1.12", "Realizar ações referentes ao Programa Vigiagua",
+                "Realizar atividade educativa sobre a potabilidade da água para consumo da população rural.",
+                "Número", "00", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.12", "Realizar ações referentes ao Programa Vigiagua",
+                "Realizar atividade educativa com os ACS sobre doenças de veiculação hídrica.",
+                "Número", "00", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.14", "Realizar campanhas de vacinação humana.",
+                "Realizar as campanhas de vacinação e as ações de rotina, com garantia de logística e insumos.",
+                "% de campanhas realizadas", "100", "2025", "Porcentagem", "100", "Porcentagem", "100", "100"),
+            row("5.1.14", "Realizar campanhas de vacinação humana.",
+                "Gerar os relatórios de doses aplicadas.", "Relatórios gerados (quadrimestrais)",
+                "0", "2025", "Número", "12", "Número", "3", "3"),
+            row("5.1.15", "Alcançar as metas das campanhas de vacinação e das ações de rotina realizadas conforme o Programa Nacional de Imunizações (PNI).",
+                "Monitorar a cobertura vacinal, com ênfase na prevenção e no controle das doenças imunopreveníveis, considerando todas as vacinas do calendário básico e visando atingir a cobertura determinada pelo Ministério da Saúde.",
+                "Relatórios de monitoramento gerados (quadrimestrais)", "0", "2025", "Número", "12", "Número", "3", "3"),
+            row("5.1.15", "Alcançar as metas das campanhas de vacinação e das ações de rotina realizadas conforme o Programa Nacional de Imunizações (PNI).",
+                "Busca ativa de faltosos.", "Relatório de busca de faltosos (quadrimestrais)",
+                "0", "2025", "Número", "12", "Número", "3", "3"),
         ],
         (5, 3): [
+            row("5.3.5", "Investigar e monitorar a incidência de acidentes de trabalho",
+                "Mapear e analisar o perfil de morbimortalidade relacionada aos acidentes de trabalho, a partir dos registros no SINAN.",
+                "Emissão de relatório semestral", "2", "2025", "Número", "8", "Número", "2", "2"),
+            row("5.3.5", "Investigar e monitorar a incidência de acidentes de trabalho",
+                "Instituir e manter cadastro atualizado das empresas que tiveram acidentes de trabalho graves notificados no SINAN, classificadas segundo as diversas atividades econômicas, com indicação dos fatores de risco que possam ser gerados para os trabalhadores e para o contingente populacional direta ou indiretamente exposto.",
+                "Emissão de relatório semestral", "2", "2025", "Número", "8", "Número", "2", "2"),
+            row("5.3.6", "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+                "Realizar, no mínimo, 1 (uma) capacitação por ano nas Unidades de Pronto Atendimento, nos hospitais e nos serviços de emergência (SAMU e Corpo de Bombeiros).",
+                "Registro das capacitações", "1", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.3.6", "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+                "Monitorar semestralmente as notificações no SINAN.",
+                "Emissão de relatório semestral", "2", "2025", "Número", "8", "Número", "2", "2"),
+            row("5.3.3", "Manter as ações de vigilância em saúde do trabalhador integradas às ações de Vigilância Sanitária",
+                "Elaborar cronograma anual de inspeções em conjunto com a VISA, considerando os indicadores de acidentes de trabalho registrados no SINAN.",
+                "Cronograma elaborado", "1", "2025", "Número", "4", "Número", "1", "1"),
+            row("5.3.3", "Manter as ações de vigilância em saúde do trabalhador integradas às ações de Vigilância Sanitária",
+                "Realizar, no mínimo, 12 inspeções sanitárias por ano para avaliar as medidas de prevenção e promoção da saúde do trabalhador.",
+                "Registro em Relatório Técnico", "12", "2025", "Número", "48", "Número", "12", "12"),
+            row("5.3.4", "Investigar denúncias e surtos de doenças ou agravos relacionados ao ambiente e aos processos de trabalho",
+                "Investigar 100% das denúncias e dos surtos relacionados ao ambiente e aos processos de trabalho.",
+                "Registros dos Relatórios Técnicos", "100%", "2025", "Percentual", "100%", "Percentual", "100%", "100%"),
+            row("5.3.4", "Investigar denúncias e surtos de doenças ou agravos relacionados ao ambiente e aos processos de trabalho",
+                "Desenvolver ações conjuntas com o MPT para apuração das responsabilidades e recomendação das medidas necessárias à promoção da saúde dos trabalhadores.",
+                "Registro das ações", "1", "2025", "Número", "4", "Número", "1", "1"),
             row("5.3.2", "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)",
                 "Ofertar, no mínimo, 1 (uma) ação integrada e interinstitucional de capacitação por semestre.",
                 "Registro em ata da capacitação", "2", "2025", "Número", "8", "Número", "2", "2"),
@@ -539,6 +689,24 @@ DESCRIPTION_REPAIRS = {
     "5.4.6": "Nomear coordenador para o setor de zoonoses.",
 }
 
+MINIMUM_MONITORING_ROWS = {
+    "3.6.1": 3,  # Hospital Bom Pastor
+    "4.1.7": 4,  # Assistência Farmacêutica
+    "5.1.1": 3,  # Vigilância Epidemiológica
+    "5.2.2": 4,  # Vigilância Ambiental
+    "5.3.2": 3,  # Saúde do Trabalhador
+    "6.1.3": 3,  # Vigilância Sanitária
+    # The primary-care quality matrix uses visual continuation rows rather
+    # than repeated goal codes. These counts make a future grouped indicator
+    # a validation error, independently of its wording.
+    "2.1.25": 5,
+    "2.1.26": 7,
+    "2.1.27": 6,
+    "2.1.28": 4,
+    "2.1.29": 4,
+    "2.1.30": 4,
+}
+
 UPA_ACTION_STAGES = {
     "3.5.1": ["Cadastro no NOTIVISA atualizado", "Notificações constantes no sistema", "Ações realizadas (relatórios quadrimestrais)"],
     "3.5.2": ["Gestão de riscos implantada", "Pulseira adquirida e implantada", "Ações realizadas (relatórios quadrimestrais)", "% de eventos adversos investigados", "Manter visitas frequentes à beira do leito"],
@@ -656,7 +824,7 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
         rows[:] = [
             row
             for row in rows
-            if row["code"] not in {"3.5.5", "5.1.13"}
+            if row["code"] not in {"3.5.5", "5.1.9", "5.1.13"}
             and (row["actions"] or row["indicator"])
         ]
         expanded_rows: list[dict[str, str]] = []
@@ -680,7 +848,54 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
         rows[:] = expanded_rows
     for rows in grouped.values():
         rows.sort(key=goal_sort_key)
+    validate_grouped_rows(grouped)
     return grouped
+
+
+def validate_grouped_rows(
+    grouped: OrderedDict[tuple[int, int], list[dict[str, str]]],
+) -> None:
+    """Fail fast when source cells would silently collapse monitoring records."""
+    all_rows = [row for rows in grouped.values() for row in rows]
+    problems: list[str] = []
+    rows_by_code: dict[str, list[dict[str, str]]] = {}
+    for row in all_rows:
+        label = row["code"]
+        rows_by_code.setdefault(label, []).append(row)
+        if not row["indicator"]:
+            problems.append(f"{label}: indicador ausente")
+        if ACTION_MARKER.search(row["actions"]):
+            problems.append(f"{label}: ações numeradas foram concatenadas")
+        for field in ("target2026", "target2027"):
+            if ANNUAL_VALUE_SEQUENCE.search(row[field]):
+                problems.append(f"{label}: {field} contém valores anuais concatenados")
+        if ANNUAL_VALUE_SEQUENCE.search(row["baselineYear"]):
+            problems.append(f"{label}: ano-base contém valores concatenados")
+
+    for code, rows in rows_by_code.items():
+        has_annual_target = any(
+            row["target2026"] or row["target2027"]
+            for row in rows
+        )
+        for row in rows:
+            if (
+                has_annual_target
+                and row["actions"]
+                and row["indicator"]
+                and not row["target2026"]
+                and not row["target2027"]
+            ):
+                problems.append(f"{code}: linha de monitoramento truncada sem metas anuais")
+
+    for code, minimum in MINIMUM_MONITORING_ROWS.items():
+        if len(rows_by_code.get(code, [])) < minimum:
+            problems.append(
+                f"{code}: esperadas ao menos {minimum} linhas de monitoramento, "
+                f"encontradas {len(rows_by_code.get(code, []))}"
+            )
+
+    if problems:
+        raise ValueError("PMS extraction validation failed:\n- " + "\n- ".join(problems))
 
 
 def build_dataset(year: int, grouped: OrderedDict[tuple[int, int], list[dict[str, str]]]) -> list[dict[str, object]]:
