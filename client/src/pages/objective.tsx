@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -357,29 +357,7 @@ export default function ObjectivePage() {
     markNotesDirty(value);
   };
 
-  const groupedTemplates = useMemo(() => {
-    if (!goalsData?.templates) return [];
-    const groups: {
-      metaNo: string;
-      metaDescription: string;
-      items: GoalTemplate[];
-    }[] = [];
-    let current: (typeof groups)[0] | null = null;
-
-    for (const tmpl of goalsData.templates) {
-      if (!current || current.metaNo !== (tmpl.metaNo || "")) {
-        current = {
-          metaNo: tmpl.metaNo || "",
-          metaDescription: tmpl.metaDescription || "",
-          items: [tmpl],
-        };
-        groups.push(current);
-      } else {
-        current.items.push(tmpl);
-      }
-    }
-    return groups;
-  }, [goalsData?.templates]);
+  const templates = goalsData?.templates ?? [];
 
   if (!objective && !goalsLoading) {
     return (
@@ -399,7 +377,7 @@ export default function ObjectivePage() {
   const statusInfo = OBJ_STATUS_LABELS[objStatus] || OBJ_STATUS_LABELS.DRAFT;
   const StatusIcon = statusInfo.icon;
 
-  const mobileGoalCard = (tmpl: GoalTemplate, showMetaHeader: boolean, metaDescription: string) => {
+  const mobileGoalCard = (tmpl: GoalTemplate) => {
     const vals = goalFormData[tmpl.id.toString()] || {};
 
     return (
@@ -408,9 +386,9 @@ export default function ObjectivePage() {
         className="p-3 sm:p-4"
         data-testid={`card-goal-${tmpl.id}`}
       >
-        {showMetaHeader && metaDescription && (
+        {tmpl.metaDescription && (
           <p className="font-medium text-xs text-primary mb-2">
-            {metaDescription}
+            {tmpl.metaDescription}
           </p>
         )}
         {tmpl.actions && (
@@ -536,10 +514,8 @@ export default function ObjectivePage() {
           </tr>
         </thead>
         <tbody>
-          {groupedTemplates.map((group) =>
-            group.items.map((tmpl, idx) => {
+          {templates.map((tmpl) => {
               const vals = goalFormData[tmpl.id.toString()] || {};
-              const showMetaHeader = idx === 0 && group.metaDescription;
               return (
                 <TooltipProvider key={tmpl.id}>
                   <tr
@@ -547,12 +523,12 @@ export default function ObjectivePage() {
                     data-testid={`row-goal-${tmpl.id}`}
                   >
                     <td className="px-3 py-2 text-muted-foreground align-top">
-                      {idx === 0 ? group.metaNo : ""}
+                      {tmpl.metaNo}
                     </td>
                     <td className="px-3 py-2 align-top">
-                      {showMetaHeader && (
+                      {tmpl.metaDescription && (
                         <p className="font-medium text-xs text-primary mb-1">
-                          {group.metaDescription}
+                          {tmpl.metaDescription}
                         </p>
                       )}
                       {tmpl.actions && (
@@ -628,8 +604,7 @@ export default function ObjectivePage() {
                   </tr>
                 </TooltipProvider>
               );
-            })
-          )}
+            })}
         </tbody>
       </table>
     </div>
@@ -872,11 +847,7 @@ export default function ObjectivePage() {
 
             {isMobile ? (
               <div className="space-y-3" data-testid="goals-mobile-cards">
-                {groupedTemplates.map((group) =>
-                  group.items.map((tmpl, idx) =>
-                    mobileGoalCard(tmpl, idx === 0, group.metaDescription)
-                  )
-                )}
+                {templates.map((tmpl) => mobileGoalCard(tmpl))}
               </div>
             ) : (
               desktopGoalsTable

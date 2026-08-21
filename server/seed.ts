@@ -1,7 +1,7 @@
 import { db } from "./db";
-import { directives, objectives, accounts, permissions, goalTemplates } from "@shared/schema";
+import { directives, objectives, accounts, permissions, goalTemplates, goalResults } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import { readFileSync, existsSync } from "fs";
 import path from "path";
 
@@ -297,15 +297,6 @@ async function seedPas(year: 2026 | 2027) {
     return;
   }
 
-  const existing = await db
-    .select()
-    .from(directives)
-    .where(eq(directives.cycle, cycle));
-  if (existing.length > 0) {
-    console.log(`Seed PAS: PAS ${year} already populated, skipping.`);
-    return;
-  }
-
   const source = JSON.parse(readFileSync(pasPath, "utf-8")) as Array<{
     directive: string;
     directiveSlug: string;
@@ -327,41 +318,284 @@ async function seedPas(year: 2026 | 2027) {
     }>;
   }>;
 
+  const existingDirectives = await db
+    .select()
+    .from(directives)
+    .where(eq(directives.cycle, cycle));
+  const normalized = (value: string | null) => (value || "").replace(/\s+/g, " ").trim();
+  const legacyCodeAliases: Record<string, string[]> = {
+    "1.1.9": ["1.1.91.1.10"],
+  };
+  const retiredLegacyCodes = new Set(["3.5.5", "6.1.8"]);
+
+  // Preflight every existing PAS objective before changing any directive,
+  // objective, or template. A result-bearing legacy row that cannot be
+  // identified unambiguously aborts the whole synchronization untouched.
+  const existingObjectiveIds = existingDirectives.length
+    ? await db
+        .select()
+        .from(objectives)
+        .where(
+          inArray(
+            objectives.directiveId,
+            existingDirectives.map((directive) => directive.id)
+          )
+        )
+    : [];
+  const preflightFailures: string[] = [];
+  for (const section of source) {
+    const directive = existingDirectives.find(
+      (item) => item.slug === `pas-${year}-${section.directiveSlug}`
+    );
+    const objective = directive
+      ? existingObjectiveIds.find(
+          (item) =>
+            item.directiveId === directive.id &&
+            item.code === section.objectiveCode
+        )
+      : undefined;
+    if (!objective) continue;
+
+    const templates = await db
+      .select()
+      .from(goalTemplates)
+      .where(
+        and(
+          eq(goalTemplates.objectiveId, objective.id),
+          eq(goalTemplates.year, year)
+        )
+      );
+    if (!templates.length) continue;
+    const resultTemplateIds = new Set(
+      (
+        await db
+          .select({ goalTemplateId: goalResults.goalTemplateId })
+          .from(goalResults)
+          .where(
+            and(
+              inArray(
+                goalResults.goalTemplateId,
+                templates.map((template) => template.id)
+              ),
+              eq(goalResults.year, year)
+            )
+          )
+      ).map((result) => result.goalTemplateId)
+    );
+    const sourceCodeCounts = new Map<string, number>();
+    for (const row of section.rows) {
+      sourceCodeCounts.set(row.code, (sourceCodeCounts.get(row.code) || 0) + 1);
+    }
+    const resultTemplateMappings = new Map<number, number>();
+    for (const template of templates.filter((item) => resultTemplateIds.has(item.id))) {
+      const matchingRowIndexes: number[] = [];
+      section.rows.forEach((row, rowIndex) => {
+        const acceptedCodes = new Set([
+          row.code,
+          ...(legacyCodeAliases[row.code] || []),
+        ]);
+        if (!template.metaNo || !acceptedCodes.has(template.metaNo)) return;
+        if (sourceCodeCounts.get(row.code) === 1) {
+          matchingRowIndexes.push(rowIndex);
+          return;
+        }
+        const rowAction = normalized(row.actions);
+        const templateAction = normalized(template.actions);
+        const isMatch = rowAction || templateAction
+          ? rowAction === templateAction
+          : (
+          normalized(template.metaDescription) === normalized(row.description) &&
+          normalized(template.monitoringIndicator) === normalized(row.indicator)
+        );
+        if (isMatch) matchingRowIndexes.push(rowIndex);
+      });
+      if (matchingRowIndexes.length !== 1) {
+        preflightFailures.push(`${section.objective}: ${template.metaNo ?? "sem código"}`);
+      } else {
+        const rowIndex = matchingRowIndexes[0];
+        const alreadyMappedTemplateId = resultTemplateMappings.get(rowIndex);
+        if (alreadyMappedTemplateId) {
+          preflightFailures.push(
+            `${section.objective}: duas metas antigas para ${section.rows[rowIndex].code}`
+          );
+        } else {
+          resultTemplateMappings.set(rowIndex, template.id);
+        }
+      }
+    }
+  }
+  if (preflightFailures.length > 0) {
+    console.warn(
+      `Seed PAS ${year}: resultados sem correspondência inequívoca serão preservados em metas arquivadas (${preflightFailures.join(", ")}).`
+    );
+  }
   const directiveMap = new Map<string, number>();
   const objectiveMap = new Map<string, number>();
   for (const section of source) {
     let directiveId = directiveMap.get(section.directiveSlug);
     if (!directiveId) {
-      const [created] = await db
-        .insert(directives)
-        .values({
-          name: section.directive,
-          slug: `pas-${year}-${section.directiveSlug}`,
-          cycle,
-        })
-        .returning();
-      directiveId = created.id;
+      const slug = `pas-${year}-${section.directiveSlug}`;
+      const existingDirective = existingDirectives.find((directive) => directive.slug === slug);
+      if (existingDirective) {
+        directiveId = existingDirective.id;
+        await db
+          .update(directives)
+          .set({ name: section.directive })
+          .where(eq(directives.id, directiveId));
+      } else {
+        const [created] = await db
+          .insert(directives)
+          .values({ name: section.directive, slug, cycle })
+          .returning();
+        directiveId = created.id;
+      }
       directiveMap.set(section.directiveSlug, directiveId);
     }
 
     const objectiveKey = `${section.directiveSlug}:${section.objectiveCode}`;
-    const [objective] = await db
-      .insert(objectives)
-      .values({
-        directiveId,
-        code: section.objectiveCode,
-        name: section.objective,
-        slug: `pas-${year}-${section.directiveSlug}-${section.objectiveCode.toLowerCase()}`,
-        orderNum: Number(section.objectiveCode.replace("OBJ", "")),
-      })
-      .returning();
+    const [existingObjective] = await db
+      .select()
+      .from(objectives)
+      .where(
+        and(
+          eq(objectives.directiveId, directiveId),
+          eq(objectives.code, section.objectiveCode)
+        )
+      );
+    const objectiveData = {
+      name: section.objective,
+      slug: `pas-${year}-${section.directiveSlug}-${section.objectiveCode.toLowerCase()}`,
+      orderNum: Number(section.objectiveCode.replace("OBJ", "")),
+    };
+    const objective = existingObjective
+      ? (
+          await db
+            .update(objectives)
+            .set(objectiveData)
+            .where(eq(objectives.id, existingObjective.id))
+            .returning()
+        )[0]
+      : (
+          await db
+            .insert(objectives)
+            .values({ directiveId, code: section.objectiveCode, ...objectiveData })
+            .returning()
+        )[0];
     objectiveMap.set(objectiveKey, objective.id);
 
+    const existingTemplates = await db
+      .select()
+      .from(goalTemplates)
+      .where(
+        and(
+          eq(goalTemplates.objectiveId, objective.id),
+          eq(goalTemplates.year, year)
+        )
+      );
+    const existingResultTemplateIds = new Set(
+      existingTemplates.length
+        ? (
+            await db
+              .select({ goalTemplateId: goalResults.goalTemplateId })
+              .from(goalResults)
+              .where(
+                and(
+                  inArray(
+                    goalResults.goalTemplateId,
+                    existingTemplates.map((template) => template.id)
+                  ),
+                  eq(goalResults.year, year)
+                )
+              )
+          ).map((result) => result.goalTemplateId)
+        : []
+    );
+
+    const sourceCodeCounts = new Map<string, number>();
+    for (const row of section.rows) {
+      sourceCodeCounts.set(row.code, (sourceCodeCounts.get(row.code) || 0) + 1);
+    }
+    const usedTemplateIds = new Set<number>();
+    const matchPlans = section.rows.map((row) => {
+      const rowAction = normalized(row.actions);
+      const acceptedCodes = new Set([row.code, ...(legacyCodeAliases[row.code] || [])]);
+      const candidates = existingTemplates.filter(
+        (template) =>
+          !usedTemplateIds.has(template.id) &&
+          !!template.metaNo &&
+          acceptedCodes.has(template.metaNo)
+      );
+      const exactMatch = candidates.find((template) => {
+        const templateAction = normalized(template.actions);
+        if (rowAction || templateAction) {
+          return rowAction === templateAction;
+        }
+        return (
+          normalized(template.metaDescription) === normalized(row.description) &&
+          normalized(template.monitoringIndicator) === normalized(row.indicator)
+        );
+      });
+      let matchedTemplate = exactMatch;
+
+      // A unique PMS code is a stable identity even if editorial text was
+      // corrected by the source document. Repeated codes must match their
+      // individual action instead and never share a result arbitrarily.
+      if (!matchedTemplate && sourceCodeCounts.get(row.code) === 1) {
+        const candidatesWithResults = candidates.filter((template) =>
+          existingResultTemplateIds.has(template.id)
+        );
+        if (candidatesWithResults.length === 1) {
+          matchedTemplate = candidatesWithResults[0];
+        } else if (candidatesWithResults.length === 0) {
+          matchedTemplate = candidates.find((template) => template.orderNum > 0) ?? candidates[0];
+        }
+      }
+      if (matchedTemplate) usedTemplateIds.add(matchedTemplate.id);
+      return { row, matchedTemplate };
+    });
+
+    const unmatchedTemplatesWithResults = existingTemplates.filter(
+      (template) =>
+        existingResultTemplateIds.has(template.id) && !usedTemplateIds.has(template.id)
+    );
+    if (unmatchedTemplatesWithResults.length > 0) {
+      const retired = unmatchedTemplatesWithResults.filter((template) =>
+        retiredLegacyCodes.has(template.metaNo || "")
+      );
+      const needsReview = unmatchedTemplatesWithResults.filter(
+        (template) => !retiredLegacyCodes.has(template.metaNo || "")
+      );
+      if (retired.length > 0) {
+        console.warn(
+          `Seed PAS ${year}: ${retired.map((template) => template.metaNo).join(", ")} não possui equivalente no PMS e foi arquivada com seus resultados históricos preservados.`
+        );
+      }
+      if (needsReview.length > 0) {
+        console.warn(
+          `Seed PAS ${year}: ${needsReview.length} meta(s) com resultado não tiveram associação inequívoca em ${section.objective}; os registros foram arquivados para revisão, sem excluir resultados.`
+        );
+      }
+    }
+    const additions = matchPlans.filter((plan) => !plan.matchedTemplate).length;
+    const archived = existingTemplates.filter(
+      (template) => !usedTemplateIds.has(template.id)
+    ).length;
+    console.log(
+      `Seed PAS ${year}: ${section.objective} — ${matchPlans.length} source, ${additions} new, ${archived} archived.`
+    );
+
+    // Move every existing template out of the incoming order range first.
+    // This permits reordering while preserving IDs (and linked result records).
+    for (const template of existingTemplates) {
+      await db
+        .update(goalTemplates)
+        .set({ orderNum: -template.id })
+        .where(eq(goalTemplates.id, template.id));
+    }
+
     for (let index = 0; index < section.rows.length; index++) {
-      const row = section.rows[index];
-      await db.insert(goalTemplates).values({
-        objectiveId: objective.id,
-        year,
+      const { row, matchedTemplate } = matchPlans[index];
+      const templateData = {
         orderNum: index + 1,
         metaNo: row.code,
         metaDescription: row.description,
@@ -376,7 +610,19 @@ async function seedPas(year: 2026 | 2027) {
         baselineUnit: row.baselineUnit || null,
         annualTarget2026: row.target2026 || null,
         annualTarget2027: row.target2027 || null,
-      });
+      };
+      if (matchedTemplate) {
+        await db
+          .update(goalTemplates)
+          .set(templateData)
+          .where(eq(goalTemplates.id, matchedTemplate.id));
+      } else {
+        await db.insert(goalTemplates).values({
+          objectiveId: objective.id,
+          year,
+          ...templateData,
+        });
+      }
     }
   }
 
@@ -392,7 +638,18 @@ async function seedPas(year: 2026 | 2027) {
     for (const objectiveCode of accountMapping.objectiveCodes) {
       const objectiveId = objectiveMap.get(`${accountMapping.directiveSlug}:${objectiveCode}`);
       if (objectiveId) {
-        await db.insert(permissions).values({ accountId: account.id, objectiveId });
+        const [existingPermission] = await db
+          .select()
+          .from(permissions)
+          .where(
+            and(
+              eq(permissions.accountId, account.id),
+              eq(permissions.objectiveId, objectiveId)
+            )
+          );
+        if (!existingPermission) {
+          await db.insert(permissions).values({ accountId: account.id, objectiveId });
+        }
       }
     }
   }
@@ -400,10 +657,21 @@ async function seedPas(year: 2026 | 2027) {
   const sanitationAccount = allAccounts.find((account) => account.username === "semus_vs5");
   const sanitationObjective = objectiveMap.get("vigilancia-sanitaria:OBJ1");
   if (sanitationAccount && sanitationObjective) {
-    await db.insert(permissions).values({
-      accountId: sanitationAccount.id,
-      objectiveId: sanitationObjective,
-    });
+    const [existingPermission] = await db
+      .select()
+      .from(permissions)
+      .where(
+        and(
+          eq(permissions.accountId, sanitationAccount.id),
+          eq(permissions.objectiveId, sanitationObjective)
+        )
+      );
+    if (!existingPermission) {
+      await db.insert(permissions).values({
+        accountId: sanitationAccount.id,
+        objectiveId: sanitationObjective,
+      });
+    }
   }
-  console.log(`Seed PAS: inserted ${source.length} objectives for ${cycle}.`);
+  console.log(`Seed PAS: synchronized ${source.length} objectives for ${cycle}.`);
 }

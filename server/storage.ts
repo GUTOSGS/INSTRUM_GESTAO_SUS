@@ -1,4 +1,4 @@
-import { eq, and, asc, inArray } from "drizzle-orm";
+import { eq, and, asc, inArray, gte } from "drizzle-orm";
 import { db } from "./db";
 import {
   directives,
@@ -197,7 +197,8 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(goalTemplates.objectiveId, objectiveId),
-          eq(goalTemplates.year, year)
+          eq(goalTemplates.year, year),
+          gte(goalTemplates.orderNum, 0)
         )
       )
       .orderBy(asc(goalTemplates.orderNum));
@@ -324,7 +325,7 @@ export class DatabaseStorage implements IStorage {
     return db
       .select()
       .from(goalTemplates)
-      .where(eq(goalTemplates.year, year))
+      .where(and(eq(goalTemplates.year, year), gte(goalTemplates.orderNum, 0)))
       .orderBy(asc(goalTemplates.objectiveId), asc(goalTemplates.orderNum));
   }
 
