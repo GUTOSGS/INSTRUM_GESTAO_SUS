@@ -1,4 +1,4 @@
-"""Regression tests for PMS table extraction safeguards."""
+"""Regression tests for approved-plan PAS extraction safeguards."""
 
 from __future__ import annotations
 
@@ -16,31 +16,13 @@ extractor = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(extractor)
 
 
-def continuation(action: str, indicator: str, target_2026: str = "2") -> list[str]:
-    return [
-        "",
-        "",
-        action,
-        indicator,
-        "0",
-        "2025",
-        "Número",
-        "4",
-        "Número",
-        target_2026,
-        "3",
-        "4",
-        "5",
-    ]
-
-
-def prior_row() -> dict[str, str]:
+def valid_row() -> dict[str, str]:
     row = extractor.empty_row()
     row.update(
         code="9.9.1",
-        description="Meta compartilhada",
-        actions="Primeira ação",
-        indicator="Primeiro indicador",
+        description="Meta completa",
+        actions="",
+        indicator="Indicador completo",
         baselineValue="0",
         baselineYear="2025",
         baselineUnit="Número",
@@ -53,142 +35,83 @@ def prior_row() -> dict[str, str]:
 
 
 class PMSExtractionTests(unittest.TestCase):
-    def test_numbered_action_starts_a_new_monitoring_row(self) -> None:
-        previous = prior_row()
-
-        expanded = extractor.merge_continuation(
-            previous,
-            continuation("2 - Segunda ação", "Segundo indicador"),
-            False,
+    def test_numbered_monitoring_cell_is_marked_for_review(self) -> None:
+        row = valid_row()
+        row["indicator"] = (
+            "1-Contratar sistema 2 - Treinar as equipes "
+            "3–Implantar o prontuário"
         )
 
-        self.assertIsNotNone(expanded)
-        assert expanded is not None
-        self.assertEqual(previous["actions"], "Primeira ação")
-        self.assertEqual(expanded["actions"], "2 - Segunda ação")
-        self.assertEqual(expanded["indicator"], "Segundo indicador")
-        self.assertEqual(expanded["target2026"], "2")
-
-    def test_visual_action_line_starts_a_new_monitoring_row(self) -> None:
-        previous = prior_row()
-        previous["actions"] = "Primeira ação completa."
-
-        expanded = extractor.merge_continuation(
-            previous,
-            continuation("Outra ação em linha visual própria", "Outro indicador"),
-            False,
+        self.assertTrue(extractor.has_explicit_action_list(row))
+        self.assertIn(
+            "não separa ação e indicador",
+            extractor.review_entry(row)["reason"],
         )
 
-        self.assertIsNotNone(expanded)
-        assert expanded is not None
-        self.assertEqual(previous["indicator"], "Primeiro indicador")
-        self.assertEqual(expanded["actions"], "Outra ação em linha visual própria")
-        self.assertEqual(expanded["indicator"], "Outro indicador")
+    def test_visual_continuation_only_extends_its_source_columns(self) -> None:
+        row = valid_row()
+        row["description"] = "Ampliar o hospital"
+        row["indicator"] = "Construir nova ala"
 
-    def test_visual_text_continuation_is_merged_into_the_same_row(self) -> None:
-        previous = prior_row()
-        previous["actions"] = "Registrar as doses no"
-        previous["indicator"] = "% de doses registradas no"
-
-        expanded = extractor.merge_continuation(
-            previous,
-            continuation("sistema em tempo real.", "PEC/SI-PNI", "100%"),
-            False,
+        extractor.merge_continuation(
+            row,
+            ["", "", "com novos leitos", "e equipar a unidade", "", ""],
+            1,
         )
 
-        self.assertIsNone(expanded)
-        self.assertEqual(previous["actions"], "Registrar as doses no sistema em tempo real.")
-        self.assertEqual(previous["indicator"], "% de doses registradas no PEC/SI-PNI")
-        self.assertEqual(previous["target2026"], "100%")
-
-    def test_visual_indicator_line_in_a_twelve_column_table_starts_a_new_row(self) -> None:
-        previous = prior_row()
-        previous["actions"] = ""
-        previous["indicator"] = "Primeiro indicador"
-        values = [
-            "",
-            "",
-            "Segundo indicador visual",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-        ]
-
-        expanded = extractor.merge_continuation(previous, values, False)
-
-        self.assertIsNotNone(expanded)
-        assert expanded is not None
-        self.assertEqual(previous["indicator"], "Primeiro indicador")
-        self.assertEqual(expanded["indicator"], "Segundo indicador visual")
-        self.assertEqual(expanded["target2026"], "1")
-
-    def test_year_range_is_not_treated_as_an_action_number(self) -> None:
-        action = "Atualizar o PMS 2026–2029 com relatórios anuais."
-
-        self.assertIsNone(extractor.ACTION_ITEM.match(action))
-        self.assertEqual(extractor.strip_action_identifier(action), action)
-        self.assertIn("2026–2029", extractor.clean(action))
+        self.assertEqual(row["description"], "Ampliar o hospital com novos leitos")
+        self.assertEqual(row["indicator"], "Construir nova ala e equipar a unidade")
+        self.assertEqual(row["target2026"], "1")
 
     def test_validator_rejects_concatenated_annual_values(self) -> None:
-        row = prior_row()
+        row = valid_row()
         row["target2026"] = "50% 80%"
-        grouped = OrderedDict({(1, 1): [row]})
 
-        with self.assertRaisesRegex(
-            ValueError,
-            "valores anuais concatenados",
-        ):
-            extractor.validate_grouped_rows(grouped)
+        with self.assertRaisesRegex(ValueError, "valores concatenados"):
+            extractor.validate_grouped_rows(OrderedDict({(1, 1): [row]}))
 
-    def test_validator_rejects_truncated_row_when_a_sibling_has_targets(self) -> None:
-        truncated = prior_row()
-        truncated["target2026"] = ""
-        truncated["target2027"] = ""
-        complete = prior_row()
-        grouped = OrderedDict({(1, 1): [truncated, complete]})
+    def test_validator_rejects_incomplete_measurement(self) -> None:
+        row = valid_row()
+        row["target2027"] = ""
 
-        with self.assertRaisesRegex(
-            ValueError,
-            "linha de monitoramento truncada sem metas anuais",
-        ):
-            extractor.validate_grouped_rows(grouped)
+        with self.assertRaisesRegex(ValueError, "meta anual de 2027 ausente"):
+            extractor.validate_grouped_rows(OrderedDict({(1, 1): [row]}))
 
-    def test_official_sections_remain_separated_and_seed_files_match(self) -> None:
-        grouped = extractor.extract()
-        rows_by_code: dict[str, list[dict[str, str]]] = {}
-        for rows in grouped.values():
-            for row in rows:
-                rows_by_code.setdefault(row["code"], []).append(row)
+    def test_approved_plan_data_matches_generated_files(self) -> None:
+        grouped, pending = extractor.extract_with_review()
+        self.assertEqual(len(pending), 84)
+        self.assertTrue(any(item["code"] == "3.6.1" for item in pending))
 
-        for code, minimum in extractor.MINIMUM_MONITORING_ROWS.items():
-            self.assertGreaterEqual(len(rows_by_code.get(code, [])), minimum, code)
+        rows = [row for section in grouped.values() for row in section]
+        self.assertEqual(len(rows), 245)
+        self.assertTrue(all(row["description"] and row["indicator"] for row in rows))
+        self.assertTrue(
+            all(
+                row["target2026"] and row["target2027"]
+                for row in rows
+            )
+        )
 
-        expected_counts = {
-            "2.1.25": 5,
-            "2.1.26": 7,
-            "2.1.27": 6,
-            "2.1.28": 4,
-            "2.1.29": 4,
-            "2.1.30": 4,
-            "5.1.17": 1,
-            "5.1.20": 1,
-            "5.1.23": 1,
-            "5.3.5": 2,
-            "5.3.6": 2,
-        }
-        for code, count in expected_counts.items():
-            self.assertEqual(len(rows_by_code.get(code, [])), count, code)
-            for row in rows_by_code[code]:
-                self.assertTrue(row["description"], code)
-                self.assertTrue(row["indicator"], code)
-                self.assertTrue(row["target2026"], code)
-                self.assertTrue(row["target2027"], code)
+        upa_rows = [row for row in rows if row["code"].startswith("3.5.")]
+        self.assertEqual(len(upa_rows), 13)
+        self.assertTrue(all(not row["actions"] for row in upa_rows))
+        self.assertEqual(
+            next(row for row in upa_rows if row["code"] == "3.5.4")["indicator"],
+            "Contratação do Sistema através de processo licitatório ou parametrização do sistema da unidade",
+        )
+        forbidden_header_text = ("diretriz nº", "objetivo nº", "descrição da meta")
+        for row in rows:
+            searchable = " ".join(
+                (row["description"], row["actions"], row["indicator"])
+            ).lower()
+            self.assertFalse(
+                any(header in searchable for header in forbidden_header_text),
+                row["code"],
+            )
+            self.assertFalse(
+                extractor.ACTION_MARKER.search(row["indicator"]),
+                row["code"],
+            )
 
         for year, output in extractor.OUTPUTS.items():
             self.assertEqual(

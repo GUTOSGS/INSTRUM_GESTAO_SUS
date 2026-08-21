@@ -1,0 +1,509 @@
+{
+  "source": "attached_assets/plano_saude_2026_20260821091602_1787314754005.pdf",
+  "pendingReview": [
+    {
+      "code": "1.1.36",
+      "description": "Promover momentos de educação continuada e permanente aos profissionais da SEMUS",
+      "sourceMonitoringText": "1 - Implantar educação continuada para os profissionais e técnicos administrativos da SEMUS",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.37",
+      "description": "Manutenção da coresponsabilização das coordenações pela gestão financeira dos setores",
+      "sourceMonitoringText": "1 - Participação dos chefes de setores na construção da LOA. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.38",
+      "description": "Manter a estrutura administrativa do Conselho Municipal de Saúde",
+      "sourceMonitoringText": "1 - Destinar recursos para custeio do Conselho Municipal de Saúde. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.39",
+      "description": "Adequar a legislação do Conselho Municipal de Saúde de Varginha",
+      "sourceMonitoringText": "1 - Destinar recursos para custeio do Conselho Municipal de Saúde. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.40",
+      "description": "Proporcionar melhores condições de trabalho estabelecendo competências e complexidades",
+      "sourceMonitoringText": "1 - Instituir comissão para levantar as atribuições dos cargos e sua correlação com a estrutura administrativa existente, além da possibilidade de revisão do plano de cargos, carreiras e salários da saúde inclusive em relação a Fundação Hospitalar do Município de Varginha. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.41",
+      "description": "Buscar a independência administrativa da SEMUS, viabilizando processos mais céleres",
+      "sourceMonitoringText": "1 - confecionar análise de viabilidade de tranformar a SEMUS e unidade administrativa com setor jurídico e de suprimentos próprio. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.42",
+      "description": "Monitorar mensalmente o cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+      "sourceMonitoringText": "1 - Monitoramentos mensais das demandas judiciais cumpridas que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde. 3 Relatórios anuais.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.43",
+      "description": "Monitorar mensalmente os custos para cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde.",
+      "sourceMonitoringText": "1 - Monitoramentos mensais dos custos para cumprimento das demandas judiciais que compelem ao Município o fornecimento de medicamentos, insumos e procedimentos assistenciais da saúde. 3 relatórios anuais.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.44",
+      "description": "Estudar a melhor organização funcional da secretaria de saúde",
+      "sourceMonitoringText": "1 - Construir análise da organização funcional da SEMUS, com proposição organograma, quadro de servidores, funções. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.45",
+      "description": "Manter referência técnica com qualificação especializada para coordenar as atividades de gestão em saúde.",
+      "sourceMonitoringText": "1 - Buscar referências com qualificação ou prover a qualificação às referências técnicas. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.46",
+      "description": "Atualizar, monitorar e avaliar o cumprimento das metas pactuadas no Plano Municipal de Saúde 2026 - 2029.",
+      "sourceMonitoringText": "1 - Atualização, monitoramento e avaliação do cumprimento das metas pactuadas no Plano Municipal de Saúde 2026 - 2029. 3 relatórios anuais.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.47",
+      "description": "Elaborar o Plano Municipal de Saúde.",
+      "sourceMonitoringText": "1 - Criar comissão para elaboração. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.48",
+      "description": "Elaborar a Programação Anual de Saúde - PAS.",
+      "sourceMonitoringText": "1 - Criar comissão para elaboração. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.49",
+      "description": "Elaborar o Relatório Anual de Gestão - RAG.",
+      "sourceMonitoringText": "1 - Elaboração participativa com os setores. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.50",
+      "description": "Enviar o RAG ao Conselho Municipal de Saúde até o dia 30 de março de cada ano.",
+      "sourceMonitoringText": "1 - Confeccionar o RAG de forma antecipada. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.51",
+      "description": "Elaborar os Relatórios Detalhados do Quadrimestre Anterior – RDQA’s.",
+      "sourceMonitoringText": "1 - Elaboração participativa com os setores. 3 relatórios anuais.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.52",
+      "description": "Apresentar os RDQA&#39;s em audiência pública na Câmara Legislativa.",
+      "sourceMonitoringText": "1 - Articular na câmara a apresentação. 3 relatórios anuais",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.53",
+      "description": "Realizar reuniões periódicas com os coordenadores e referências técnicas dos setores da Secretaria Municipal de Saúde.",
+      "sourceMonitoringText": "1 - reuniões bimensais",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "1.1.54",
+      "description": "Elaborar a Lei Orçamentária Anual - LOA, junto aos coordenadores e técnicos da SMS.",
+      "sourceMonitoringText": "1 - Elaboração participativa com os setores. (0 = não; 1 = sim).",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "2.2.5",
+      "description": "Buscar parcerias para emendas parlamentares para equipar o CEO",
+      "sourceMonitoringText": "Número de emendas conseguidas",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "2.2.6",
+      "description": "Buscar parcerias para emendas parlamentares para equipar o CEO",
+      "sourceMonitoringText": "Número de emendas conseguidas",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "3.1.1",
+      "description": "Construir sede própria do CAPS Adulto, de acordo com as diretrizes normativas e RDCs, já adaptado para CAPS III.",
+      "sourceMonitoringText": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.1.2",
+      "description": "Construir sede própria do CAPS Álcool e Drogas de acordo com as diretrizes normativas e RDCs, já adaptado para CAPS ad III.",
+      "sourceMonitoringText": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.1.3",
+      "description": "Construir sede própria do CAPS Infantil de acordo com as diretrizes normativas e RDCs.",
+      "sourceMonitoringText": "% de recursos captados no período (valor referência R$ 1.200.000,00)",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.1.12",
+      "description": "Habilitação de duas equipes especializadas em saúde mental",
+      "sourceMonitoringText": "Implantação e habilitação das equipes especializadas de saúde mental",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "3.1.13",
+      "description": "Habilitação de duas equipes especializadas em saúde mental",
+      "sourceMonitoringText": "Implantação e habilitação das equipes especializadas de saúde mental",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "3.6.1",
+      "description": "Adequar os equipamentos para prover melhores condições de tratamento aos pacientes",
+      "sourceMonitoringText": "1 - Adquirir o 2° Acelerador Linear para radioterapia para ampliar o atendimento, inclusive com radiocirurgias 2 – Adquirir o tomógrafo com tecnologia de ponta para atender a demanda atual do serviço de oncologia, pacientes internados e atendidos no Pronto Atendimento e UPA 3 – Adquirir o Mamógrafo com função de biópsia e biópsia de microcalcificações, essencial para aprimorar o diagnóstico precoce e preciso do câncer de mama",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.2",
+      "description": "Adequar a estrutura física, arsenal de equipamentos e RH para prover melhores condições de trabalho e assistência aos pacientes",
+      "sourceMonitoringText": "1 - Ampliar mobiliar e equipar o Ambulatório de Oncologia (Recepções, consultórios e fachada do Hospital) 2 - Reestruturar o Pronto Atendimento, dotando-o de equipamentos de última geração e equipe de pessoal suficiente para atender, com qualidade, o crescimento da demanda. 3- Reformar e equipar o Centro Cirúrgico para atendimento da demanda atual 4 - Construir nova área para Central de Material Esterilizado – CME – compatível com a demanda atual 5 -Reformar e equipar o Centro de diagnósticos para melhor acolhimento e ampliação dos exames de diagnósticos ofertados à população 6 - Reformar o Posto de Internação Caridade e equipar/mobiliar todos os Postos de Internação e Corredores promovendo acolhimento, conforto e melhoria na assistência aos pacientes 7 – Reformar e equipar o CTI, conforme projeto já aprovado pela ANVISA. 8 – Substituir os equipamentos/mobiliário do Laboratório objetivando a otimização e agilidade dos atendimentos devido a obsolescência dos equipamentos existentes",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.3",
+      "description": "Ampliar estrutura para prover melhor ambiência e compatibilidade com a demanda atual",
+      "sourceMonitoringText": "1 - Construir um galpão para o setor de manutenção do Hospital objetivando comportar os servidores do setor e materiais para as reformas e manutenção predial 2 - Ampliar 10 leitos de CTI e 07 leitos de Enfermaria como Plano de Contingência objetivando atender a demanda de leitos de CTI para pacientes de pós operatório que necessitam de leitos de terapia intensiva e o atendimento de pacientes de quimioterapia que também dependem de leitos de Enfermaria para realização do tratamento oncológico 3 – Ampliar o Hospital Bom Pastor com mais 104 leitos de Enfermaria e 10 leitos de CTI, consequentemente todos os setores de apoio para atendimento da demanda futura",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.4",
+      "description": "Adequar a estrutura administrativa",
+      "sourceMonitoringText": "1 - Promover reforma administrativa, e operacional com finalidade de adequar o sistema à realidade exigida pela demanda",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.5",
+      "description": "Tornar o prédio mais acessível e facilitar o transporte dos pacientes e cargas entre os setores",
+      "sourceMonitoringText": "1 - Adquirir 2 (dois) elevadores de pessoas/carga, para atender o aumento do número de andares e de serviços que crescem a cada dia",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.6",
+      "description": "Unificar os imóveis locados para áreas administrativas para otimizar as rotinas de trabalho",
+      "sourceMonitoringText": "1 - Adquirir 2 (dois) elevadores de pessoas/carga, para atender o aumento do número de andares e de serviços que crescem a cada dia",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.7",
+      "description": "Expandir o Atendimento Oncológico de Alta Complexidade",
+      "sourceMonitoringText": "1 - Desenvolver todos os esforços para implementar o tratamento oncológico de crianças, evitando que tenham que buscar tal atendimento fora do Município, aumentando o sofrimento das famílias, especialmente as mais humildes",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "3.6.8",
+      "description": "Expansão do Programa de Atendimento Domiciliar e Internação - PADI -",
+      "sourceMonitoringText": "1 - Buscar a expansão do Programa de Atendimento domiciliar e Internação (PADI) objetivando a ampliação de atendimentos à população",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.1",
+      "description": "Assegurar que toda a população tenha acesso regular a medicamentos essenciais, de forma segura, eficaz e de qualidade.",
+      "sourceMonitoringText": "1 - Solicitar a aquisição de medicamentos básicos e essenciais de acordo com a Rename e legislações vigentes 2 - Abastecer a rede municipal (farmácia) de saúde medicamentos básicos, essenciais e insumos que cabem à Assistência Farmacêutica",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.2",
+      "description": "Elaborar e implantar a Relação Municipal de Medicamentos Essenciais, garantindo sua atualização anual e compatibilidade com a RENAME (Relação Nacional de Medicamentos Essenciais).",
+      "sourceMonitoringText": "1 - Criação da Relação Municipal de Medicamentos Essenciais, com revisão permanente",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.3",
+      "description": "Fortalecer a gestão de estoques de medicamentos no CAF e nas unidades de saúde, por meio de processos padronizados e uso de ferramentas informatizadas. Implementar programas regulares de capacitação para farmacêuticos e ajudantes, assegurando o desenvolvimento de competências em gestão e uso racional de medicamentos.",
+      "sourceMonitoringText": "1 - Implantar a gestão de estoque nas farmácias, através de código de barras evitando perdas de medicamentos por prazo de validade e lotes específicos. 1 - instituir momentos de capacitação aos profissionais da Assistência Farmacêutica (AF)",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.4",
+      "description": "Implantar e consolidar a atenção farmacêutica nas unidades de saúde, visando orientar os usuários e promover o uso seguro e racional dos medicamentos.",
+      "sourceMonitoringText": "1 - Criar e estruturar a Atenção Farmacêutica nas Unidades Convencionais e Saúde da Família 2 - Nomear e implantar o auxiliar de farmácia no âmbito de apoio para outra atividades. Criar estrutura adequada para a farmácias e consultório farmacêutico 3 - Elaborar protocolos e parâmetros para farmácia clínica no âmbito municipal",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.5",
+      "description": "Fortalecer as ações de regulação e vigilância sanitária de medicamentos, garantindo sua qualidade, segurança e eficácia no município.",
+      "sourceMonitoringText": "1 - Organização das atividades de vigilância sanitária de medicamentos",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.6",
+      "description": "Retomar a atuação da comissão de Farmácia e Terapêutica",
+      "sourceMonitoringText": "1 - Realizar as reuniões periódicas conforme cronograma anual",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "4.1.7",
+      "description": "Implantar e estruturar novas unidades de farmácia pública, garantindo maior cobertura e equidade no acesso aos medicamentos.",
+      "sourceMonitoringText": "2 -Realizar diagnóstico territorial para identificar regiões com maior demanda e carência de cobertura farmacêutica. 3 -Elaborar projeto de expansão da rede de farmácias públicas, incluindo estudo de viabilidade e plano de investimento. 4 -Buscar recursos financeiros junto a esferas estadual e federal (Ministério da Saúde, programas do SUS). 5 - Reformar e adequar espaços físicos existentes para instalação de novas unidades. 6 - Contratar e capacitar profissionais farmacêuticos e auxiliares para atuarem nas novas unidades. 7 - Implementar sistema informatizado integrado de gestão de estoques e dispensação entre todas as farmácias públicas. 8 - Monitorar indicadores de cobertura e acesso, como número de atendimentos, consumo de medicamentos e satisfação dos usuários.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.1",
+      "description": "Estruturar equipe mínima para desenvolvimento das ações de vigilância em saúde do trabalhador",
+      "sourceMonitoringText": "1- Criar vaga e nomear no mínimo 01 engenheiro de segurança do trabalho e um técnico de segurança do trabalho. Profissionais nomeados.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.2",
+      "description": "Estruturar equipe mínima para desenvolvimento das ações de vigilância em saúde do trabalhador",
+      "sourceMonitoringText": "2- Instituir o Setor de Vigilância em Saúde do trabalhador no organograma da Secretaria Municipal de Saúde com previsão da Função Gratificada. Organograma atualizado e Função Gratificada instituída.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.3",
+      "description": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT).",
+      "sourceMonitoringText": "1- Ofertar no mínimo 01 ação integrada interinstitucional de capacitação por semestre. Registro em ata da capacitação",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.4",
+      "description": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT)",
+      "sourceMonitoringText": "2 – Participar e atuar nas reuniões mensais . Registro em ata das reuniões.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.5",
+      "description": "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da trabalhadora (CISTT)",
+      "sourceMonitoringText": "3- Realizar no mínimo 01 reunião semestral com MPT para alinhamento das ações. Registro em ata .",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.6",
+      "description": "Manter as ações de vigilância em saúde do trabalhador integradas com as ações de de Vigilância Sanitária",
+      "sourceMonitoringText": "1- Elaborar cronograma anual de inspeções em conjunto com a VISA levando-se em consideração os indicares de acidentes de trabalho no SINAN. Cronograma elaborado",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.7",
+      "description": "Manter as ações de vigilância em saúde do trabalhador integradas com as ações de de Vigilância Sanitária",
+      "sourceMonitoringText": "2 – Realizar, no mínimo 12 inspeções sanitárias para avaliação das medidas de prevenção e promoção da saúde de trabalhador por ano. Registro em Relatório Técnico.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.8",
+      "description": "Investigar denúncias e surtos de doenças ou agravos relacionadas ao ambiente e processos de trabalho",
+      "sourceMonitoringText": "1- Investigar 100% das denúncias e surtos relacionados ao ambiente e aos processos de trabalho. Registros dos Relatórios Técnicos",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.9",
+      "description": "Investigar denúncias e surtos de doenças ou agravos relacionadas ao ambiente e processos de trabalho",
+      "sourceMonitoringText": "2- Desenvolver ações conjuntas com o MPT para apuração das responsabilidades e recomendação de medidas necessárias para promoção da saúde dos trabalhadores",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.10",
+      "description": "Investigar e monitorar incidência de Acidentes de Trabalho",
+      "sourceMonitoringText": "1- Mapear e analisar o perfil de morbi-mortalidade relacionada a acidentes de trabalho, a partir dos registros no SINAN. Emissão de relatório semestral",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.11",
+      "description": "Investigar e monitorar incidência de Acidentes de Trabalho",
+      "sourceMonitoringText": "2- Instituir e manter cadastro atualizado de empresas que tiveram acidentes de trabalho grave notificados no SINAN classificadas nas diversas atividades econômicas,com indicação dos fatores de risco que possa ser gerados para os trabalhadores e para o contingente populacional direta ou indiretamente a eles expostos. Emissão de relatório semestral",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.12",
+      "description": "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+      "sourceMonitoringText": "1- Realizar no mínimo 01 capacitação por ano nas Unidades de Pronto Atendimento, hospitais e serviços de emergência (SAMU, Corpo de Bombeiros). Registro das capacitações.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.13",
+      "description": "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho",
+      "sourceMonitoringText": "2-Monitorar semestralmente as notificações no SINAN. Emissão de relatório semestral.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.14",
+      "description": "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+      "sourceMonitoringText": "1- Levantar junto a Superintendência Regional de Saúde a disponibilidade micro/macro regional para implantação do CEREST no município de Varginha. Emissão de Relatório conclusivo referente aos levantamentos realizados.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.3.15",
+      "description": "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+      "sourceMonitoringText": "2- Realizar uma análise de custo e viabilidade",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.4.5",
+      "description": "Desenvolver ações de vigilância da raiva",
+      "sourceMonitoringText": "Realizar campanha antirrábica animal com a garantia de insumos para realização da mesma. Mediante suspeita.",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.6",
+      "description": "Desenvolver ações de vigilância da raiva",
+      "sourceMonitoringText": "Realizar coleta de amostras de cães e gatos suspeitos de raiva animal e enviar para análise . Mediante suspeita.",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.7",
+      "description": "Desenvolver ações de vigilância da raiva",
+      "sourceMonitoringText": "Realizar campanha antirrábica animal com a garantia de insumos para realização da mesma. Mediante suspeita.",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.8",
+      "description": "Desenvolver ações de vigilância da raiva",
+      "sourceMonitoringText": "Realizar coleta de amostras de cães e gatos suspeitos de raiva animal e enviar para análise . Mediante suspeita.",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.9",
+      "description": "Nomear coordenador para o setor de zoonoses",
+      "sourceMonitoringText": "Coordenador nomeado",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.10",
+      "description": "Avaliar a ocorrência de eventos adversos pós-vacinação",
+      "sourceMonitoringText": "1. Investigar e monitorar os casos de eventos adversos pós -vacinação. 2. Informar por telefone todo óbito ou evento grave ocorrido. 100% das fichas de notificação de eventos adversos pós-vacinação com preenchimento completo.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.4.11",
+      "description": "Nomear coordenador para o setor de zoonoses",
+      "sourceMonitoringText": "Coordenador nomeado",
+      "reason": "A identidade descrição da meta + ação + indicador se repete no PDF; a associação de resultados não é inequívoca."
+    },
+    {
+      "code": "5.4.12",
+      "description": "Reestruturar o Setor de Zoonoses",
+      "sourceMonitoringText": "1. Construir sede ou reformar o prédio onde está instalado o setor de zoonoses. Centro de Zoonoses Reestruturado e RH efetivados..",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.4.13",
+      "description": "Ampliar o quadro de funcionários do setor",
+      "sourceMonitoringText": "2. Criação de cargos de agentes de combate de endemias. Cargos criados.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.4.14",
+      "description": "Ampliar a cobertura da vacinação canina no município",
+      "sourceMonitoringText": "1 - Aumentar a % dos animais do município vacinados . Taxa de cobertura de vacinal da campanha nacional de animais .",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "5.4.15",
+      "description": "Ampliar a cobertura da vacinação canina no município",
+      "sourceMonitoringText": "1 - Aumentar a % dos animais do município vacinados . Taxa de cobertura de vacinal da campanha nacional de animais",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.1",
+      "description": "Ampliar e recompor a equipe fiscal para atender o processo de descentralização, gestão da qualidade e as diretrizes da lei de liberdade econômica",
+      "sourceMonitoringText": "1-Repor as vagas de 04 agentes fiscais proveniente de aposentadoria, exoneração e transferência",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.2",
+      "description": "Ampliar e recompor a equipe fiscal para atender o processo de descentralização, gestão da qualidade e as diretrizes da lei de liberdade econômica",
+      "sourceMonitoringText": "2- Criar vaga e nomear no mínimo 02 profissionais da saúde de nível superior",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.3",
+      "description": "Garantir condições contínuas para a participação dos fiscais da Vigilância Sanitária em capacitações de interesse sanitário",
+      "sourceMonitoringText": "1-Assegurar a participação da Vigilância Sanitária em, no mínimo, 80% das capacitações ofertadas pelo SNVS/ano. Número de capacitações ofertadas pelo SNVS com participação da VISA ÷ Total de capacitações ofertadas pelo SNVS ao município) × 100",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.4",
+      "description": "Garantir condições contínuas para a participação dos fiscais da Vigilância Sanitária em capacitações de interesse sanitário",
+      "sourceMonitoringText": "2- Garantir que cada fiscal da Vigilância Sanitária participe de, no mínimo, uma capacitação anual relacionada à sua área de atuação. Percentual de fiscais que participaram de pelo menos uma capacitação anual na sua área de atuação",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.5",
+      "description": "Fortalecer o projeto EducaVisa, ampliando os métodos de capacitação",
+      "sourceMonitoringText": "1-Adquirir/Adequar serviço de hospedagem dedicada para a plataforma Moodle. Moodle instalado em hospedagem dedicada",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.6",
+      "description": "Fortalecer o projeto EducaVisa, ampliando os métodos de capacitação",
+      "sourceMonitoringText": "2- Desenvolver e implementar, no mínimo, 01 capacitação por ano na modalidade EAD/Moodle para o setor regulado/população. Registro do módulo disponibilizado no moodle",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.7",
+      "description": "Fortalecer o projeto EducaVisa, ampliando os métodos de capacitação",
+      "sourceMonitoringText": "3- Executar, no mínimo 01 capacitação por ano, na modalidade presencial, para o setor regulado/população. Registro do treinamento",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.8",
+      "description": "Manter os processos de peticionamento de Alvará Sanitário e outros serviços prestados ao cidadão e regulado de forma eletrônica",
+      "sourceMonitoringText": "1- Manter sistema eletrônico que possibilite a operacionalização do processo. Módulo de licenciamento sanitário e outras petições eletrônicas ativas.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.9",
+      "description": "Manter a execução integral e contínua das ações de Vigilância Sanitária no âmbito municipal, assegurando cobertura adequada dos serviços de fiscalização, análise, licenciamento, monitoramento e educação sanitária.",
+      "sourceMonitoringText": "1-Desenvolver indicadores para monitoramento quantitativo/qualitativo das ações de Vigilância Sanitária. Indicadores elaborados.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.10",
+      "description": "Manter a execução integral e contínua das ações de Vigilância Sanitária no âmbito municipal, assegurando cobertura adequada dos serviços de fiscalização, análise, licenciamento, monitoramento e educação sanitária.",
+      "sourceMonitoringText": "2- Assegurar a apresentação periódica dos relatórios contendo os resultados dos indicadores monitorados pela Vigilância Sanitária. Relatórios apresentados conforme periodicidade estabelecida",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.11",
+      "description": "Dar continuidade, de forma sistematizada e progressiva, à implantação do Sistema de Gestão da Qualidade no Setor de Vigilância Sanitária",
+      "sourceMonitoringText": "1- Realizar o mapeamento dos processos de trabalho das áreas ainda não contempladas pelo SGQ . Processos mapeados e documentados",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.12",
+      "description": "Dar continuidade, de forma sistematizada e progressiva, à implantação do Sistema de Gestão da Qualidade no Setor de Vigilância Sanitária",
+      "sourceMonitoringText": "2- Ampliar gradativamente a implantação do Sistema de Gestão da Qualidade para os demais processos mapeados, iniciando pelos processos eleitos como prioritários. Número de processos com etapa do SGQ implementada ÷ Total de processos mapeados x 100.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.13",
+      "description": "Atualizar o Código Sanitário Municipal",
+      "sourceMonitoringText": "1- Estabelecer grupo de trabalho multiprofissional para levantar e estabelecer os pontos que requerem atualização. Grupo de trabalho formalmente instituído.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.14",
+      "description": "Atualizar o Código Sanitário municipal",
+      "sourceMonitoringText": "2- Apresentar projeto de lei para apreciação dos atores estrategicamente relacionados. Projeto de lei criado e apreciado pelos atores estrategicamente relacionados. .",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.15",
+      "description": "Atualizar o Código Sanitário municipal",
+      "sourceMonitoringText": "3- Apresentar o projeto para aprovação do legislativo e executivo. Projeto de lei aprovado",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.16",
+      "description": "Manter veículos, equipamentos e materiais operacionais em quantidade suficiente e em condições adequadas para o pleno funcionamento das ações da Vigilância Sanitária.",
+      "sourceMonitoringText": "1-Realizar avaliação anual da condição e suficiência da frota de veículos, equipamentos e materiais utilizados pela Vigilância Sanitária. Avaliação realizada.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    },
+    {
+      "code": "6.1.17",
+      "description": "Manter veículos, equipamentos e materiais operacionais em quantidade suficiente e em condições adequadas para o pleno funcionamento das ações da Vigilância Sanitária.",
+      "sourceMonitoringText": "2- Solicitar, adquirir ou substituir veículos, equipamentos e materiais, sempre que identificada insuficiência ou obsolescência, assegurando suporte adequado às atividades, atendendo no mínimo 80% das necessidades identificadas/ano. (Número de necessidades identificadas que foram atendidas ÷ Total de necessidades identificadas)×100.",
+      "reason": "A meta contém etapas numeradas no único campo de monitoramento; o PDF não separa ação e indicador em células ou colunas distintas."
+    }
+  ]
+}

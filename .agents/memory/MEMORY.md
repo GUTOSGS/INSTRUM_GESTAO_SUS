@@ -1,1 +1,2 @@
 - [Identidade das linhas PAS](pas-monitoring-identity.md) — os códigos do PMS são referências instáveis; ações e indicadores determinam a linha de monitoramento.
+- [Revisão de ambiguidades da PAS](pas-source-review-policy.md) — listas numeradas sem indicador separado não viram metas ativas por inferência.

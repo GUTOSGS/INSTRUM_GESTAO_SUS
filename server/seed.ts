@@ -78,6 +78,27 @@ const ACCOUNTS: PermissionMapping[] = [
   { username: "semus_adm1", directiveSlug: "administracao-geral", objectiveCodes: ["OBJ1"] },
 ];
 
+export function selectSafeTemplateMatch<T extends { id: number }>(
+  exactMatches: T[],
+  resultTemplateIds: Set<number>,
+  ambiguousResultTemplateIds: Set<number>
+) {
+  const eligible = exactMatches.filter(
+    (template) => !ambiguousResultTemplateIds.has(template.id)
+  );
+  const resultMatches = eligible.filter((template) =>
+    resultTemplateIds.has(template.id)
+  );
+  if (resultMatches.length === 1) return resultMatches[0];
+  if (resultMatches.length > 1) return undefined;
+
+  const templatesWithoutResults = eligible.filter(
+    (template) => !resultTemplateIds.has(template.id)
+  );
+  return templatesWithoutResults.length === 1
+    ? templatesWithoutResults[0]
+    : undefined;
+}
 export async function seed() {
   const existingDirectives = await db.select().from(directives);
 
@@ -361,6 +382,7 @@ async function seedPas(year: 2026 | 2027) {
         )
     : [];
   const preflightFailures: string[] = [];
+  const ambiguousResultTemplateIds = new Set<number>();
   for (const section of source) {
     const directive = existingDirectives.find(
       (item) => item.slug === `pas-${year}-${section.directiveSlug}`
@@ -400,24 +422,32 @@ async function seedPas(year: 2026 | 2027) {
           )
       ).map((result) => result.goalTemplateId)
     );
-    const resultTemplateMappings = new Map<number, number>();
+    const resultTemplateMappings = new Map<number, number[]>();
     for (const template of templates.filter((item) => resultTemplateIds.has(item.id))) {
       const matchingRowIndexes: number[] = [];
       section.rows.forEach((row, rowIndex) => {
         if (isSameMonitoringRow(template, row)) matchingRowIndexes.push(rowIndex);
       });
       if (matchingRowIndexes.length !== 1) {
+        ambiguousResultTemplateIds.add(template.id);
         preflightFailures.push(`${section.objective}: ${template.metaNo ?? "sem código"}`);
       } else {
         const rowIndex = matchingRowIndexes[0];
-        const alreadyMappedTemplateId = resultTemplateMappings.get(rowIndex);
-        if (alreadyMappedTemplateId) {
-          preflightFailures.push(
-            `${section.objective}: duas metas antigas para ${section.rows[rowIndex].code}`
-          );
-        } else {
-          resultTemplateMappings.set(rowIndex, template.id);
-        }
+        const mappedTemplateIds = resultTemplateMappings.get(rowIndex) || [];
+        mappedTemplateIds.push(template.id);
+        resultTemplateMappings.set(rowIndex, mappedTemplateIds);
+      }
+    }
+    for (const [rowIndex, mappedTemplateIds] of Array.from(
+      resultTemplateMappings.entries()
+    )) {
+      if (mappedTemplateIds.length > 1) {
+        mappedTemplateIds.forEach((templateId) =>
+          ambiguousResultTemplateIds.add(templateId)
+        );
+        preflightFailures.push(
+          `${section.objective}: duas metas antigas para ${section.rows[rowIndex].code}`
+        );
       }
     }
   }
@@ -516,13 +546,11 @@ async function seedPas(year: 2026 | 2027) {
       const exactMatches = candidates.filter((template) =>
         isSameMonitoringRow(template, row)
       );
-      const exactMatch = exactMatches.length === 1
-        ? exactMatches[0]
-        : exactMatches.find(
-            (template) =>
-              !existingResultTemplateIds.has(template.id) && template.orderNum >= 0
-          );
-      let matchedTemplate = exactMatch;
+      const matchedTemplate = selectSafeTemplateMatch(
+        exactMatches,
+        existingResultTemplateIds,
+        ambiguousResultTemplateIds
+      );
 
       if (matchedTemplate) usedTemplateIds.add(matchedTemplate.id);
       return { row, matchedTemplate };
