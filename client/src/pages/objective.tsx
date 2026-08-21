@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_OBJECTIVE_NOTES_LENGTH } from "@shared/schema";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -865,8 +866,15 @@ export default function ObjectivePage() {
               placeholder="Observações adicionais sobre este objetivo..."
               disabled={!canEdit}
               rows={4}
-              className="min-h-[100px] resize-y"
+              maxLength={MAX_OBJECTIVE_NOTES_LENGTH}
+              className="min-h-[180px] resize-y"
             />
+            <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <span>Use este espaço para justificar metas não cumpridas e registrar as medidas necessárias.</span>
+              <span className="shrink-0 tabular-nums">
+                {notes.length.toLocaleString("pt-BR")} / {MAX_OBJECTIVE_NOTES_LENGTH.toLocaleString("pt-BR")} caracteres
+              </span>
+            </div>
           </div>
         </Card>
 

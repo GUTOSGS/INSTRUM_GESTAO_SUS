@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { goalResultUpdateSchema, loginSchema, changePasswordSchema } from "@shared/schema";
+import { goalResultUpdateSchema, loginSchema, changePasswordSchema, MAX_OBJECTIVE_NOTES_LENGTH } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -404,6 +404,9 @@ export async function registerRoutes(
     }
 
     const notes = req.body.notes ?? null;
+    if (notes !== null && (typeof notes !== "string" || notes.length > MAX_OBJECTIVE_NOTES_LENGTH)) {
+      return res.status(400).json({ message: `As observações devem ter no máximo ${MAX_OBJECTIVE_NOTES_LENGTH.toLocaleString("pt-BR")} caracteres.` });
+    }
     const updated = await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, { notes });
 
     return res.json({ notes: updated.notes });

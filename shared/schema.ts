@@ -150,6 +150,8 @@ export const upsertEntrySchema = z.object({
   observacoes: z.string().default(""),
 });
 
+export const MAX_OBJECTIVE_NOTES_LENGTH = 10000;
+
 export const loginSchema = z.object({
   username: z.string().min(1),
   password: z.string().min(1),
@@ -160,7 +162,7 @@ export const goalResultUpdateSchema = z.object({
     goalTemplateId: z.number(),
     results: z.record(z.enum(["Q1", "Q2", "Q3", "RAG"]), z.string()),
   })),
-  notes: z.string().nullable().optional(),
+  notes: z.string().max(MAX_OBJECTIVE_NOTES_LENGTH, "As observações devem ter no máximo 10.000 caracteres.").nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({
