@@ -24,6 +24,10 @@ OUTPUTS = {
 }
 
 CODE = re.compile(r"^\d+(?:\.\d+)+$")
+# The PMS numbers actions with short list markers (for example, "1 -").
+# Restrict this to one or two digits so date ranges such as "2026–2029"
+# are always kept as part of the action text.
+ACTION_ITEM = re.compile(r"^\s*(?:[1-9]|[1-9]\d)\s*[.\-–]\s*")
 DIRECTIVE = re.compile(r"DIRETRIZ\s+N[º°]?\s*(\d+)", re.IGNORECASE)
 OBJECTIVE = re.compile(r"OBJETIVO\s+N[º°]?\s*(\d+)", re.IGNORECASE)
 HEADER_WORDS = (
@@ -84,6 +88,7 @@ def clean(value: str | None) -> str:
     for malformed, corrected in repairs.items():
         text = text.replace(malformed, corrected)
     text = re.sub(r"\s*–\s*", "–", text)
+    text = re.sub(r"(\d)\s+%", r"\1%", text)
     text = re.sub(r"baseline\+(\d)\s+(\d+%)", r"baseline+\1\2", text)
     text = re.sub(r"baseline\+(\d)\s+(\d+ p\.p\.)", r"baseline+\1\2", text)
     return text
@@ -166,12 +171,51 @@ def merge_continuation(
     previous: dict[str, str],
     values: list[str | None],
     has_sector: bool,
-) -> None:
+) -> dict[str, str] | None:
     continuation = parse_goal(values, previous["code"], has_sector)
+    # In the PMS, one goal can span several visual rows. When the continuation
+    # has its own action or monitoring indicator, it is an independent
+    # monitoring record and must not be appended to the prior action. Keep the
+    # shared goal context, but use the continuation's specific values.
+    has_own_measurement = (
+        # Twelve-column PMS tables have no action column: a new populated
+        # indicator/value tuple is the only reliable record boundary. In the
+        # wider tables, cells can wrap independently across visual rows, so
+        # only an explicit action enumerator may create a new record.
+        len(values) == 12
+        and bool(continuation["indicator"])
+        and any(
+            continuation[field]
+            for field in (
+                "baselineValue",
+                "planTarget",
+                "target2026",
+                "target2027",
+            )
+        )
+    )
+    if ACTION_ITEM.match(continuation["actions"]) or has_own_measurement:
+        expanded = empty_row()
+        expanded["code"] = previous["code"]
+        expanded["description"] = previous["description"]
+        expanded["sector"] = previous["sector"]
+        for field, value in continuation.items():
+            if field == "code":
+                continue
+            if value:
+                expanded[field] = value
+        return expanded
+
     for field, value in continuation.items():
         if field == "code" or not value:
             continue
         previous[field] = f"{previous[field]} {value}".strip()
+    return None
+
+
+def strip_action_identifier(value: str) -> str:
+    """Action numbering is a PDF aid, not part of the monitoring text."""
+    return ACTION_ITEM.sub("", value).strip()
 
 
 def section_from_code(code: str) -> tuple[int, int] | None:
@@ -197,13 +241,18 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
         }
 
     return {
-        (1, 1): [row(
-            "1.1.9",
-            "Estruturar o Setor de Educação Permanente em Saúde para ofertar capacitações regulares aos profissionais da SEMUS.",
-            "", "Número médio anual de ações de educação permanente realizadas pela SEMUS.",
-            "", "2025", "nº de ações/ano", "Dobrar o número anual de ações de educação permanente até 2029.",
-            "nº/ano", "baseline", "baseline+25%",
-        )],
+        (1, 1): [
+            row("1.1.9", "Estruturar o Setor de Educação Permanente em Saúde para ofertar capacitações regulares aos profissionais da SEMUS.",
+                "", "Número médio anual de ações de educação permanente realizadas pela SEMUS.",
+                "", "2025", "nº de ações/ano", "Dobrar o número anual de ações de educação permanente até 2029.",
+                "nº/ano", "baseline", "baseline+25%"),
+            row("1.1.35", "Estruturar um setor de planejamento em saúde, responsável por organizar, estruturar, elaborar, avaliar e fiscalizar os instrumentos de gestão do SUS (PMS, PAS, RAG e RDQA).",
+                "", "Situação de implantação do Setor (0 = inexistente; 1 = implantado e em funcionamento).",
+                "GESTÃO", "2025", "situação (0–1)", "Criar o Serviço", "situação (0–1)", "1", "0"),
+            row("1.1.28", "Trabalhar com indicadores pactuados entre gestão e serviços, vinculados ao Plano Municipal de Saúde, com apresentação periódica ao Conselho Municipal de Saúde.",
+                "", "Percentual de indicadores do Plano Municipal de Saúde monitorados e apresentados ao Conselho pelo menos uma vez ao ano.",
+                "GESTÃO", "2025", "% de indicadores", "Alcançar 100% dos indicadores monitorados e apresentados anualmente ao Conselho até 2029.", "%", "50", "70"),
+        ],
         (3, 2): [
             row("3.2.12", "Matriciar a APS de forma constante", "",
                 "Número de ações de matriciamento realizadas (relatório quadrimestral)",
@@ -212,17 +261,91 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
                 "Constituição de equipe multidisciplinar composta por psicólogo, assistente social, médico, educador físico, enfermeiro e nutricionista. Subsidiariamente, constituição de fluxo de atendimento em Cuidados Transespecíficos.",
                 "1 = sim; 0 = não implantado", "2025", "Número", "1", "Número", "1", "0"),
         ],
+        (3, 5): [
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Diagnóstico e definição dos requisitos do sistema (funcionais e técnicos).",
+                "Percentual de execução das etapas de implantação", "5%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Contratação do sistema por meio de processo licitatório ou parametrização do sistema da unidade.",
+                "Percentual de execução das etapas de implantação", "30%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Infraestrutura e equipamentos.",
+                "Percentual de execução das etapas de implantação", "30%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Configuração do sistema e integrações.",
+                "Percentual de execução das etapas de implantação", "15%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Treinamento das equipes.",
+                "Percentual de execução das etapas de implantação", "10%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+            row("3.5.4", "Automatizar os atendimentos com a implantação do prontuário eletrônico",
+                "Implantação.",
+                "Percentual de execução das etapas de implantação", "10%", "2026", "Porcentagem", "100%", "Porcentagem", "20%", "40%"),
+        ],
         (4, 1): [
+            row("4.1.3", "Fortalecer a gestão de estoques de medicamentos no CAF e nas unidades de saúde, por meio de processos padronizados e uso de ferramentas informatizadas.",
+                "Implantar a gestão de estoque nas farmácias por meio de código de barras, evitando perdas de medicamentos por vencimento e permitindo o controle de lotes específicos.",
+                "% de farmácias com gestão de estoque implantada", "0.00", "2025", "%",
+                "100%", "%", "60", "80"),
+            row("4.1.3", "Implementar programas regulares de capacitação para farmacêuticos e ajudantes, assegurando o desenvolvimento de competências em gestão e uso racional de medicamentos.",
+                "Instituir momentos de capacitação para os profissionais da Assistência Farmacêutica (AF).",
+                "% de profissionais capacitados", "0.00", "2025", "%",
+                "100%", "%", "100.00", "100.00"),
+            row("4.1.5", "Fortalecer as ações de regulação e vigilância sanitária de medicamentos, garantindo sua qualidade, segurança e eficácia no município.",
+                "Organização das atividades de vigilância sanitária de medicamentos.",
+                "% das farmácias municipais com alvará da VISA", "0.00", "2025", "%",
+                "100.00", "%", "100.00", "100.00"),
             row("4.1.6", "Retomar a atuação da Comissão de Farmácia e Terapêutica",
                 "1 - Realizar as reuniões periódicas conforme cronograma anual",
                 "Cronograma anual das reuniões e respectivas atas", "0.00", "2025", "Número",
                 "1.00", "Número", "1.00", "1.00"),
             row("4.1.7", "Implantar e estruturar novas unidades de farmácia pública, garantindo maior cobertura e equidade no acesso aos medicamentos.",
-                "2 - Realizar diagnóstico territorial para identificar regiões com maior demanda e carência de cobertura farmacêutica. 3 - Elaborar projeto de expansão da rede de farmácias públicas, incluindo estudo de viabilidade e plano de investimento. 4 - Buscar recursos financeiros junto às esferas estadual e federal. 5 - Reformar e adequar espaços físicos existentes para instalação de novas unidades.",
+                "Realizar diagnóstico territorial para identificar regiões com maior demanda e carência de cobertura farmacêutica.",
+                "% das farmácias municipais implantadas no município (1 = sim; 0 = não)",
+                "0.00", "2025", "Número", "1.00", "Número", "1.00", "1.00"),
+            row("4.1.7", "Implantar e estruturar novas unidades de farmácia pública, garantindo maior cobertura e equidade no acesso aos medicamentos.",
+                "Elaborar projeto de expansão da rede de farmácias públicas, incluindo estudo de viabilidade e plano de investimento.",
+                "% das farmácias municipais implantadas no município (1 = sim; 0 = não)",
+                "0.00", "2025", "Número", "1.00", "Número", "1.00", "1.00"),
+            row("4.1.7", "Implantar e estruturar novas unidades de farmácia pública, garantindo maior cobertura e equidade no acesso aos medicamentos.",
+                "Buscar recursos financeiros junto às esferas estadual e federal.",
+                "% das farmácias municipais implantadas no município (1 = sim; 0 = não)",
+                "0.00", "2025", "Número", "1.00", "Número", "1.00", "1.00"),
+            row("4.1.7", "Implantar e estruturar novas unidades de farmácia pública, garantindo maior cobertura e equidade no acesso aos medicamentos.",
+                "Reformar e adequar espaços físicos existentes para instalação de novas unidades.",
                 "% das farmácias municipais implantadas no município (1 = sim; 0 = não)",
                 "0.00", "2025", "Número", "1.00", "Número", "1.00", "1.00"),
         ],
         (5, 2): [
+            row("5.2.5", "Ampliação do quadro de funcionários do setor",
+                "Nomear 1 (um) agente fiscal para compor o quadro de funcionários da Vigilância Ambiental.",
+                "Agentes contratados", "0.00", "2025", "Número", "1", "Número", "1", "0"),
+            row("5.2.5", "Ampliação do quadro de funcionários do setor",
+                "Repor os profissionais que se aposentaram e foram transferidos.",
+                "% de reposição", "0.00", "2025", "Porcentagem", "100%", "Porcentagem", "100%", "100%"),
+            row("5.2.5", "Ampliação do quadro de funcionários do setor",
+                "Contratação de 01 oficial de administração.",
+                "Número", "0.00", "2025", "Número", "01", "Número", "01", "00"),
+            row("5.2.5", "Ampliação do quadro de funcionários do setor",
+                "Contratação ou compartilhamento de 1 (um) assistente social para o Setor de Vigilância Ambiental (apoio na abordagem de acumuladores).",
+                "Número", "0.00", "2025", "Número", "1", "Número", "1", "0"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Elaborar o Plano de Mobilização Social.", "Plano elaborado",
+                "01", "2025", "Número", "1", "Número", "1", "0"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Realizar ações de mobilização social em bairros com altos índices de infestação e mutirões de prevenção, com tratamento mecânico em todos os imóveis pelos ACE.",
+                "% ações realizadas", "80%", "2025", "Porcentagem", "95%", "Porcentagem", "80%", "80%"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Realizar bimestralmente ações de mobilização social.", "Número",
+                "02", "2025", "Número", "08", "Número", "02", "02"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Realizar 2 (dois) Dias D de combate à dengue.", "Número",
+                "02", "2025", "Número", "08", "Número", "02", "02"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Confeccionar material gráfico para ações educativas.", "Material gráfico em quantidade suficiente",
+                "00", "2025", "Número", "20.000 exemplares", "Número", "5000", "5000"),
+            row("5.2.7", "Elaboração do Plano de Mobilização Social",
+                "Adquirir microscópio digital para apoiar as ações de mobilização e as atividades do laboratório de entomologia.", "Número",
+                "00", "2025", "Número", "01", "Número", "01", "00"),
             row("5.2.8", "Cumprimento das metas do Ministério da Saúde",
                 "1 - Capacitar os ACE", "Número de capacitações realizadas (anual)",
                 "02", "2025", "Número", "4", "Número", "2", "2"),
@@ -240,11 +363,97 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
             row("5.2.9", "Aquisição de caminhão para apoiar as ações realizadas pela VA",
                 "Adquirir caminhão", "Número", "0", "2021", "Número", "1", "Número", "1", "0"),
         ],
+        (5, 1): [
+            row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
+                "Realizar encerramento de óbitos no SIM em até 60 dias após a ocorrência.",
+                "% de casos encerrados no SIM", "70%", "2025", "Porcentagem", "90%", "Porcentagem", "70%", "80%"),
+            row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
+                "Investigar e discutir no Comitê de Mortalidade os óbitos materno, fetal e infantil e encerrá-los em até 120 dias.",
+                "% de óbitos investigados e encerrados no SIM", "100%", "2025", "Porcentagem", "100%", "Porcentagem", "100%", "100%"),
+            row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
+                "Investigar os casos de óbito com menção de tuberculose na declaração de óbito.",
+                "% de óbitos investigados e encerrados", "50%", "2025", "Porcentagem", "90%", "Porcentagem", "60%", "70%"),
+            row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
+                "Investigar e encerrar, no SINAN, os casos de óbitos suspeitos de arboviroses em até 60 dias após a ocorrência.",
+                "% de óbitos investigados e encerrados no SINAN Online", "40%", "2024", "Porcentagem", "90%", "Porcentagem", "50%", "60%"),
+            row("5.1.5", "Realizar a vigilância e o encerramento dos óbitos nos sistemas de informação",
+                "Manter em funcionamento o Comitê Municipal de Investigação de Óbitos Maternos, Fetais e Infantis.",
+                "Número", "01", "2025", "Número", "01", "Número", "01", "01"),
+            row("5.1.6", "Implementar ações de controle e monitoramento dos casos de tuberculose.",
+                "Realizar avaliação dos contatos identificados dos casos de TB pulmonar.",
+                "% de contatos analisados", "50%", "2024", "Porcentagem", "70%", "Porcentagem", "50%", "55%"),
+            row("5.1.6", "Implementar ações de controle e monitoramento dos casos de tuberculose.",
+                "Reduzir o percentual de casos de abandono.",
+                "% de abandono de casos", "30%", "2024", "Porcentagem", "7%", "Porcentagem", "30%", "20%"),
+            row("5.1.6", "Implementar ações de controle e monitoramento dos casos de tuberculose.",
+                "Aumentar o percentual de testagem para HIV nos casos de tuberculose.",
+                "Percentual de testagem para HIV nos casos de tuberculose",
+                "40", "2024", "Porcentagem", "90%", "Porcentagem", "70%", "80%"),
+            row("5.1.7", "Implementar ações de controle e monitoramento dos casos de tuberculose.",
+                "Instituir o Tratamento Diretamente Observado (TDO) para os casos de tuberculose.",
+                "Percentual de casos de tuberculose em TDO",
+                "00%", "2024", "Porcentagem", "60%", "Porcentagem", "30%", "40%"),
+            row("5.1.7", "Implementar ações de controle e monitoramento dos casos de tuberculose.",
+                "Confeccionar e divulgar boletim municipal sobre o panorama da tuberculose.",
+                "Número", "01", "2025", "Número", "01", "Número", "01", "01"),
+            row("5.1.8", "Desenvolver ações voltadas ao controle da transmissão do HIV/AIDS, das hepatites B e C e da sífilis.",
+                "Manter testagem rápida HIV, Hepatites Virais e Sífilis nas unidades básicas de saúde.",
+                "% de unidades básicas de saúde com oferta de testagem rápida",
+                "100%", "2021", "Porcentagem", "100", "Porcentagem", "100%", "100%"),
+            row("5.1.8", "Desenvolver ações voltadas ao controle da transmissão do HIV/AIDS, das hepatites B e C e da sífilis.",
+                "Elaborar Boletins Informativos HIV, Sífilis e Hepatites Virais.",
+                "Número", "00", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.8", "Desenvolver ações voltadas ao controle da transmissão do HIV/AIDS, das hepatites B e C e da sífilis.",
+                "Capacitar os profissionais que atuam na Atenção Primária para a realização de testes rápidos para HIV, hepatites virais, sífilis e outras ISTs.",
+                "Número", "02", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.21", "Adquirir equipamentos para as salas de vacina",
+                "Comprar equipamentos e insumos para manter as câmaras de vacina em funcionamento.",
+                "% das salas de vacina com câmaras de conservação de vacinas e freezer",
+                "100%", "2025", "Número", "100%", "Porcentagem", "100%", "100%"),
+            row("5.1.24", "Manter e ampliar as ações de vacinação extramuros com a utilização do Vacimóvel",
+                "Manter equipe de imunização para o Vacimóvel (no mínimo, 1 enfermeiro e 3 técnicos de enfermagem).",
+                "Manter equipe contratada", "01", "2025", "Número", "04", "Número", "01", "01"),
+            row("5.1.24", "Manter e ampliar as ações de vacinação extramuros com a utilização do Vacimóvel",
+                "Ampliar o número de ações realizadas mensalmente.",
+                "Número de ações realizadas mensalmente", "20", "2025", "Número", "80", "Número", "20", "20"),
+        ],
+        (5, 3): [
+            row("5.3.2", "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)",
+                "Ofertar, no mínimo, 1 (uma) ação integrada e interinstitucional de capacitação por semestre.",
+                "Registro em ata da capacitação", "2", "2025", "Número", "8", "Número", "2", "2"),
+            row("5.3.2", "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)",
+                "Participar e atuar nas reuniões mensais.",
+                "Registro em ata das reuniões", "12", "2025", "Número", "48", "Número", "12", "12"),
+            row("5.3.2", "Manter participação ativa na Comissão Intersetorial de Saúde do Trabalhador e da Trabalhadora (CISTT)",
+                "Realizar, no mínimo, 1 (uma) reunião semestral com o MPT para alinhamento das ações.",
+                "Registro em ata", "2", "2025", "Número", "8", "Número", "2", "2"),
+            row("5.3.1", "Estruturar equipe mínima para o desenvolvimento das ações de vigilância em saúde do trabalhador",
+                "Criar vaga e nomear, no mínimo, 1 (um) engenheiro de segurança do trabalho e 1 (um) técnico de segurança do trabalho.",
+                "Profissionais nomeados", "1", "2025", "Número", "2", "Número", "1", "1"),
+            row("5.3.1", "Estruturar equipe mínima para o desenvolvimento das ações de vigilância em saúde do trabalhador",
+                "Instituir o Setor de Vigilância em Saúde do Trabalhador no organograma da Secretaria Municipal de Saúde, com previsão de função gratificada.",
+                "Organograma atualizado e função gratificada instituída", "1", "2025", "Número", "1", "Número", "1", "0"),
+            row("5.3.7", "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+                "Levantar, junto à Superintendência Regional de Saúde, a disponibilidade microrregional e macrorregional para a implantação do CEREST no município de Varginha.",
+                "Emissão de relatório conclusivo referente aos levantamentos realizados",
+                "1", "2025", "Número", "1", "Número", "1", "-"),
+            row("5.3.7", "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha",
+                "Realizar análise de custo e viabilidade.",
+                "Emissão de relatório conclusivo referente aos levantamentos realizados",
+                "1", "2025", "Número", "1", "Número", "1", "-"),
+        ],
         (5, 4): [
             row(
                 "5.4.1",
                 "Realizar treinamento para os profissionais lotados no setor, visando à execução das rotinas de trabalho",
-                "Capacitar os ACE em ações de vigilância e controle das zoonoses. Capacitar os técnicos de enfermagem, ACS e ACE para bloqueios e campanhas antirrábicas",
+                "Capacitar os ACE em ações de vigilância e controle das zoonoses.",
+                "Realizar pelo menos 1 capacitação por semestre",
+                "0", "2025", "Número", "1", "Número", "2", "2",
+            ),
+            row(
+                "5.4.1",
+                "Realizar treinamento para os profissionais lotados no setor, visando à execução das rotinas de trabalho",
+                "Capacitar os técnicos de enfermagem, ACS e ACE para bloqueios e campanhas antirrábicas.",
                 "Realizar pelo menos 1 capacitação por semestre",
                 "0", "2025", "Número", "1", "Número", "2", "2",
             ),
@@ -280,7 +489,13 @@ def repaired_rows() -> dict[tuple[int, int], list[dict[str, str]]]:
             ),
             row(
                 "5.4.5", "Avaliar a ocorrência de eventos adversos pós-vacinação",
-                "1. Investigar e monitorar os casos de eventos adversos pós-vacinação. 2. Informar, por telefone, todo óbito ou evento grave ocorrido.",
+                "Investigar e monitorar os casos de eventos adversos pós-vacinação.",
+                "100% das fichas de notificação de eventos adversos pós-vacinação com preenchimento completo.",
+                "0", "2025", "Porcentagem", "100", "Porcentagem", "100", "100",
+            ),
+            row(
+                "5.4.5", "Avaliar a ocorrência de eventos adversos pós-vacinação",
+                "Informar, por telefone, todo óbito ou evento grave ocorrido.",
                 "100% das fichas de notificação de eventos adversos pós-vacinação com preenchimento completo.",
                 "0", "2025", "Porcentagem", "100", "Porcentagem", "100", "100",
             ),
@@ -324,6 +539,21 @@ DESCRIPTION_REPAIRS = {
     "5.4.6": "Nomear coordenador para o setor de zoonoses.",
 }
 
+UPA_ACTION_STAGES = {
+    "3.5.1": ["Cadastro no NOTIVISA atualizado", "Notificações constantes no sistema", "Ações realizadas (relatórios quadrimestrais)"],
+    "3.5.2": ["Gestão de riscos implantada", "Pulseira adquirida e implantada", "Ações realizadas (relatórios quadrimestrais)", "% de eventos adversos investigados", "Manter visitas frequentes à beira do leito"],
+    "3.5.3": ["Programa implementado", "Diretrizes implementadas", "% de surtos investigados", "% dos controles das infecções nas áreas da Unidade", "% de diminuição de IRAS", "Relatório de controle de Mom (semestral)", "Ações realizadas (relatórios quadrimestrais)"],
+    "3.5.6": ["Levantamento técnico inicial e levantamento de documentos", "Elaboração de projeto técnico (PCI)", "Protocolo do Corpo de Bombeiros", "Adequações físicas na UPA, se houver necessidade", "Solicitação de vistoria", "Vistoria do Corpo de Bombeiros", "Emissão do AVCB"],
+    "3.5.7": ["Profissionais alocados na UPA (SUSFÁCIL)", "Profissionais alocados na UPA (Setor Administrativo)", "Profissionais alocados na UPA (Fisioterapeutas)", "Profissionais alocados na UPA (Assistentes Sociais)", "Profissionais alocados na UPA (Enfermagem)", "Profissionais alocados na UPA (médicos plantonistas pediatras)", "Profissionais alocados na UPA (Médicos Plantonistas Clínicos Gerais)", "Profissionais alocados na UPA (Médicos Plantonistas Cirurgiões Gerais)"],
+    "3.5.8": ["Diagnóstico da situação atual", "Projeto de dimensionamento elétrico", "Orçamento e processo de aquisição para a ampliação", "Adequações estruturais e instalações", "Orçamento e processo de aquisição do equipamento", "Instalação do novo gerador/ampliação do sistema", "Teste final e entrega operacional"],
+    "3.5.9": ["Instituição da comissão e publicação da portaria", "Capacitação dos integrantes em gestão documental e Tabela de Temporalidade", "Disponibilização dos instrumentos arquivísticos: adoção da Tabela de Temporalidade Documental (TTD) e do Plano de Classificação", "Diagnóstico do acervo documental de todos os setores da UPA", "Comissão atuante"],
+    "3.5.10": ["Diagnóstico - Grau de desgaste dos móveis atuais", "Projeto / Especificações", "Licitação / Contratação", "Fabricação, entregas e instalação"],
+    "3.5.11": ["Formalização do diagnóstico e das necessidades assistenciais", "Projeto arquitetônico e layout", "Custos, orçamento e processo administrativo", "Execução da obra", "Instalação de equipamentos, mobília e infraestrutura", "Adequação assistencial e fluxo de atendimento", "Entrega final e funcionamento"],
+    "3.5.12": ["Formalização do diagnóstico e das necessidades assistenciais", "Projeto arquitetônico e layout", "Custos, orçamento e processo administrativo", "Execução da obra", "Instalação de equipamentos, mobília e infraestrutura", "Adequação assistencial e fluxo de atendimento", "Entrega final e funcionamento"],
+    "3.5.13": ["Formalização do diagnóstico e das necessidades assistenciais", "Projeto arquitetônico e layout", "Custos, orçamento e processo administrativo", "Execução da obra", "Instalação de equipamentos, mobília e infraestrutura", "Adequação assistencial e fluxo de atendimento", "Entrega final e funcionamento"],
+    "3.5.14": ["Diagnóstico da necessidade e análise assistencial", "Projeto arquitetônico e adequações estruturais", "Custos, orçamento e processo administrativo", "Execução da obra", "Instalação de equipamentos, mobília e infraestrutura", "Entrega e avaliação inicial"],
+}
+
 
 def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
     if not SOURCE.exists():
@@ -334,6 +564,7 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
     current_directive: int | None = None
     current_objective: int | None = None
     current_goal: dict[str, str] | None = None
+    current_section: tuple[int, int] | None = None
     # 12-column tables can continue on the next PDF page without repeating
     # their header. Remember the declared layout until a later header changes it.
     last_12_column_has_sector = False
@@ -377,7 +608,11 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
                 # for goal codes. Prefer a complete code in the number column;
                 # only search other columns for the two displaced Zoonoses rows.
                 code = cells[0] if cells and CODE.match(cells[0]) else next(
-                    (cell for cell in cells[1:] if CODE.match(cell)),
+                    (
+                        cell
+                        for cell in cells[1:]
+                        if CODE.match(cell) and section_from_code(cell)
+                    ),
                     None,
                 )
                 number_cell_codes = re.findall(
@@ -390,21 +625,25 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
                     # to the preceding goal.
                     current_goal = None
                     continue
-                current_section = section_from_code(code) if code else (
+                detected_section = section_from_code(code) if code else (
                     (current_directive, current_objective)
                     if current_directive is not None and current_objective is not None
                     else None
                 )
 
-                if code and current_section in SECTIONS:
+                if code and detected_section in SECTIONS:
                     goal = parse_goal(raw_values, code, has_sector)
-                    grouped.setdefault(current_section, []).append(goal)
+                    grouped.setdefault(detected_section, []).append(goal)
                     current_goal = goal
+                    current_section = detected_section
                 elif current_goal and not is_header(cells) and not directive_match and not objective_match:
                     # Tables may split a long goal/action across two visual rows.
                     # Only append rows that carry substantive content.
                     if any(cells[1:]):
-                        merge_continuation(current_goal, raw_values, has_sector)
+                        expanded = merge_continuation(current_goal, raw_values, has_sector)
+                        if expanded and current_section:
+                            grouped.setdefault(current_section, []).append(expanded)
+                            current_goal = expanded
 
     for section, rows in repaired_rows().items():
         repair_codes = {row["code"] for row in rows}
@@ -414,7 +653,13 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
         grouped[section].extend(rows)
     # These two extracted "codes" are visual total/header cells, not PMS goals.
     for rows in grouped.values():
-        rows[:] = [row for row in rows if row["code"] not in {"3.5.5", "5.1.13"}]
+        rows[:] = [
+            row
+            for row in rows
+            if row["code"] not in {"3.5.5", "5.1.13"}
+            and (row["actions"] or row["indicator"])
+        ]
+        expanded_rows: list[dict[str, str]] = []
         for row in rows:
             # Continuation rows are joined after their cells were individually
             # normalized. Normalize the completed fields once more so a word
@@ -423,6 +668,16 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
                 row[field] = clean(value)
             if not row["description"]:
                 row["description"] = DESCRIPTION_REPAIRS.get(row["code"], "")
+            row["actions"] = strip_action_identifier(row["actions"])
+            stages = UPA_ACTION_STAGES.get(row["code"])
+            if stages:
+                for stage in stages:
+                    expanded = row.copy()
+                    expanded["actions"] = stage
+                    expanded_rows.append(expanded)
+            else:
+                expanded_rows.append(row)
+        rows[:] = expanded_rows
     for rows in grouped.values():
         rows.sort(key=goal_sort_key)
     return grouped

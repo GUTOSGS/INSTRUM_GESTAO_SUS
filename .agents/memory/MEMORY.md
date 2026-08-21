@@ -1,0 +1,1 @@
+- [Identidade das linhas PAS](pas-monitoring-identity.md) — os códigos do PMS são referências instáveis; ações e indicadores determinam a linha de monitoramento.

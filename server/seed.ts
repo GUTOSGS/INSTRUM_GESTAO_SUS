@@ -323,8 +323,25 @@ async function seedPas(year: 2026 | 2027) {
     .from(directives)
     .where(eq(directives.cycle, cycle));
   const normalized = (value: string | null) => (value || "").replace(/\s+/g, " ").trim();
-  const legacyCodeAliases: Record<string, string[]> = {
-    "1.1.9": ["1.1.91.1.10"],
+  const normalizedAction = (value: string | null) =>
+    normalized(value).replace(/^\d+\s*[.\-–]\s*/, "");
+  const isSameMonitoringRow = (
+    template: typeof goalTemplates.$inferSelect,
+    row: (typeof source)[number]["rows"][number]
+  ) => {
+    const rowAction = normalizedAction(row.actions);
+    const templateAction = normalizedAction(template.actions);
+    if (rowAction || templateAction) {
+      return (
+        rowAction === templateAction &&
+        normalized(template.metaDescription) === normalized(row.description) &&
+        normalized(template.monitoringIndicator) === normalized(row.indicator)
+      );
+    }
+    return (
+      normalized(template.metaDescription) === normalized(row.description) &&
+      normalized(template.monitoringIndicator) === normalized(row.indicator)
+    );
   };
   const retiredLegacyCodes = new Set(["3.5.5", "6.1.8"]);
 
@@ -382,32 +399,11 @@ async function seedPas(year: 2026 | 2027) {
           )
       ).map((result) => result.goalTemplateId)
     );
-    const sourceCodeCounts = new Map<string, number>();
-    for (const row of section.rows) {
-      sourceCodeCounts.set(row.code, (sourceCodeCounts.get(row.code) || 0) + 1);
-    }
     const resultTemplateMappings = new Map<number, number>();
     for (const template of templates.filter((item) => resultTemplateIds.has(item.id))) {
       const matchingRowIndexes: number[] = [];
       section.rows.forEach((row, rowIndex) => {
-        const acceptedCodes = new Set([
-          row.code,
-          ...(legacyCodeAliases[row.code] || []),
-        ]);
-        if (!template.metaNo || !acceptedCodes.has(template.metaNo)) return;
-        if (sourceCodeCounts.get(row.code) === 1) {
-          matchingRowIndexes.push(rowIndex);
-          return;
-        }
-        const rowAction = normalized(row.actions);
-        const templateAction = normalized(template.actions);
-        const isMatch = rowAction || templateAction
-          ? rowAction === templateAction
-          : (
-          normalized(template.metaDescription) === normalized(row.description) &&
-          normalized(template.monitoringIndicator) === normalized(row.indicator)
-        );
-        if (isMatch) matchingRowIndexes.push(rowIndex);
+        if (isSameMonitoringRow(template, row)) matchingRowIndexes.push(rowIndex);
       });
       if (matchingRowIndexes.length !== 1) {
         preflightFailures.push(`${section.objective}: ${template.metaNo ?? "sem código"}`);
@@ -511,45 +507,22 @@ async function seedPas(year: 2026 | 2027) {
         : []
     );
 
-    const sourceCodeCounts = new Map<string, number>();
-    for (const row of section.rows) {
-      sourceCodeCounts.set(row.code, (sourceCodeCounts.get(row.code) || 0) + 1);
-    }
     const usedTemplateIds = new Set<number>();
     const matchPlans = section.rows.map((row) => {
-      const rowAction = normalized(row.actions);
-      const acceptedCodes = new Set([row.code, ...(legacyCodeAliases[row.code] || [])]);
       const candidates = existingTemplates.filter(
-        (template) =>
-          !usedTemplateIds.has(template.id) &&
-          !!template.metaNo &&
-          acceptedCodes.has(template.metaNo)
+        (template) => !usedTemplateIds.has(template.id)
       );
-      const exactMatch = candidates.find((template) => {
-        const templateAction = normalized(template.actions);
-        if (rowAction || templateAction) {
-          return rowAction === templateAction;
-        }
-        return (
-          normalized(template.metaDescription) === normalized(row.description) &&
-          normalized(template.monitoringIndicator) === normalized(row.indicator)
-        );
-      });
+      const exactMatches = candidates.filter((template) =>
+        isSameMonitoringRow(template, row)
+      );
+      const exactMatch = exactMatches.length === 1
+        ? exactMatches[0]
+        : exactMatches.find(
+            (template) =>
+              !existingResultTemplateIds.has(template.id) && template.orderNum >= 0
+          );
       let matchedTemplate = exactMatch;
 
-      // A unique PMS code is a stable identity even if editorial text was
-      // corrected by the source document. Repeated codes must match their
-      // individual action instead and never share a result arbitrarily.
-      if (!matchedTemplate && sourceCodeCounts.get(row.code) === 1) {
-        const candidatesWithResults = candidates.filter((template) =>
-          existingResultTemplateIds.has(template.id)
-        );
-        if (candidatesWithResults.length === 1) {
-          matchedTemplate = candidatesWithResults[0];
-        } else if (candidatesWithResults.length === 0) {
-          matchedTemplate = candidates.find((template) => template.orderNum > 0) ?? candidates[0];
-        }
-      }
       if (matchedTemplate) usedTemplateIds.add(matchedTemplate.id);
       return { row, matchedTemplate };
     });

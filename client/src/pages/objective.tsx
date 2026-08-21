@@ -494,7 +494,6 @@ export default function ObjectivePage() {
       <table className="w-full text-sm" data-testid="table-goals">
         <thead>
           <tr className="bg-muted/50 border-b">
-            <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
             <th className="text-left px-3 py-2 font-medium min-w-[250px]">
               Meta / Ações
             </th>
@@ -522,9 +521,6 @@ export default function ObjectivePage() {
                     className="border-b hover:bg-muted/30 transition-colors"
                     data-testid={`row-goal-${tmpl.id}`}
                   >
-                    <td className="px-3 py-2 text-muted-foreground align-top">
-                      {tmpl.metaNo}
-                    </td>
                     <td className="px-3 py-2 align-top">
                       {tmpl.metaDescription && (
                         <p className="font-medium text-xs text-primary mb-1">

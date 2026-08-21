@@ -75,7 +75,7 @@ export default function ConferenciaPage() {
     if (!goalsData?.templates) return null;
     const totalRows = goalsData.templates.length;
     const counts: Record<string, number> = { Q1: 0, Q2: 0, Q3: 0, RAG: 0 };
-    const pendencias: { metaNo: string; actions: string; missing: string[] }[] =
+    const pendencias: { actions: string; missing: string[] }[] =
       [];
 
     for (const tmpl of goalsData.templates) {
@@ -92,7 +92,6 @@ export default function ConferenciaPage() {
       }
       if (missing.length > 0) {
         pendencias.push({
-          metaNo: tmpl.metaNo || "?",
           actions: tmpl.actions || tmpl.metaDescription || "",
           missing,
         });
@@ -155,13 +154,7 @@ export default function ConferenciaPage() {
 
     return (
       <Card key={tmpl.id} className="p-3" data-testid={`card-conf-${tmpl.id}`}>
-        <div className="flex items-start gap-2 mb-2">
-          {tmpl.metaNo && (
-            <Badge variant="outline" className="text-[10px] shrink-0">
-              {tmpl.metaNo}
-            </Badge>
-          )}
-          <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 mb-2">
             {tmpl.metaDescription && (
               <p className="font-medium text-xs text-primary mb-0.5">
                 {tmpl.metaDescription}
@@ -170,7 +163,6 @@ export default function ConferenciaPage() {
             {tmpl.actions && (
               <p className="text-xs text-foreground">{tmpl.actions}</p>
             )}
-          </div>
         </div>
         <div className="grid grid-cols-4 gap-1.5 mt-2">
           {PERIODS.map((p) => {
@@ -273,12 +265,6 @@ export default function ConferenciaPage() {
                     key={i}
                     className="flex items-start gap-1.5 sm:gap-2 p-1.5 rounded bg-amber-50 dark:bg-amber-950/30"
                   >
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] shrink-0"
-                    >
-                      Meta {p.metaNo}
-                    </Badge>
                     <span className="text-muted-foreground truncate hidden sm:inline">
                       {p.actions.substring(0, 80)}
                     </span>
@@ -332,7 +318,6 @@ export default function ConferenciaPage() {
           <table className="w-full text-sm" data-testid="table-conferencia">
             <thead>
               <tr className="bg-muted/50 border-b">
-                <th className="text-left px-3 py-2 font-medium w-12">Nº</th>
                 <th className="text-left px-3 py-2 font-medium min-w-[200px]">
                   Meta / Ações
                 </th>
@@ -373,9 +358,6 @@ export default function ConferenciaPage() {
                     className="border-b hover:bg-muted/30"
                     data-testid={`row-conf-${tmpl.id}`}
                   >
-                    <td className="px-3 py-2 text-muted-foreground">
-                      {tmpl.metaNo}
-                    </td>
                     <td className="px-3 py-2">
                       {tmpl.metaDescription && (
                         <p className="font-medium text-xs text-primary mb-0.5">
