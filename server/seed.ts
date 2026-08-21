@@ -157,6 +157,7 @@ export async function seed() {
     }
 
     await seedGoalTemplates();
+    await seedPas2027();
     return;
   }
 
@@ -214,6 +215,7 @@ export async function seed() {
   console.log("Seed: complete.");
 
   await seedGoalTemplates();
+  await seedPas2027();
 }
 
 async function seedGoalTemplates() {
@@ -283,4 +285,123 @@ async function seedGoalTemplates() {
   }
 
   console.log(`Seed goals: inserted ${insertedCount} goal templates.`);
+}
+
+async function seedPas2027() {
+  const cycle = "PAS_2027";
+  const pasPath = path.resolve("data/pas_2027.json");
+  if (!existsSync(pasPath)) {
+    console.log("Seed PAS: pas_2027.json not found, skipping.");
+    return;
+  }
+
+  const existing = await db
+    .select()
+    .from(directives)
+    .where(eq(directives.cycle, cycle));
+  if (existing.length > 0) {
+    console.log("Seed PAS: PAS 2027 already populated, skipping.");
+    return;
+  }
+
+  const source = JSON.parse(readFileSync(pasPath, "utf-8")) as Array<{
+    directive: string;
+    directiveSlug: string;
+    objectiveCode: string;
+    objective: string;
+    rows: Array<{
+      code: string;
+      description: string;
+      actions: string;
+      indicator: string;
+      sector: string;
+      baselineValue: string;
+      baselineYear: string;
+      baselineUnit: string;
+      planTarget: string;
+      targetUnit: string;
+      target2026: string;
+      target2027: string;
+    }>;
+  }>;
+
+  const directiveMap = new Map<string, number>();
+  const objectiveMap = new Map<string, number>();
+  for (const section of source) {
+    let directiveId = directiveMap.get(section.directiveSlug);
+    if (!directiveId) {
+      const [created] = await db
+        .insert(directives)
+        .values({
+          name: section.directive,
+          slug: `pas-2027-${section.directiveSlug}`,
+          cycle,
+        })
+        .returning();
+      directiveId = created.id;
+      directiveMap.set(section.directiveSlug, directiveId);
+    }
+
+    const objectiveKey = `${section.directiveSlug}:${section.objectiveCode}`;
+    const [objective] = await db
+      .insert(objectives)
+      .values({
+        directiveId,
+        code: section.objectiveCode,
+        name: section.objective,
+        slug: `pas-2027-${section.directiveSlug}-${section.objectiveCode.toLowerCase()}`,
+        orderNum: Number(section.objectiveCode.replace("OBJ", "")),
+      })
+      .returning();
+    objectiveMap.set(objectiveKey, objective.id);
+
+    for (let index = 0; index < section.rows.length; index++) {
+      const row = section.rows[index];
+      await db.insert(goalTemplates).values({
+        objectiveId: objective.id,
+        year: 2027,
+        orderNum: index + 1,
+        metaNo: row.code,
+        metaDescription: row.description,
+        actions: row.actions || "",
+        monitoringIndicator: row.indicator || "",
+        baselineIndicator: row.baselineValue || row.baselineUnit || "",
+        planTarget: row.planTarget || "",
+        unitOfMeasure: row.targetUnit || "",
+        sector: row.sector || null,
+        baselineValue: row.baselineValue || null,
+        baselineYear: row.baselineYear || null,
+        baselineUnit: row.baselineUnit || null,
+        annualTarget2026: row.target2026 || null,
+        annualTarget2027: row.target2027 || null,
+      });
+    }
+  }
+
+  const allAccounts = await db.select().from(accounts);
+  const originalDirectives = new Map(
+    (await db.select().from(directives).where(eq(directives.cycle, "RDQA_2025")))
+      .map((directive) => [directive.slug, directive.id])
+  );
+  for (const accountMapping of ACCOUNTS) {
+    const account = allAccounts.find((item) => item.username === accountMapping.username);
+    const originalDirectiveId = originalDirectives.get(accountMapping.directiveSlug);
+    if (!account || !originalDirectiveId) continue;
+    for (const objectiveCode of accountMapping.objectiveCodes) {
+      const objectiveId = objectiveMap.get(`${accountMapping.directiveSlug}:${objectiveCode}`);
+      if (objectiveId) {
+        await db.insert(permissions).values({ accountId: account.id, objectiveId });
+      }
+    }
+  }
+
+  const sanitationAccount = allAccounts.find((account) => account.username === "semus_vs5");
+  const sanitationObjective = objectiveMap.get("vigilancia-sanitaria:OBJ1");
+  if (sanitationAccount && sanitationObjective) {
+    await db.insert(permissions).values({
+      accountId: sanitationAccount.id,
+      objectiveId: sanitationObjective,
+    });
+  }
+  console.log(`Seed PAS: inserted ${source.length} objectives for ${cycle}.`);
 }

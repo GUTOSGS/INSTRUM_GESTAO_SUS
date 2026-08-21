@@ -50,14 +50,17 @@ export default function ConferenciaPage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
+  const isPas2027 = window.location.pathname.startsWith("/pas-2027/");
+  const apiPrefix = isPas2027 ? "/api/pas-2027" : "/api";
+  const objectivePath = isPas2027 ? `/pas-2027/objective/${objectiveId}` : `/objective/${objectiveId}`;
   const isMobile = useIsMobile();
 
   const { data: tree } = useQuery<DirectiveTree[]>({
-    queryKey: ["/api/directives"],
+    queryKey: [`${apiPrefix}/directives`],
   });
 
   const { data: goalsData, isLoading } = useQuery<GoalsData>({
-    queryKey: ["/api/objectives", objectiveId, "goals"],
+    queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
@@ -99,6 +102,7 @@ export default function ConferenciaPage() {
   }, [goalsData]);
 
   const handleExport = (format: "txt" | "pdf") => {
+    if (isPas2027) return;
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
       "_blank"
@@ -131,7 +135,7 @@ export default function ConferenciaPage() {
         <Button
           variant="secondary"
           className="h-11"
-          onClick={() => navigate(`/objective/${objectiveId}`)}
+          onClick={() => navigate(objectivePath)}
           data-testid="button-back-draft"
         >
           <ArrowLeft className="h-4 w-4 mr-1" /> Voltar ao Objetivo
@@ -192,7 +196,7 @@ export default function ConferenciaPage() {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => navigate(`/objective/${objectiveId}`)}
+        onClick={() => navigate(objectivePath)}
         className="mb-3 sm:mb-4 h-10"
         data-testid="button-back-conferencia"
       >
@@ -298,7 +302,7 @@ export default function ConferenciaPage() {
       )}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
-        <Button
+        {!isPas2027 && <Button
           onClick={() => handleExport("txt")}
           variant="outline"
           size="sm"
@@ -306,8 +310,8 @@ export default function ConferenciaPage() {
           data-testid="button-export-txt-conf"
         >
           <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
-        </Button>
-        <Button
+        </Button>}
+        {!isPas2027 && <Button
           onClick={() => handleExport("pdf")}
           variant="outline"
           size="sm"
@@ -315,7 +319,7 @@ export default function ConferenciaPage() {
           data-testid="button-export-pdf-conf"
         >
           <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
-        </Button>
+        </Button>}
       </div>
 
       {isMobile ? (

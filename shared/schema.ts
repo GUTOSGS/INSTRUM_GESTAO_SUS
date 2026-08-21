@@ -26,6 +26,7 @@ export const directives = pgTable("directives", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  cycle: varchar("cycle", { length: 32 }).notNull().default("RDQA_2025"),
 });
 
 export const objectives = pgTable("objectives", {
@@ -96,6 +97,12 @@ export const goalTemplates = pgTable(
     baselineIndicator: text("baseline_indicator").notNull(),
     planTarget: text("plan_target").notNull(),
     unitOfMeasure: text("unit_of_measure").notNull(),
+    sector: text("sector"),
+    baselineValue: text("baseline_value"),
+    baselineYear: text("baseline_year"),
+    baselineUnit: text("baseline_unit"),
+    annualTarget2026: text("annual_target_2026"),
+    annualTarget2027: text("annual_target_2027"),
   },
   (table) => [
     unique("goal_template_unique").on(table.objectiveId, table.year, table.orderNum),
@@ -136,11 +143,6 @@ export const objectiveStatuses = pgTable(
   ]
 );
 
-export const insertEntrySchema = createInsertSchema(entries).omit({
-  id: true,
-  updatedAt: true,
-});
-
 export const upsertEntrySchema = z.object({
   status: z.enum(["NAO_INICIADO", "EM_ANDAMENTO", "CONCLUIDO"]),
   resultado: z.string().default(""),
@@ -179,7 +181,7 @@ export type AuditLogEntry = typeof auditLog.$inferSelect;
 export type GoalTemplate = typeof goalTemplates.$inferSelect;
 export type GoalResult = typeof goalResults.$inferSelect;
 export type ObjectiveStatus = typeof objectiveStatuses.$inferSelect;
-export type InsertEntry = z.infer<typeof insertEntrySchema>;
+export type InsertEntry = Omit<typeof entries.$inferInsert, "id" | "updatedAt">;
 export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type GoalResultUpdate = z.infer<typeof goalResultUpdateSchema>;

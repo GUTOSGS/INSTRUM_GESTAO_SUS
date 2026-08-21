@@ -22,7 +22,7 @@ import {
 } from "@shared/schema";
 
 export interface IStorage {
-  getDirectivesWithObjectives(): Promise<
+  getDirectivesWithObjectives(cycle?: string): Promise<
     (Directive & { objectives: Objective[] })[]
   >;
   getAccountByUsername(username: string): Promise<Account | undefined>;
@@ -73,9 +73,14 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  async getDirectivesWithObjectives() {
-    const allDirectives = await db.select().from(directives);
-    const allObjectives = await db.select().from(objectives).orderBy(asc(objectives.orderNum));
+  async getDirectivesWithObjectives(cycle?: string) {
+    const allDirectives = cycle
+      ? await db.select().from(directives).where(eq(directives.cycle, cycle))
+      : await db.select().from(directives).where(eq(directives.cycle, "RDQA_2025"));
+    const directiveIds = allDirectives.map((directive) => directive.id);
+    const allObjectives = directiveIds.length
+      ? await db.select().from(objectives).where(inArray(objectives.directiveId, directiveIds)).orderBy(asc(objectives.orderNum))
+      : [];
     return allDirectives.map((d) => ({
       ...d,
       objectives: allObjectives.filter((o) => o.directiveId === d.id),

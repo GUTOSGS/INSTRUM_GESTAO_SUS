@@ -1,0 +1,1290 @@
+{
+  "source": "attached_assets/PAS_2027-4-58_1787272350863.pdf",
+  "pages": 55,
+  "reference_pages": [
+    {
+      "page": 1,
+      "image": ".agents/outputs/pas_2027/page-01.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            14.15999984741211,
+            28.528820037841797,
+            320.9991149902344,
+            40.83842086791992
+          ],
+          "text": "PROGRAMAÇÃO ANUAL DE SAÚDE DE VARGINHA - 2027"
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            46.28001403808594,
+            485.08599853515625,
+            59.66001510620117
+          ],
+          "text": "Observação:"
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            69.22883605957031,
+            830.7646484375,
+            95.09839630126953
+          ],
+          "text": "Diretrizes: estabelecidas pelo Conselho de Saúde e Conferência de Saúde, orientam escolhas estratégicas e prioritárias, embasadas pelas características epidemiológicas, pela organização dos serviços, pelo sistema de saúde e pelos marcos da Política de Saúde."
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            110.38880920410156,
+            464.41912841796875,
+            122.69840240478516
+          ],
+          "text": "Objetivos: expressam resultados desejados, “o que se quer” ao final do período de gestão."
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            137.02882385253906,
+            830.7847290039062,
+            162.0884246826172
+          ],
+          "text": "Metas: expressam a medida de alcance do objetivo e os desafios a serem enfrentados. As metas devem ser específicas (objetivas, precisas), mensuráveis (quantificáveis, com indicadores), alcançáveis (atingíveis), realistas (alinhadas com o objetivo) e temporais (com prazo previsto)."
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            241.3388214111328,
+            830.7764892578125,
+            266.368408203125
+          ],
+          "text": "Indicadores: são medida-síntese, de registro, que permite mostrar e mensurar aspectos relacionados a determinado conceito, fenômeno, problema ou resultado de uma intervenção."
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            280.71881103515625,
+            830.7986450195312,
+            330.9483947753906
+          ],
+          "text": "Buscando tornar o processo de construção do Plano inteligível e de fácil acesso, até mesmo na relação com os outros instrumentos de gestão, respeitou-se como Diretrizes as subfunções de financiamento do SUS (Atenção Básica, Média e Alta Complexidade Ambulatorial e Hospitalar, Vigilância Sanitária, Vigilância Epidemiológica – Vigilância em Saúde - Administração Geral), colocando como objetivos o desenvolvimento dos setores que estão ligados a cada subfunção. Além disso as redes já mais desenvolvidas estão alinhadas a objetivos específicos."
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "image": ".agents/outputs/pas_2027/page-04.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            57.0,
+            14.894978523254395,
+            200.81993103027344,
+            35.36997985839844
+          ],
+          "text": "monitorização de indicadores e divulgação periódica de resultados."
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            14.894978523254395,
+            325.7060546875,
+            87.59001159667969
+          ],
+          "text": "SEMUS com divulgação de resultados de indicadores. 1.1.14 Ampliar e fortalecer os Setores de Vigilância em Saúde (Sanitária, Ambiental e Epidemiológica), com ampliação de equipes e educação continuada."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            36.13502883911133,
+            325.697021484375,
+            77.27000427246094
+          ],
+          "text": "Percentual de equipes de vigilância com plano anual de educação permanente executado."
+        },
+        {
+          "bbox": [
+            334.25,
+            36.13502883911133,
+            636.322021484375,
+            77.27000427246094
+          ],
+          "text": "VS 2025 % de equipes Alcançar 100% das equipes de vigilância com plano de educação permanente executado até 2029. Base 0"
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            36.13502883911133,
+            777.802001953125,
+            46.17002868652344
+          ],
+          "text": "% 40 60"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            88.4749984741211,
+            200.8919677734375,
+            129.4700164794922
+          ],
+          "text": "1.1.15 Promover reforma das dependências físicas do Setor de Zoonoses, conforme projeto técnico existente."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            88.4749984741211,
+            325.8320007324219,
+            139.91001892089844
+          ],
+          "text": "Situação de reforma das instalações do Setor de Zoonoses (0 = não reformado; 1 = reforma concluída conforme projeto)."
+        },
+        {
+          "bbox": [
+            334.25,
+            88.4749984741211,
+            634.7412719726562,
+            108.83000183105469
+          ],
+          "text": "ZOONOSES 2025 situação (0–1) Concluir a reforma do Setor de Zoonoses até 2028."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            88.4749984741211,
+            772.8820190429688,
+            98.50999450683594
+          ],
+          "text": "situação (0–1) 0 0"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            140.6750030517578,
+            200.86495971679688,
+            192.13999938964844
+          ],
+          "text": "1.1.16 Ampliar e reformar a Unidade de Pronto Atendimento (UPA), com áreas separadas para adultos e crianças e espaços adequados para situações de epidemia."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            140.6750030517578,
+            325.7420349121094,
+            212.78001403808594
+          ],
+          "text": "Percentual de metas físicas do projeto de reforma e ampliação da UPA executadas (área construída, ambientes específicos e fluxos separados)."
+        },
+        {
+          "bbox": [
+            334.25,
+            140.6750030517578,
+            630.7633056640625,
+            181.8199920654297
+          ],
+          "text": "UPA (MAC) 2025 % de metas físicas Executar 100% das metas físicas previstas no projeto de reforma/ampliação da UPA até 2029."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            140.6750030517578,
+            777.802001953125,
+            150.7100067138672
+          ],
+          "text": "% 20 50"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            213.6649932861328,
+            200.8739471435547,
+            254.78001403808594
+          ],
+          "text": "1.1.17 Estudar e implantar, quando viável, a extensão do horário de funcionamento de Unidades Básicas de Saúde até 20h30."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            213.6649932861328,
+            325.7420349121094,
+            244.3400115966797
+          ],
+          "text": "Número de UBS com horário estendido de funcionamento até 20h30."
+        },
+        {
+          "bbox": [
+            334.25,
+            213.6649932861328,
+            633.7603149414062,
+            244.3400115966797
+          ],
+          "text": "APS 2025 nº de UBS Implantar horário estendido em, no mínimo, X UBS até 2029. 08 ubs"
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            213.6649932861328,
+            789.322021484375,
+            223.6999969482422
+          ],
+          "text": "nº de UBS 0 piloto"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            255.5449981689453,
+            200.84693908691406,
+            286.2400207519531
+          ],
+          "text": "1.1.18 Implantar Centro de Especialidades Pediátricas no antigo prédio do Hospital da Criança."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            255.5449981689453,
+            325.70599365234375,
+            307.0000305175781
+          ],
+          "text": "Situação de implantação do Centro de Especialidades Pediátricas (0 = inexistente; 1 = implantado e em funcionamento)."
+        },
+        {
+          "bbox": [
+            334.25,
+            255.5449981689453,
+            632.8333740234375,
+            296.6800231933594
+          ],
+          "text": "MAC - APS 2025 situação (0–1) Implantar e colocar em funcionamento o Centro de Especialidades Pediátricas até 2028."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            255.5449981689453,
+            772.8820190429688,
+            265.58001708984375
+          ],
+          "text": "situação (0–1) 0 0"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            307.7650146484375,
+            200.85598754882812,
+            348.8800048828125
+          ],
+          "text": "1.1.19 Ampliar a cobertura do Programa Saúde da Família, compondo novas equipes para bairros e zona rural ainda não cobertos."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            307.7650146484375,
+            325.70599365234375,
+            338.5600280761719
+          ],
+          "text": "Cobertura populacional estimada pelas equipes de Saúde da Família."
+        },
+        {
+          "bbox": [
+            334.25,
+            307.7650146484375,
+            636.775390625,
+            348.8800048828125
+          ],
+          "text": "APS 2025 % da população Alcançar pelo menos a meta de cobertura pactuada nacionalmente (por exemplo, ≥80%) até 2029."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            307.7650146484375,
+            816.6401977539062,
+            328.2400207519531
+          ],
+          "text": "% baseline baseline+10 p.p."
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            349.64501953125,
+            200.89195251464844,
+            401.1100158691406
+          ],
+          "text": "1.1.20 Recompor o quadro de profissionais de saúde, reduzindo vazios assistenciais, especialmente em períodos de férias e afastamentos."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            349.64501953125,
+            325.71502685546875,
+            411.5500183105469
+          ],
+          "text": "Proporção de cargos assistenciais ocupados em relação ao total de cargos previstos nas unidades básicas e serviços ambulatoriais."
+        },
+        {
+          "bbox": [
+            334.25,
+            349.64501953125,
+            483.455078125,
+            370.1200256347656
+          ],
+          "text": "GESTÃO 2025 % de cargos ocupados"
+        },
+        {
+          "bbox": [
+            521.7100219726562,
+            349.64501953125,
+            628.7472534179688,
+            380.47003173828125
+          ],
+          "text": "Alcançar pelo menos 95% dos cargos assistenciais ocupados até 2029."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            349.64501953125,
+            777.802001953125,
+            359.6800231933594
+          ],
+          "text": "% 80 85"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            412.3150329589844,
+            200.8649444580078,
+            443.1100158691406
+          ],
+          "text": "1.1.21 Construir novas Unidades Básicas de Saúde em bairros ainda não atendidos."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            412.3150329589844,
+            325.7240905761719,
+            453.4300231933594
+          ],
+          "text": "Número de novas UBS construídas ou alugadas e em funcionamento no período do plano."
+        },
+        {
+          "bbox": [
+            334.25,
+            412.3150329589844,
+            627.7933349609375,
+            453.4300231933594
+          ],
+          "text": "APS 2025 nº de UBS Construir ou disponibilizar pelo menos X novas UBS até 2029 (definir quantitativo)."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            412.3150329589844,
+            813.9420166015625,
+            422.35003662109375
+          ],
+          "text": "nº de UBS 0 início obras"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            454.1950378417969,
+            200.8649444580078,
+            495.33001708984375
+          ],
+          "text": "1.1.22 Reformar, ampliar e melhorar a ambiência das Unidades Básicas de Saúde, com manutenção corretiva e preventiva."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            454.1950378417969,
+            325.7419738769531,
+            505.6500244140625
+          ],
+          "text": "Percentual de UBS com intervenções de reforma/ampliação e adequação de ambiência concluídas."
+        },
+        {
+          "bbox": [
+            334.25,
+            454.1950378417969,
+            632.7161865234375,
+            495.33001708984375
+          ],
+          "text": "APS 2025 % de UBS Alcançar pelo menos 80% das UBS com intervenções de melhoria de ambiência concluídas até 2029."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            454.1950378417969,
+            777.802001953125,
+            464.23004150390625
+          ],
+          "text": "% 20 40"
+        },
+        {
+          "bbox": [
+            19.799999237060547,
+            506.5350036621094,
+            200.8739776611328,
+            557.9700317382812
+          ],
+          "text": "1.1.23 Ampliar o prédio da Policlínica Central, com nova ala e preservação do estacionamento, aumentando a oferta de exames especializados."
+        },
+        {
+          "bbox": [
+            209.3000030517578,
+            506.5350036621094,
+            325.72406005859375,
+            547.530029296875
+          ],
+          "text": "Variação percentual da capacidade instalada de exames especializados na Policlínica Central."
+        },
+        {
+          "bbox": [
+            334.25,
+            506.5350036621094,
+            503.9571838378906,
+            526.8900146484375
+          ],
+          "text": "MAC 2025 % de aumento da capacidade"
+        },
+        {
+          "bbox": [
+            521.7100219726562,
+            506.5350036621094,
+            636.7572631835938,
+            547.530029296875
+          ],
+          "text": "Aumentar em pelo menos 50% a capacidade instalada de exames especializados até 2029."
+        },
+        {
+          "bbox": [
+            645.7000122070312,
+            506.5350036621094,
+            824.6220092773438,
+            516.5700073242188
+          ],
+          "text": "% baseline baseline+10%"
+        }
+      ]
+    },
+    {
+      "page": 12,
+      "image": ".agents/outputs/pas_2027/page-12.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            22.559999465942383,
+            56.49342346191406,
+            54.821998596191406,
+            69.9732666015625
+          ],
+          "text": "2.1.20"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            32.41499710083008,
+            250.94993591308594,
+            94.19001770019531
+          ],
+          "text": "Rever o Dimensionamento dos profissionais e organizar o calendário de férias em parceria com o Departamento de Recursos Humanos. Fazer um dimensionamento da equipe assistencial com base nos serviços oferecidos na APS"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            28.695026397705078,
+            801.58203125,
+            49.17002868652344
+          ],
+          "text": "Calendários de férias estabelecido 0 2025 Número 1 Número 1 1"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            77.55501556396484,
+            801.58203125,
+            97.91001892089844
+          ],
+          "text": "Nomeação de servidores para substituição de férias 0 2025 Número 1 Número 4 4"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            120.93345642089844,
+            247.9219970703125,
+            134.41329956054688
+          ],
+          "text": "2.1.21 Ampliar o posto de coleta de sangue. (PACE)"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            112.4749984741211,
+            392.4051818847656,
+            143.15000915527344
+          ],
+          "text": "Aumentar os dias de coleta para 05 vezes na semana com coleta de medula."
+        },
+        {
+          "bbox": [
+            397.010009765625,
+            122.79500579833984,
+            801.58203125,
+            132.8300018310547
+          ],
+          "text": "0 2025 Número 1 Número 1 0"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            163.02500915527344,
+            253.3258819580078,
+            193.8199920654297
+          ],
+          "text": "2.1.22 Implantar vagas de residência multiprofissional e médica no âmbito da atenção básica municipal"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            173.3450164794922,
+            801.58203125,
+            183.38002014160156
+          ],
+          "text": "Programa de residência criado 0 2025 Número 1 Número 1 0"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            225.6649932861328,
+            241.89593505859375,
+            256.34002685546875
+          ],
+          "text": "2.1.23 Ampliar a oferta das Práticas Integrativas e Complementares pelas Equipes de Atenção Primária à Saúde."
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            235.98500061035156,
+            814.5419921875,
+            246.02000427246094
+          ],
+          "text": "% de unidades ofertando PICS 10 2025 % 80 % 30% 40%"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            279.5650329589844,
+            801.58203125,
+            300.0400085449219
+          ],
+          "text": "2.1.24 Incluir a atenção a população LGBTQIA+ na programação da Atenção Primária à Saúde. Inclusão formalizada 0 2025 Número 1 Número 1 0"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            380.4534606933594,
+            54.821998596191406,
+            404.23004150390625
+          ],
+          "text": "2.1.25"
+        },
+        {
+          "bbox": [
+            63.84000015258789,
+            371.9950256347656,
+            255.75592041015625,
+            382.030029296875
+          ],
+          "text": "Monitorar os indicadores de Boas Práticas para"
+        },
+        {
+          "bbox": [
+            67.80000305175781,
+            382.3150329589844,
+            252.0019989013672,
+            392.35003662109375
+          ],
+          "text": "a Atenção Primária – Componente Qualidade"
+        },
+        {
+          "bbox": [
+            85.34400177001953,
+            392.7550354003906,
+            234.48199462890625,
+            413.1100158691406
+          ],
+          "text": "Cuidado no Desenvolvimento Infantil"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            311.3650207519531,
+            382.4601135253906,
+            331.72003173828125
+          ],
+          "text": "Primeira Consulta na APS até 30º dia (médico ou enf)"
+        },
+        {
+          "bbox": [
+            397.010009765625,
+            358.64501953125,
+            535.2520141601562,
+            389.35003662109375
+          ],
+          "text": "22% 2025 %"
+        },
+        {
+          "bbox": [
+            618.5800170898438,
+            368.9950256347656,
+            814.5419921875,
+            379.030029296875
+          ],
+          "text": "% 30% 40%"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            332.7250061035156,
+            391.78424072265625,
+            436.8700256347656
+          ],
+          "text": "Registro de 09 (nove) consultas por médico ou enf até 02 anos de vida Registro de 09 (nove) medições de peso e altura até anos de vida Registro de 02 (duas) Visitas de ACS sendo a 1ª até os 30 dias de vida e a 2ª até os 02 anos de vida"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            440.39501953125,
+            366.4581298828125,
+            471.1900329589844
+          ],
+          "text": "Cobertura vacinal de poliomielite inativada e de pentavalente."
+        },
+        {
+          "bbox": [
+            397.010009765625,
+            450.7149963378906,
+            819.822021484375,
+            460.75
+          ],
+          "text": "42% 2025 % >95% % >95% >95%"
+        },
+        {
+          "bbox": [
+            22.559999465942383,
+            508.8734436035156,
+            54.821998596191406,
+            532.6500244140625
+          ],
+          "text": "2.1.26"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            487.57501220703125,
+            389.8941345214844,
+            518.25
+          ],
+          "text": "Primeira Consulta na APS até a 12ª semana de gestação (médico ou enf)"
+        },
+        {
+          "bbox": [
+            397.010009765625,
+            505.4549865722656,
+            535.2520141601562,
+            536.25
+          ],
+          "text": "50% 2025 %"
+        },
+        {
+          "bbox": [
+            618.5800170898438,
+            515.89501953125,
+            814.5419921875,
+            525.9300537109375
+          ],
+          "text": "% 60% 70%"
+        },
+        {
+          "bbox": [
+            260.4200134277344,
+            534.135009765625,
+            383.4051818847656,
+            564.9300537109375
+          ],
+          "text": "Mínimo de 07 (sete) consultas na APS por médico ou enfermeiro"
+        }
+      ]
+    },
+    {
+      "page": 24,
+      "image": ".agents/outputs/pas_2027/page-24.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            14.15999984741211,
+            33.73500442504883,
+            110.16200256347656,
+            43.77000427246094
+          ],
+          "text": "Regulação do Acesso"
+        },
+        {
+          "bbox": [
+            18.0,
+            68.79500579833984,
+            399.51202392578125,
+            78.83000183105469
+          ],
+          "text": "OBJETIVO Nº 3: qualificar as ações do Controle, Avaliação, Regulação e Auditoria da SEMUS"
+        },
+        {
+          "bbox": [
+            31.799999237060547,
+            140.9149932861328,
+            367.43310546875,
+            156.11000061035156
+          ],
+          "text": "Descrição da Meta Indicador para monitoramento e"
+        },
+        {
+          "bbox": [
+            257.6600036621094,
+            151.26499938964844,
+            337.2320251464844,
+            161.3000030517578
+          ],
+          "text": "avaliação da meta"
+        },
+        {
+          "bbox": [
+            456.30999755859375,
+            132.0349884033203,
+            685.8970336914062,
+            156.11000061035156
+          ],
+          "text": "Indicador (Linha-Base) Meta Plano(2022-"
+        },
+        {
+          "bbox": [
+            648.9400024414062,
+            156.4250030517578,
+            674.4819946289062,
+            166.4600067138672
+          ],
+          "text": "2025)"
+        },
+        {
+          "bbox": [
+            705.219970703125,
+            140.9149932861328,
+            756.2861328125,
+            150.9499969482422
+          ],
+          "text": "Unidade de"
+        },
+        {
+          "bbox": [
+            440.5899963378906,
+            151.26499938964844,
+            824.5020141601562,
+            175.3400115966797
+          ],
+          "text": "Medida 2026 2027 Valor Ano Unidade de"
+        },
+        {
+          "bbox": [
+            578.7100219726562,
+            170.5850067138672,
+            612.1719970703125,
+            180.62001037597656
+          ],
+          "text": "Medida"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            207.3050079345703,
+            44.26199722290039,
+            217.3400115966797
+          ],
+          "text": "3.3.1"
+        },
+        {
+          "bbox": [
+            52.560001373291016,
+            191.7050018310547,
+            207.8099365234375,
+            232.8199920654297
+          ],
+          "text": "Realização de Auditorias nos Serviços Contratados visando Avaliar a Assistência prestada aos Usuários do SUS."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            202.02500915527344,
+            819.4620361328125,
+            222.50001525878906
+          ],
+          "text": "% dos prestadores de Serviços contratados auditados 0 2025 Percentual 100,00 Percentual 25 25"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            244.02500915527344,
+            817.06201171875,
+            264.3800354003906
+          ],
+          "text": "3.3.2 Rever todos os contratos pactuados com prestadores de Serviços. Grupo de trabalho criado 0 2025 Número 1 Número 1 0"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            291.08502197265625,
+            44.26199722290039,
+            301.1200256347656
+          ],
+          "text": "3.3.3"
+        },
+        {
+          "bbox": [
+            52.560001373291016,
+            275.6050109863281,
+            207.83694458007812,
+            316.60003662109375
+          ],
+          "text": "Manter todos os cadastros no Sistema Nacional de Estabelecimentos de Saúde atualizados anualmente (SCNES)."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            291.08502197265625,
+            817.06201171875,
+            301.1200256347656
+          ],
+          "text": "Relatórios emitidos (quadrimestral) 0 2025 Número 12 Número 3 3"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            336.4450378417969,
+            207.81898498535156,
+            367.1200256347656
+          ],
+          "text": "3.3.4 Realizar inserção informações nos sistemas oficiais (SIA, SIHD, CIHA, SCNES, FPO, BPA, APAC)."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            346.7650146484375,
+            817.06201171875,
+            356.8000183105469
+          ],
+          "text": "Relatórios emitidos (quadrimestral) 0 2025 Número 12 Número 3 3"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            385.3150329589844,
+            207.80091857910156,
+            415.9900207519531
+          ],
+          "text": "3.3.5 Conferência, e autorização de repasses dos Planos Operativos Assistenciais."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            390.4750061035156,
+            819.4620361328125,
+            410.83001708984375
+          ],
+          "text": "Relatório de autorização de pagamento após conferência 0 2025 Número 48 Número 12 12"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            434.0350036621094,
+            207.81893920898438,
+            464.83001708984375
+          ],
+          "text": "3.3.6 Implantar sistema de distribuição de cotas de exames complementares através de sistema de gestão."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            444.3550109863281,
+            817.06201171875,
+            454.3900146484375
+          ],
+          "text": "Sistema implantado 0 2025 Número 1 Número 1 0"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            500.1750183105469,
+            44.26199722290039,
+            510.21002197265625
+          ],
+          "text": "3.3.7"
+        },
+        {
+          "bbox": [
+            52.560001373291016,
+            484.57501220703125,
+            207.77395629882812,
+            525.6900024414062
+          ],
+          "text": "Apresentação de relatórios de gestão por meio do sistema de Informação contratado e demais mecanismos de auditoria disponíveis."
+        },
+        {
+          "bbox": [
+            212.4199981689453,
+            500.1750183105469,
+            817.06201171875,
+            510.21002197265625
+          ],
+          "text": "Emissão de relatório quadrimestral. 0 2025 número 12 número 3 3"
+        },
+        {
+          "bbox": [
+            21.719999313354492,
+            543.7349853515625,
+            817.06201171875,
+            564.0900268554688
+          ],
+          "text": "3.3.8 Autorização de laudos de internação de Cirurgias Eletivas. Emissão de relatório quadrimestral. 0 2025 número 12 número 3 3"
+        }
+      ]
+    },
+    {
+      "page": 36,
+      "image": ".agents/outputs/pas_2027/page-36.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            213.6199951171875,
+            14.414998054504395,
+            353.108154296875,
+            34.88999938964844
+          ],
+          "text": "auxiliares para atuarem nas novas unidades."
+        },
+        {
+          "bbox": [
+            213.6199951171875,
+            49.35499954223633,
+            353.18603515625,
+            90.35002136230469
+          ],
+          "text": "7 - Implementar sistema informatizado integrado de gestão de estoques e dispensação entre todas as farmácias públicas."
+        },
+        {
+          "bbox": [
+            213.6199951171875,
+            104.91500091552734,
+            353.1680908203125,
+            156.3500213623047
+          ],
+          "text": "8 - Monitorar indicadores de cobertura e acesso , como número de atendimentos, consumo de medicamentos e satisfação dos usuários."
+        },
+        {
+          "bbox": [
+            25.079999923706055,
+            170.8249969482422,
+            216.1219940185547,
+            284.8000183105469
+          ],
+          "text": "4.1.8 Implementar a descentralização da assistência farmacêutica no município, garantindo autonomia, eficiência e regularidade no fornecimento de medicamentos nas unidades de saúde."
+        },
+        {
+          "bbox": [
+            213.6199951171875,
+            197.22499084472656,
+            353.0570983886719,
+            269.32000732421875
+          ],
+          "text": "Planejamento e diagnóstico Estruturação das unidades descentralizadas Capacitação das equipes Implementação do sistema de gestão descentralizado"
+        },
+        {
+          "bbox": [
+            357.6499938964844,
+            228.1850128173828,
+            814.7820434570312,
+            238.2200164794922
+          ],
+          "text": "(1= sim; 0= não) 0 2025 Número 1.00 Número 1 1"
+        }
+      ]
+    },
+    {
+      "page": 48,
+      "image": ".agents/outputs/pas_2027/page-48.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            209.66000366210938,
+            29.295001983642578,
+            367.8981018066406,
+            80.74998474121094
+          ],
+          "text": "2- Desenvolver ações conjuntas com o MPT para apuração das responsabilidades e recomendação de medidas necessárias para promoção da saúde dos trabalhadores"
+        },
+        {
+          "bbox": [
+            372.4100036621094,
+            42.63502883911133,
+            451.9720153808594,
+            52.67002868652344
+          ],
+          "text": "Registro das ações"
+        },
+        {
+          "bbox": [
+            517.27001953125,
+            70.7149887084961,
+            524.81201171875,
+            80.74998474121094
+          ],
+          "text": "1"
+        },
+        {
+          "bbox": [
+            532.8699951171875,
+            42.63502883911133,
+            555.4119873046875,
+            52.67002868652344
+          ],
+          "text": "2025"
+        },
+        {
+          "bbox": [
+            19.68000030517578,
+            70.7149887084961,
+            826.6619873046875,
+            94.69329833984375
+          ],
+          "text": "Número 4 Número 1 1 5.3.5"
+        },
+        {
+          "bbox": [
+            52.20000076293945,
+            184.62501525878906,
+            205.0199432373047,
+            204.97999572753906
+          ],
+          "text": "Investigar e monitorar incidência de Acidentes de Trabalho"
+        },
+        {
+          "bbox": [
+            209.66000366210938,
+            87.63500213623047,
+            524.81201171875,
+            134.63002014160156
+          ],
+          "text": "1- Mapear e analisar o perfil de morbi- mortalidade relacionada a acidentes de trabalho, a partir dos registros no SINAN Emissão de relatório semestral 2"
+        },
+        {
+          "bbox": [
+            532.8699951171875,
+            103.1150131225586,
+            555.4119873046875,
+            113.15000915527344
+          ],
+          "text": "2025"
+        },
+        {
+          "bbox": [
+            563.5900268554688,
+            124.59502410888672,
+            826.6619873046875,
+            134.63002014160156
+          ],
+          "text": "Número 8 Número 2 2"
+        },
+        {
+          "bbox": [
+            209.66000366210938,
+            173.8249969482422,
+            367.9520263671875,
+            307.96002197265625
+          ],
+          "text": "2- Instituir e manter cadastro atualizado de empresas que tiveram acidentes de trabalho grave notificados no SINAN classificadas nas diversas atividades econômicas,com indicação dos fatores de risco que possa ser gerados para os trabalhadores e para o contingente populacional direta ou indiretamente a eles expostos."
+        },
+        {
+          "bbox": [
+            372.4100036621094,
+            287.6050109863281,
+            524.81201171875,
+            307.96002197265625
+          ],
+          "text": "Emissão de relatório semestral 2"
+        },
+        {
+          "bbox": [
+            532.8699951171875,
+            216.7849884033203,
+            555.4119873046875,
+            226.8199920654297
+          ],
+          "text": "2025"
+        },
+        {
+          "bbox": [
+            19.68000030517578,
+            297.9250183105469,
+            826.6619873046875,
+            322.0232849121094
+          ],
+          "text": "Número 8 Número 2 2 5.3.6"
+        },
+        {
+          "bbox": [
+            52.20000076293945,
+            340.4049987792969,
+            205.03793334960938,
+            371.08001708984375
+          ],
+          "text": "Ampliar a cobertura das notificações relacionadas aos acidentes de trabalho"
+        },
+        {
+          "bbox": [
+            209.66000366210938,
+            316.2850036621094,
+            367.9520263671875,
+            367.72003173828125
+          ],
+          "text": "1- Realizar no mínimo 01 capacitação por ano nas Unidades de Pronto Atendimento, hospitais e serviços de emergência (SAMU, Corpo de Bombeiros)"
+        },
+        {
+          "bbox": [
+            372.4100036621094,
+            365.1549987792969,
+            524.81201171875,
+            375.19000244140625
+          ],
+          "text": "Registro das capacitações 1"
+        },
+        {
+          "bbox": [
+            532.8699951171875,
+            336.9250183105469,
+            555.4119873046875,
+            346.96002197265625
+          ],
+          "text": "2025"
+        },
+        {
+          "bbox": [
+            563.5900268554688,
+            365.1549987792969,
+            826.6619873046875,
+            375.19000244140625
+          ],
+          "text": "Número 4 Número 1 1"
+        },
+        {
+          "bbox": [
+            209.66000366210938,
+            382.3150329589844,
+            367.8200378417969,
+            402.6700439453125
+          ],
+          "text": "2-Monitorar semestralmente as notificações no SINAN"
+        },
+        {
+          "bbox": [
+            18.0,
+            382.3150329589844,
+            826.6619873046875,
+            416.61328125
+          ],
+          "text": "Emissão de relatório semestral 2 2025 Número 8 Número 2 2 5.3.7"
+        },
+        {
+          "bbox": [
+            52.20000076293945,
+            422.39501953125,
+            205.01095581054688,
+            453.07000732421875
+          ],
+          "text": "Realizar estudo de viabilidade para implantar o CEREST no município de Varginha"
+        },
+        {
+          "bbox": [
+            209.66000366210938,
+            403.4350280761719,
+            367.7451171875,
+            444.5500183105469
+          ],
+          "text": "1- Levantar junto a Superintendência Regional de Saúde a disponibilidade micro/macro regional para implantação do CEREST no município de Varginha"
+        },
+        {
+          "bbox": [
+            372.4100036621094,
+            422.39501953125,
+            482.4710388183594,
+            453.07000732421875
+          ],
+          "text": "Emissão de Relatório conclusivo referente aos levantamentos realizados"
+        },
+        {
+          "bbox": [
+            489.6700134277344,
+            434.5150146484375,
+            527.2120361328125,
+            444.5500183105469
+          ],
+          "text": "1"
+        },
+        {
+          "bbox": [
+            532.8699951171875,
+            419.0350036621094,
+            555.4119873046875,
+            429.07000732421875
+          ],
+          "text": "2025"
+        },
+        {
+          "bbox": [
+            563.5900268554688,
+            434.5150146484375,
+            600.6520385742188,
+            444.5500183105469
+          ],
+          "text": "Número"
+        },
+        {
+          "bbox": [
+            684.3400268554688,
+            424.1950378417969,
+            829.1820068359375,
+            444.5500183105469
+          ],
+          "text": "1  Número 1 -"
+        },
+        {
+          "bbox": [
+            14.15999984741211,
+            451.6750183105469,
+            829.1820068359375,
+            485.9932861328125
+          ],
+          "text": "2- Realizar uma análise de custo e viabilidade 1 2025 Número 1 Número 1 -"
+        }
+      ]
+    },
+    {
+      "page": 55,
+      "image": ".agents/outputs/pas_2027/page-55.png",
+      "text_blocks": [
+        {
+          "bbox": [
+            145.22000122070312,
+            14.986200332641602,
+            228.44581604003906,
+            100.63160705566406
+          ],
+          "text": "assegurando suporte adequado às atividades, atendendo no mínimo 80% das necessidades identificadas/ano"
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [, navigate] = useLocation();
+  const isPas2027 = window.location.pathname.startsWith("/pas-2027");
 
   const handleLogout = async () => {
     setMenuOpen(false);
@@ -43,7 +44,7 @@ export function Header() {
                 SEMUS
               </h1>
               <span className="text-[10px] sm:text-xs text-muted-foreground leading-tight truncate">
-                RDQAs e RAG
+                {isPas2027 ? "PAS 2027" : "RDQAs e RAG"}
               </span>
             </div>
           </div>

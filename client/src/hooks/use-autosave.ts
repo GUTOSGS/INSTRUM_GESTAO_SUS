@@ -19,6 +19,8 @@ type SaveStatus = "idle" | "unsaved" | "saving" | "saved" | "error";
 interface UseAutosaveOptions {
   objectiveId: number;
   enabled: boolean;
+  apiPrefix?: string;
+  cycleKey?: string;
 }
 
 const DEBOUNCE_MS = 900;
@@ -26,13 +28,13 @@ const MAX_WAIT_MS = 10000;
 const RETRY_DELAYS = [2000, 5000, 10000, 20000];
 const BACKUP_KEY_PREFIX = "draftObjective:";
 
-function getBackupKey(objectiveId: number) {
-  return `${BACKUP_KEY_PREFIX}${objectiveId}:2025`;
+function getBackupKey(objectiveId: number, cycleKey = "RDQA_2025") {
+  return `${BACKUP_KEY_PREFIX}${objectiveId}:${cycleKey}`;
 }
 
-export function loadBackup(objectiveId: number): AutosaveBackup | null {
+export function loadBackup(objectiveId: number, cycleKey = "RDQA_2025"): AutosaveBackup | null {
   try {
-    const raw = localStorage.getItem(getBackupKey(objectiveId));
+    const raw = localStorage.getItem(getBackupKey(objectiveId, cycleKey));
     if (!raw) return null;
     return JSON.parse(raw);
   } catch {
@@ -40,11 +42,11 @@ export function loadBackup(objectiveId: number): AutosaveBackup | null {
   }
 }
 
-export function clearBackup(objectiveId: number) {
-  localStorage.removeItem(getBackupKey(objectiveId));
+export function clearBackup(objectiveId: number, cycleKey = "RDQA_2025") {
+  localStorage.removeItem(getBackupKey(objectiveId, cycleKey));
 }
 
-export function useAutosave({ objectiveId, enabled }: UseAutosaveOptions) {
+export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey = "RDQA_2025" }: UseAutosaveOptions) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   const dirtyResultsRef = useRef<Record<string, Record<string, string>>>({});
@@ -102,9 +104,9 @@ export function useAutosave({ objectiveId, enabled }: UseAutosaveOptions) {
         notesDirty: dirtyNotesRef.current.dirty,
         updatedAt: new Date().toISOString(),
       };
-      localStorage.setItem(getBackupKey(objectiveId), JSON.stringify(backup));
+      localStorage.setItem(getBackupKey(objectiveId, cycleKey), JSON.stringify(backup));
     } catch {}
-  }, [objectiveId, hasDirtyData]);
+  }, [objectiveId, cycleKey, hasDirtyData]);
 
   const doSave = useCallback(async () => {
     if (!enabled || !hasDirtyData()) {
@@ -137,7 +139,7 @@ export function useAutosave({ objectiveId, enabled }: UseAutosaveOptions) {
     }
 
     try {
-      await apiRequest("PUT", `/api/objectives/${objectiveId}/goals`, payload);
+      await apiRequest("PUT", `${apiPrefix}/objectives/${objectiveId}/goals`, payload);
       retryCountRef.current = 0;
 
       if (mountedRef.current) {
@@ -145,7 +147,7 @@ export function useAutosave({ objectiveId, enabled }: UseAutosaveOptions) {
           saveToLocalBackup();
           setSaveStatus("unsaved");
         } else {
-          clearBackup(objectiveId);
+          clearBackup(objectiveId, cycleKey);
           setSaveStatus("saved");
           setTimeout(() => {
             if (mountedRef.current && !hasDirtyData()) setSaveStatus("idle");
@@ -181,7 +183,7 @@ export function useAutosave({ objectiveId, enabled }: UseAutosaveOptions) {
         }, 50);
       }
     }
-  }, [objectiveId, enabled, hasDirtyData, saveToLocalBackup]);
+  }, [objectiveId, enabled, apiPrefix, cycleKey, hasDirtyData, saveToLocalBackup]);
 
   const scheduleFlush = useCallback(() => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);

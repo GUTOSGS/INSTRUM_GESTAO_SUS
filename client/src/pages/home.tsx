@@ -85,16 +85,22 @@ export default function Home() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("objetivos");
+  const [activeCycle, setActiveCycle] = useState<"rdqa" | "pas">("rdqa");
 
   const { data: tree, isLoading } = useQuery<DirectiveWithObjectives[]>({
     queryKey: ["/api/directives"],
   });
+  const { data: pasTree, isLoading: pasLoading } = useQuery<DirectiveWithObjectives[]>({
+    queryKey: ["/api/pas-2027/directives"],
+  });
+
+  const activeTree = activeCycle === "pas" ? pasTree : tree;
 
   const filteredTree = useMemo(() => {
-    if (!tree) return [];
-    if (!searchQuery.trim()) return tree;
+    if (!activeTree) return [];
+    if (!searchQuery.trim()) return activeTree;
     const q = searchQuery.toLowerCase().trim();
-    return tree
+    return activeTree
       .map((d) => ({
         ...d,
         objectives: d.objectives.filter(
@@ -105,7 +111,7 @@ export default function Home() {
         ),
       }))
       .filter((d) => d.objectives.length > 0);
-  }, [tree, searchQuery]);
+  }, [activeTree, searchQuery]);
 
   const handleObjectiveClick = (obj: ObjectiveWithPerm) => {
     if (!user) {
@@ -113,18 +119,18 @@ export default function Home() {
       setLoginOpen(true);
       return;
     }
-    navigate(`/objective/${obj.id}`);
+    navigate(activeCycle === "pas" ? `/pas-2027/objective/${obj.id}` : `/objective/${obj.id}`);
   };
 
   const handleLoginSuccess = (open: boolean) => {
     setLoginOpen(open);
     if (!open && pendingObjectiveId) {
-      navigate(`/objective/${pendingObjectiveId}`);
+      navigate(activeCycle === "pas" ? `/pas-2027/objective/${pendingObjectiveId}` : `/objective/${pendingObjectiveId}`);
       setPendingObjectiveId(null);
     }
   };
 
-  if (isLoading) {
+  if ((activeCycle === "rdqa" && isLoading) || (activeCycle === "pas" && pasLoading)) {
     return (
       <div className="mx-auto max-w-6xl px-3 sm:px-4 py-6 sm:py-8 space-y-6">
         {[1, 2, 3].map((i) => (
@@ -143,7 +149,31 @@ export default function Home() {
 
   const objectivesContent = (
     <div className="space-y-6 sm:space-y-8">
-      <Introducao />
+      <Tabs value={activeCycle} onValueChange={(value) => setActiveCycle(value as "rdqa" | "pas")}>
+        <TabsList className="grid w-full max-w-xl grid-cols-2 h-auto p-1">
+          <TabsTrigger value="rdqa" className="min-h-12 text-left whitespace-normal">
+            <span>
+              <span className="block font-medium">RDQAs e RAG</span>
+              <span className="block text-[10px] text-muted-foreground">Ciclo anual de acompanhamento</span>
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="pas" className="min-h-12 text-left whitespace-normal" data-testid="tab-pas-2027">
+            <span>
+              <span className="block font-medium">PAS 2027</span>
+              <span className="block text-[10px] text-muted-foreground">Plano de Saúde 2026–2029</span>
+            </span>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {activeCycle === "pas" && (
+        <Card className="p-3 sm:p-4 border-primary/20 bg-primary/5">
+          <p className="text-sm font-semibold">Ciclo de planejamento: Plano de Saúde 2026–2029</p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Esta programação anual detalha as metas de 2027. As colunas de meta do Plano, 2026 e 2027 permanecem visíveis em cada objetivo.
+          </p>
+        </Card>
+      )}
+      {activeCycle === "rdqa" && <Introducao />}
       <div className="relative">
         <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
@@ -241,15 +271,16 @@ export default function Home() {
               className="text-lg sm:text-2xl font-bold"
               data-testid="text-page-title"
             >
-              RDQAs e RAG
+              {activeCycle === "pas" ? "Programação Anual de Saúde" : "RDQAs e RAG"}
             </h2>
             <Badge variant="secondary" className="shrink-0">
-              2025
+              {activeCycle === "pas" ? "PAS 2027" : "2025"}
             </Badge>
           </div>
           <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
-            Selecione um objetivo para visualizar ou preencher os resultados por
-            período (Q1, Q2, Q3, RAG).
+            {activeCycle === "pas"
+              ? "Acesse uma diretriz para acompanhar a meta anual de 2027 e registrar resultados por período (Q1, Q2, Q3, RAG)."
+              : "Selecione um objetivo para visualizar ou preencher os resultados por período (Q1, Q2, Q3, RAG)."}
             {!user && " Faça login para editar os resultados."}
           </p>
         </div>

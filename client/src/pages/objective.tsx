@@ -59,7 +59,6 @@ interface DirectiveTree {
   }[];
 }
 
-const REPORT_YEAR = 2025;
 const PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
 
 interface GoalsData {
@@ -139,6 +138,10 @@ export default function ObjectivePage() {
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
   const { user, canEdit: userCanEdit } = useAuth();
+  const isPas2027 = window.location.pathname.startsWith("/pas-2027/");
+  const apiPrefix = isPas2027 ? "/api/pas-2027" : "/api";
+  const cycleKey = isPas2027 ? "PAS_2027" : "RDQA_2025";
+  const reportYear = isPas2027 ? 2027 : 2025;
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
   const [goalFormData, setGoalFormData] = useState<
@@ -151,11 +154,11 @@ export default function ObjectivePage() {
   const dataLoadedRef = useRef(false);
 
   const { data: tree } = useQuery<DirectiveTree[]>({
-    queryKey: ["/api/directives"],
+    queryKey: [`${apiPrefix}/directives`],
   });
 
   const { data: goalsData, isLoading: goalsLoading } = useQuery<GoalsData>({
-    queryKey: ["/api/objectives", objectiveId, "goals"],
+    queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
@@ -174,6 +177,8 @@ export default function ObjectivePage() {
   const { saveStatus, markResultDirty, markNotesDirty, flushNow } = useAutosave({
     objectiveId,
     enabled: canEdit,
+    apiPrefix,
+    cycleKey,
   });
 
   useEffect(() => {
@@ -196,20 +201,20 @@ export default function ObjectivePage() {
       initialDataRef.current = JSON.stringify({ map, notes: notesVal });
 
       if (canEdit) {
-        const backup = loadBackup(objectiveId);
+          const backup = loadBackup(objectiveId, cycleKey);
         if (backup && (Object.keys(backup.dirtyResults).length > 0 || backup.notesDirty)) {
           setShowRestoreBanner(true);
         }
       }
     }
-  }, [goalsData, canEdit, objectiveId]);
+  }, [goalsData, canEdit, objectiveId, cycleKey]);
 
   useEffect(() => {
     dataLoadedRef.current = false;
   }, [objectiveId]);
 
   const restoreBackup = useCallback(() => {
-    const backup = loadBackup(objectiveId);
+    const backup = loadBackup(objectiveId, cycleKey);
     if (!backup) return;
     setGoalFormData((prev) => {
       const next = { ...prev };
@@ -226,32 +231,32 @@ export default function ObjectivePage() {
       markNotesDirty(backup.dirtyNotes);
     }
     setShowRestoreBanner(false);
-    clearBackup(objectiveId);
+    clearBackup(objectiveId, cycleKey);
     toast({
       title: "Rascunho restaurado",
       description: "Dados recuperados do backup local.",
     });
-  }, [objectiveId, markResultDirty, markNotesDirty, toast]);
+  }, [objectiveId, cycleKey, markResultDirty, markNotesDirty, toast]);
 
   const dismissBackup = useCallback(() => {
-    clearBackup(objectiveId);
+    clearBackup(objectiveId, cycleKey);
     setShowRestoreBanner(false);
-  }, [objectiveId]);
+  }, [objectiveId, cycleKey]);
 
   const finalizeMutation = useMutation({
     mutationFn: async () => {
       await flushNow();
       const res = await apiRequest(
         "POST",
-        `/api/objectives/${objectiveId}/finalize`
+          `${apiPrefix}/objectives/${objectiveId}/finalize`
       );
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["/api/objectives", objectiveId, "goals"],
+          queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
       });
-      clearBackup(objectiveId);
+      clearBackup(objectiveId, cycleKey);
       toast({
         title: "Objetivo finalizado",
         description: "Os resultados foram travados.",
@@ -270,13 +275,13 @@ export default function ObjectivePage() {
     mutationFn: async () => {
       const res = await apiRequest(
         "POST",
-        `/api/objectives/${objectiveId}/unfinalize`
+          `${apiPrefix}/objectives/${objectiveId}/unfinalize`
       );
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["/api/objectives", objectiveId, "goals"],
+          queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
       });
       dataLoadedRef.current = false;
       toast({
@@ -297,13 +302,13 @@ export default function ObjectivePage() {
     mutationFn: async () => {
       const res = await apiRequest(
         "POST",
-        `/api/objectives/${objectiveId}/review`
+          `${apiPrefix}/objectives/${objectiveId}/review`
       );
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["/api/objectives", objectiveId, "goals"],
+          queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
       });
       toast({
         title: "Objetivo conferido",
@@ -320,6 +325,7 @@ export default function ObjectivePage() {
   });
 
   const handleExport = (format: "txt" | "pdf") => {
+    if (isPas2027) return;
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
       "_blank"
@@ -439,6 +445,18 @@ export default function ObjectivePage() {
                   <span>{tmpl.baselineIndicator}</span>
                 </div>
               )}
+              {isPas2027 && tmpl.sector && (
+                <div>
+                  <span className="font-medium text-muted-foreground">Setor: </span>
+                  <span>{tmpl.sector}</span>
+                </div>
+              )}
+              {isPas2027 && (tmpl.baselineYear || tmpl.baselineUnit) && (
+                <div>
+                  <span className="font-medium text-muted-foreground">Linha-base: </span>
+                  <span>{[tmpl.baselineValue, tmpl.baselineYear, tmpl.baselineUnit].filter(Boolean).join(" · ")}</span>
+                </div>
+              )}
               {tmpl.planTarget && (
                 <div>
                   <span className="font-medium text-muted-foreground">
@@ -453,6 +471,12 @@ export default function ObjectivePage() {
                     Unidade:{" "}
                   </span>
                   <span>{tmpl.unitOfMeasure}</span>
+                </div>
+              )}
+              {isPas2027 && (
+                <div>
+                  <span className="font-medium text-muted-foreground">Metas anuais: </span>
+                  <span>2026: {tmpl.annualTarget2026 || "—"} · 2027: {tmpl.annualTarget2027 || "—"}</span>
                 </div>
               )}
             </div>
@@ -565,9 +589,19 @@ export default function ObjectivePage() {
                           </TooltipContent>
                         </Tooltip>
                       )}
+                      {isPas2027 && (tmpl.baselineYear || tmpl.baselineUnit) && (
+                        <p className="mt-1 text-[10px]">
+                          {[tmpl.baselineValue, tmpl.baselineYear, tmpl.baselineUnit].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
                     </td>
                     <td className="px-3 py-2 align-top text-xs font-medium">
-                      {tmpl.planTarget}
+                      <p>{tmpl.planTarget}</p>
+                      {isPas2027 && (
+                        <p className="mt-1 text-[10px] text-muted-foreground">
+                          2026: {tmpl.annualTarget2026 || "—"} · <span className="font-semibold text-primary">2027: {tmpl.annualTarget2027 || "—"}</span>
+                        </p>
+                      )}
                     </td>
                     <td className="px-3 py-2 align-top text-xs text-muted-foreground">
                       {tmpl.unitOfMeasure}
@@ -656,7 +690,7 @@ export default function ObjectivePage() {
         <div className="flex items-center gap-2 mb-3 sm:mb-4">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
           <Badge variant="secondary" data-testid="badge-year">
-            Ano {REPORT_YEAR}
+            Ano {reportYear}
           </Badge>
           {canEdit && (
             <div className="ml-auto">
@@ -719,7 +753,7 @@ export default function ObjectivePage() {
                 </Button>
                 <Button
                   onClick={() =>
-                    navigate(`/objective/${objectiveId}/conferencia`)
+                    navigate(isPas2027 ? `/pas-2027/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -728,7 +762,7 @@ export default function ObjectivePage() {
                 >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                <Button
+                {!isPas2027 && <Button
                   onClick={() => handleExport("txt")}
                   variant="outline"
                   size="sm"
@@ -736,8 +770,8 @@ export default function ObjectivePage() {
                   data-testid="button-export-txt"
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
-                </Button>
-                <Button
+                </Button>}
+                {!isPas2027 && <Button
                   onClick={() => handleExport("pdf")}
                   variant="outline"
                   size="sm"
@@ -745,7 +779,7 @@ export default function ObjectivePage() {
                   data-testid="button-export-pdf"
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
-                </Button>
+                </Button>}
                 <Button
                   onClick={() => unfinalizeMutation.mutate()}
                   disabled={unfinalizeMutation.isPending}
@@ -767,7 +801,7 @@ export default function ObjectivePage() {
               <>
                 <Button
                   onClick={() =>
-                    navigate(`/objective/${objectiveId}/conferencia`)
+                    navigate(isPas2027 ? `/pas-2027/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -776,7 +810,7 @@ export default function ObjectivePage() {
                 >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                <Button
+                {!isPas2027 && <Button
                   onClick={() => handleExport("txt")}
                   variant="outline"
                   size="sm"
@@ -784,8 +818,8 @@ export default function ObjectivePage() {
                   data-testid="button-export-txt"
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
-                </Button>
-                <Button
+                </Button>}
+                {!isPas2027 && <Button
                   onClick={() => handleExport("pdf")}
                   variant="outline"
                   size="sm"
@@ -793,7 +827,7 @@ export default function ObjectivePage() {
                   data-testid="button-export-pdf"
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
-                </Button>
+                </Button>}
                 <Button
                   onClick={() => unfinalizeMutation.mutate()}
                   disabled={unfinalizeMutation.isPending}
@@ -826,7 +860,7 @@ export default function ObjectivePage() {
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <Target className="h-5 w-5 text-primary" />
               <h3 className="text-base sm:text-lg font-semibold">
-                Metas e Resultados
+                {isPas2027 ? "Metas da PAS e Resultados" : "Metas e Resultados"}
               </h3>
               {isLocked && canEditPermission && (
                 <p className="ml-auto text-xs text-muted-foreground flex items-center gap-1">
