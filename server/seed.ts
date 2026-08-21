@@ -331,16 +331,17 @@ async function seedPas(year: 2026 | 2027) {
   ) => {
     const rowAction = normalizedAction(row.actions);
     const templateAction = normalizedAction(template.actions);
-    if (rowAction || templateAction) {
-      return (
-        rowAction === templateAction &&
-        normalized(template.metaDescription) === normalized(row.description) &&
-        normalized(template.monitoringIndicator) === normalized(row.indicator)
-      );
-    }
     return (
       normalized(template.metaDescription) === normalized(row.description) &&
-      normalized(template.monitoringIndicator) === normalized(row.indicator)
+      rowAction === templateAction &&
+      normalized(template.monitoringIndicator) === normalized(row.indicator) &&
+      normalized(template.baselineValue) === normalized(row.baselineValue) &&
+      normalized(template.baselineYear) === normalized(row.baselineYear) &&
+      normalized(template.baselineUnit) === normalized(row.baselineUnit) &&
+      normalized(template.planTarget) === normalized(row.planTarget) &&
+      normalized(template.unitOfMeasure) === normalized(row.targetUnit) &&
+      normalized(template.annualTarget2026) === normalized(row.target2026) &&
+      normalized(template.annualTarget2027) === normalized(row.target2027)
     );
   };
   const retiredLegacyCodes = new Set(["3.5.5", "6.1.8"]);

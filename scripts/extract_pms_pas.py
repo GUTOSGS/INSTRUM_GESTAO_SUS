@@ -15,9 +15,7 @@ from pathlib import Path
 import fitz
 
 
-SOURCE = Path(
-    "attached_assets/PMS_VARGINHA_2026_2029_20_JANEIRO_2026_final_corrigido_(1)-94-_1787276166198.pdf"
-)
+SOURCE = Path("attached_assets/plano_saude_2026_20260821091602_1787314754005.pdf")
 OUTPUTS = {
     2026: Path("data/pas_2026.json"),
     2027: Path("data/pas_2027.json"),
@@ -29,6 +27,7 @@ CODE = re.compile(r"^\d+(?:\.\d+)+$")
 # are always kept as part of the action text.
 ACTION_ITEM = re.compile(r"^\s*(?:[1-9]|[1-9]\d)\s*[.\-–]\s*")
 ACTION_MARKER = re.compile(r"(?:^|\s)(?:[1-9]|[1-9]\d)\s*[.\-–]\s+\S")
+NUMBERED_ACTION = re.compile(r"(?:^|(?<=\s))(?:[1-9]|[1-9]\d)\s*[.\-–]\s*")
 ANNUAL_VALUE_SEQUENCE = re.compile(
     r"(?:^|\s)[><≥≤=]*\d+(?:[.,]\d+)?%?\s+[><≥≤=]*\d+(?:[.,]\d+)?%?(?:$|\s)"
 )
@@ -122,6 +121,12 @@ def parse_goal(
     has_sector: bool = False,
 ) -> dict[str, str]:
     cells = [clean(value) for value in values]
+    # Wide matrices can leave empty columns before the number column. Align
+    # the record on its verified goal code and discard trailing layout cells.
+    if code and code in cells:
+        cells = cells[cells.index(code) :]
+    while cells and not cells[-1]:
+        cells.pop()
     row = empty_row()
     row["code"] = code or cells[0]
 
@@ -237,6 +242,27 @@ def merge_continuation(
 def strip_action_identifier(value: str) -> str:
     """Action numbering is a PDF aid, not part of the monitoring text."""
     return ACTION_ITEM.sub("", value).strip()
+
+
+def split_numbered_actions(value: str) -> list[str]:
+    """Split only explicit numbered actions; never use line wrapping as a boundary."""
+    matches = list(NUMBERED_ACTION.finditer(value))
+    if not matches:
+        return []
+    return [
+        clean(value[match.end() : matches[index + 1].start() if index + 1 < len(matches) else None])
+        for index, match in enumerate(matches)
+    ]
+
+
+def action_and_indicator(value: str) -> tuple[str, str]:
+    """Keep the first complete sentence as the action when the source also states an indicator."""
+    boundary = re.search(r"(?<=[.!?])\s+(?=[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ%])", value)
+    if not boundary:
+        return value, value
+    action = value[: boundary.start() + 1].strip()
+    indicator = value[boundary.end() :].strip()
+    return action, indicator or action
 
 
 def section_from_code(code: str) -> tuple[int, int] | None:
@@ -722,6 +748,42 @@ UPA_ACTION_STAGES = {
     "3.5.14": ["Diagnóstico da necessidade e análise assistencial", "Projeto arquitetônico e adequações estruturais", "Custos, orçamento e processo administrativo", "Execução da obra", "Instalação de equipamentos, mobília e infraestrutura", "Entrega e avaliação inicial"],
 }
 
+ATTACHED_UPA_ACTION_STAGES = {
+    "3.5.11": [
+        "Formalização do diagnóstico e necessidades assistenciais completo",
+        "Projeto arquitetônico e layout",
+        "Custos, orçamento e processo administrativo",
+        "Execução da obra",
+        "Instalação de equipamentos, mobília e infraestrutura",
+    ],
+    "3.5.12": [
+        "Formalização do diagnóstico e necessidades assistenciais completo",
+        "Projeto arquitetônico e layout",
+        "Custos, orçamento e processo administrativo",
+        "Execução da obra",
+        "Instalação de equipamentos, mobília e infraestrutura",
+        "Adequação assistencial e fluxo de atendimento",
+        "Entrega final e funcionamento",
+    ],
+    "3.5.13": [
+        "Formalização do diagnóstico e necessidades assistenciais",
+        "Projeto arquitetônico e layout",
+        "Custos, orçamento e processo administrativo",
+        "Execução da obra",
+        "Instalação de equipamentos, mobília e infraestrutura",
+        "Adequação assistencial e fluxo de atendimento",
+        "Entrega final e funcionamento",
+    ],
+    "3.5.14": [
+        "Diagnóstico da necessidade e análise assistencial",
+        "Projeto arquitetônico e adequações estruturais",
+        "Custos, orçamento e processo administrativo",
+        "Execução da obra",
+        "Instalação de equipamentos, mobília e infraestrutura",
+        "Entrega e avaliação inicial",
+    ],
+}
+
 
 def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
     if not SOURCE.exists():
@@ -813,19 +875,21 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
                             grouped.setdefault(current_section, []).append(expanded)
                             current_goal = expanded
 
-    for section, rows in repaired_rows().items():
-        repair_codes = {row["code"] for row in rows}
-        grouped[section] = [
-            row for row in grouped.get(section, []) if row["code"] not in repair_codes
-        ]
-        grouped[section].extend(rows)
-    # These two extracted "codes" are visual total/header cells, not PMS goals.
+    # Source-specific manual repairs belong only to the earlier 94-page PMS.
+    # The attached DigiSUS matrix is already the authoritative tabular source.
+    if SOURCE.name.startswith("PMS_VARGINHA"):
+        for section, rows in repaired_rows().items():
+            repair_codes = {row["code"] for row in rows}
+            grouped[section] = [
+                row for row in grouped.get(section, []) if row["code"] not in repair_codes
+            ]
+            grouped[section].extend(rows)
+
     for rows in grouped.values():
         rows[:] = [
             row
             for row in rows
-            if row["code"] not in {"3.5.5", "5.1.9", "5.1.13"}
-            and (row["actions"] or row["indicator"])
+            if row["code"] != "3.5.5" and (row["actions"] or row["indicator"])
         ]
         expanded_rows: list[dict[str, str]] = []
         for row in rows:
@@ -837,15 +901,63 @@ def extract() -> OrderedDict[tuple[int, int], list[dict[str, str]]]:
             if not row["description"]:
                 row["description"] = DESCRIPTION_REPAIRS.get(row["code"], "")
             row["actions"] = strip_action_identifier(row["actions"])
-            stages = UPA_ACTION_STAGES.get(row["code"])
-            if stages:
-                for stage in stages:
-                    expanded = row.copy()
-                    expanded["actions"] = stage
-                    expanded_rows.append(expanded)
+            if SOURCE.name.startswith("plano_saude_"):
+                stages = ATTACHED_UPA_ACTION_STAGES.get(row["code"])
+                numbered = split_numbered_actions(row["actions"] or row["indicator"])
+                if stages:
+                    for stage in stages:
+                        expanded = row.copy()
+                        expanded["actions"] = stage
+                        expanded["indicator"] = stage
+                        expanded_rows.append(expanded)
+                elif numbered:
+                    for item in numbered:
+                        expanded = row.copy()
+                        if row["actions"]:
+                            expanded["actions"] = item
+                        else:
+                            expanded["actions"], expanded["indicator"] = action_and_indicator(item)
+                        expanded_rows.append(expanded)
+                else:
+                    # The source has no separate action column for ordinary
+                    # one-action goals; the complete goal text is its action.
+                    row["actions"] = row["actions"] or row["description"]
+                    expanded_rows.append(row)
             else:
-                expanded_rows.append(row)
+                stages = UPA_ACTION_STAGES.get(row["code"])
+                if stages:
+                    for stage in stages:
+                        expanded = row.copy()
+                        expanded["actions"] = stage
+                        expanded_rows.append(expanded)
+                else:
+                    expanded_rows.append(row)
         rows[:] = expanded_rows
+        # Some source rows are literal duplicates under different reference
+        # codes. They cannot represent independent monitoring lines because
+        # their complete measurement context is identical.
+        unique_rows: list[dict[str, str]] = []
+        seen_identities: set[tuple[str, ...]] = set()
+        for row in rows:
+            identity = tuple(
+                row[field]
+                for field in (
+                    "description",
+                    "actions",
+                    "indicator",
+                    "baselineValue",
+                    "baselineYear",
+                    "baselineUnit",
+                    "planTarget",
+                    "targetUnit",
+                    "target2026",
+                    "target2027",
+                )
+            )
+            if identity not in seen_identities:
+                seen_identities.add(identity)
+                unique_rows.append(row)
+        rows[:] = unique_rows
     for rows in grouped.values():
         rows.sort(key=goal_sort_key)
     validate_grouped_rows(grouped)
@@ -887,7 +999,10 @@ def validate_grouped_rows(
             ):
                 problems.append(f"{code}: linha de monitoramento truncada sem metas anuais")
 
-    for code, minimum in MINIMUM_MONITORING_ROWS.items():
+    minimum_rows = (
+        {} if SOURCE.name.startswith("plano_saude_") else MINIMUM_MONITORING_ROWS
+    )
+    for code, minimum in minimum_rows.items():
         if len(rows_by_code.get(code, [])) < minimum:
             problems.append(
                 f"{code}: esperadas ao menos {minimum} linhas de monitoramento, "

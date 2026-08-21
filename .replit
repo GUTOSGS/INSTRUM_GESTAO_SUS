@@ -44,3 +44,7 @@ waitForPort = 5000
 
 [userenv.production]
 RESET_PASSWORDS = "1"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 180000
