@@ -157,7 +157,8 @@ export async function seed() {
     }
 
     await seedGoalTemplates();
-    await seedPas2027();
+    await seedPas(2026);
+    await seedPas(2027);
     return;
   }
 
@@ -215,7 +216,8 @@ export async function seed() {
   console.log("Seed: complete.");
 
   await seedGoalTemplates();
-  await seedPas2027();
+  await seedPas(2026);
+  await seedPas(2027);
 }
 
 async function seedGoalTemplates() {
@@ -287,11 +289,11 @@ async function seedGoalTemplates() {
   console.log(`Seed goals: inserted ${insertedCount} goal templates.`);
 }
 
-async function seedPas2027() {
-  const cycle = "PAS_2027";
-  const pasPath = path.resolve("data/pas_2027.json");
+async function seedPas(year: 2026 | 2027) {
+  const cycle = `PAS_${year}`;
+  const pasPath = path.resolve(`data/pas_${year}.json`);
   if (!existsSync(pasPath)) {
-    console.log("Seed PAS: pas_2027.json not found, skipping.");
+    console.log(`Seed PAS: pas_${year}.json not found, skipping.`);
     return;
   }
 
@@ -300,7 +302,7 @@ async function seedPas2027() {
     .from(directives)
     .where(eq(directives.cycle, cycle));
   if (existing.length > 0) {
-    console.log("Seed PAS: PAS 2027 already populated, skipping.");
+    console.log(`Seed PAS: PAS ${year} already populated, skipping.`);
     return;
   }
 
@@ -334,7 +336,7 @@ async function seedPas2027() {
         .insert(directives)
         .values({
           name: section.directive,
-          slug: `pas-2027-${section.directiveSlug}`,
+          slug: `pas-${year}-${section.directiveSlug}`,
           cycle,
         })
         .returning();
@@ -349,7 +351,7 @@ async function seedPas2027() {
         directiveId,
         code: section.objectiveCode,
         name: section.objective,
-        slug: `pas-2027-${section.directiveSlug}-${section.objectiveCode.toLowerCase()}`,
+        slug: `pas-${year}-${section.directiveSlug}-${section.objectiveCode.toLowerCase()}`,
         orderNum: Number(section.objectiveCode.replace("OBJ", "")),
       })
       .returning();
@@ -359,7 +361,7 @@ async function seedPas2027() {
       const row = section.rows[index];
       await db.insert(goalTemplates).values({
         objectiveId: objective.id,
-        year: 2027,
+        year,
         orderNum: index + 1,
         metaNo: row.code,
         metaDescription: row.description,

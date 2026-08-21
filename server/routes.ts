@@ -217,99 +217,90 @@ export async function registerRoutes(
     return res.json(result);
   });
 
-  const PAS_CYCLE = "PAS_2027";
-  const PAS_YEAR = 2027;
-  const getPasObjective = async (objectiveId: number) => {
-    const tree = await storage.getDirectivesWithObjectives(PAS_CYCLE);
-    return tree.flatMap((directive) => directive.objectives).find((objective) => objective.id === objectiveId);
-  };
+  const registerPasRoutes = (year: 2026 | 2027) => {
+    const cycle = `PAS_${year}`;
+    const prefix = `/api/pas-${year}`;
+    const getPasObjective = async (objectiveId: number) => {
+      const tree = await storage.getDirectivesWithObjectives(cycle);
+      return tree.flatMap((directive) => directive.objectives).find((objective) => objective.id === objectiveId);
+    };
 
-  app.get("/api/pas-2027/directives", async (req, res) => {
-    const tree = await storage.getDirectivesWithObjectives(PAS_CYCLE);
-    let editableObjectiveIds: number[] = [];
-    let isAdmin = false;
-    if (req.session.accountId) {
-      const account = await storage.getAccountById(req.session.accountId);
-      isAdmin = account?.role === "ADMIN";
-      const permissions = await storage.getPermissionsByAccountId(req.session.accountId);
-      editableObjectiveIds = permissions.map((permission) => permission.objectiveId);
-    }
-    return res.json(tree.map((directive) => ({
-      ...directive,
-      objectives: directive.objectives.map((objective) => ({
-        ...objective,
-        canEdit: isAdmin || editableObjectiveIds.includes(objective.id),
-      })),
-    })));
-  });
-
-  app.get("/api/pas-2027/objectives/:id/goals", async (req, res) => {
-    const objectiveId = parseInt(req.params.id, 10);
-    const objective = await getPasObjective(objectiveId);
-    if (!objective) return res.status(404).json({ message: "Objetivo da PAS 2027 não encontrado." });
-    const templates = await storage.getGoalTemplatesByObjective(objectiveId, PAS_YEAR);
-    const results = await storage.getGoalResultsByObjective(objectiveId, PAS_YEAR);
-    const objectiveStatus = await storage.getObjectiveStatus(objectiveId, PAS_YEAR);
-    const canEdit = req.session.accountId
-      ? await canEditObjective(req.session.accountId, objectiveId)
-      : false;
-    return res.json({
-      templates,
-      results,
-      canEdit,
-      objectiveStatus: objectiveStatus
-        ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
-        : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
-    });
-  });
-
-  app.put("/api/pas-2027/objectives/:id/goals", async (req, res) => {
-    const accountId = await requireAuth(req);
-    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-    const objectiveId = parseInt(req.params.id, 10);
-    if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: "Objetivo da PAS 2027 não encontrado." });
-    const status = await storage.getObjectiveStatus(objectiveId, PAS_YEAR);
-    if (status && status.status !== "DRAFT") return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
-    if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
-    const parsed = goalResultUpdateSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
-    for (const update of parsed.data.updates) {
-      for (const [period, value] of Object.entries(update.results)) {
-        await storage.upsertGoalResult(update.goalTemplateId, PAS_YEAR, period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId);
+    app.get(`${prefix}/directives`, async (req, res) => {
+      const tree = await storage.getDirectivesWithObjectives(cycle);
+      let editableObjectiveIds: number[] = [];
+      let isAdmin = false;
+      if (req.session.accountId) {
+        const account = await storage.getAccountById(req.session.accountId);
+        isAdmin = account?.role === "ADMIN";
+        const permissions = await storage.getPermissionsByAccountId(req.session.accountId);
+        editableObjectiveIds = permissions.map((permission) => permission.objectiveId);
       }
-    }
-    if (parsed.data.notes !== undefined) {
-      await storage.upsertObjectiveStatus(objectiveId, PAS_YEAR, { notes: parsed.data.notes ?? null });
-    }
-    await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year: PAS_YEAR, action: "UPSERT_PAS_2027_RESULTS" });
-    return res.json({ ok: true, savedAt: new Date().toISOString() });
-  });
+      return res.json(tree.map((directive) => ({
+        ...directive,
+        objectives: directive.objectives.map((objective) => ({
+          ...objective,
+          canEdit: isAdmin || editableObjectiveIds.includes(objective.id),
+        })),
+      })));
+    });
 
-  for (const [action, status, route] of [
-    ["finalize", "FINALIZED", "finalize"],
-    ["unfinalize", "DRAFT", "unfinalize"],
-    ["review", "REVIEWED", "review"],
-  ] as const) {
-    app.post(`/api/pas-2027/objectives/:id/${route}`, async (req, res) => {
+    app.get(`${prefix}/objectives/:id/goals`, async (req, res) => {
+      const objectiveId = parseInt(req.params.id, 10);
+      if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
+      const templates = await storage.getGoalTemplatesByObjective(objectiveId, year);
+      const results = await storage.getGoalResultsByObjective(objectiveId, year);
+      const objectiveStatus = await storage.getObjectiveStatus(objectiveId, year);
+      const canEdit = req.session.accountId ? await canEditObjective(req.session.accountId, objectiveId) : false;
+      return res.json({
+        templates, results, canEdit,
+        objectiveStatus: objectiveStatus
+          ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
+          : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+      });
+    });
+
+    app.put(`${prefix}/objectives/:id/goals`, async (req, res) => {
       const accountId = await requireAuth(req);
       if (!accountId) return res.status(401).json({ message: "Não autenticado." });
       const objectiveId = parseInt(req.params.id, 10);
-      if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: "Objetivo da PAS 2027 não encontrado." });
-      if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão." });
-      const existing = await storage.getObjectiveStatus(objectiveId, PAS_YEAR);
-      if (action === "review" && (!existing || existing.status !== "FINALIZED")) {
-        return res.status(400).json({ message: "O objetivo precisa estar finalizado para ser conferido." });
+      if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
+      const status = await storage.getObjectiveStatus(objectiveId, year);
+      if (status && status.status !== "DRAFT") return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
+      if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
+      const parsed = goalResultUpdateSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
+      for (const update of parsed.data.updates) {
+        for (const [period, value] of Object.entries(update.results)) {
+          await storage.upsertGoalResult(update.goalTemplateId, year, period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId);
+        }
       }
-      const update = status === "DRAFT"
-        ? { status, finalizedAt: null, finalizedByAccountId: null, reviewedAt: null, reviewedByAccountId: null }
-        : status === "FINALIZED"
-          ? { status, finalizedAt: new Date(), finalizedByAccountId: accountId, reviewedAt: null, reviewedByAccountId: null }
-          : { status, reviewedAt: new Date(), reviewedByAccountId: accountId };
-      const saved = await storage.upsertObjectiveStatus(objectiveId, PAS_YEAR, update);
-      await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year: PAS_YEAR, action: `PAS_2027_${action.toUpperCase()}_OBJECTIVE` });
-      return res.json({ status: saved.status });
+      if (parsed.data.notes !== undefined) await storage.upsertObjectiveStatus(objectiveId, year, { notes: parsed.data.notes ?? null });
+      await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year, action: `UPSERT_PAS_${year}_RESULTS` });
+      return res.json({ ok: true, savedAt: new Date().toISOString() });
     });
-  }
+
+    for (const [action, status, route] of [["finalize", "FINALIZED", "finalize"], ["unfinalize", "DRAFT", "unfinalize"], ["review", "REVIEWED", "review"]] as const) {
+      app.post(`${prefix}/objectives/:id/${route}`, async (req, res) => {
+        const accountId = await requireAuth(req);
+        if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+        const objectiveId = parseInt(req.params.id, 10);
+        if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
+        if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão." });
+        const existing = await storage.getObjectiveStatus(objectiveId, year);
+        if (action === "review" && (!existing || existing.status !== "FINALIZED")) return res.status(400).json({ message: "O objetivo precisa estar finalizado para ser conferido." });
+        const update = status === "DRAFT"
+          ? { status, finalizedAt: null, finalizedByAccountId: null, reviewedAt: null, reviewedByAccountId: null }
+          : status === "FINALIZED"
+            ? { status, finalizedAt: new Date(), finalizedByAccountId: accountId, reviewedAt: null, reviewedByAccountId: null }
+            : { status, reviewedAt: new Date(), reviewedByAccountId: accountId };
+        const saved = await storage.upsertObjectiveStatus(objectiveId, year, update);
+        await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year, action: `PAS_${year}_${action.toUpperCase()}_OBJECTIVE` });
+        return res.json({ status: saved.status });
+      });
+    }
+  };
+  registerPasRoutes(2026);
+  registerPasRoutes(2027);
 
   app.get("/api/objectives/:id/goals", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);

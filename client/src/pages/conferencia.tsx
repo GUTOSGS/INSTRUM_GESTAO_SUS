@@ -50,9 +50,10 @@ export default function ConferenciaPage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
-  const isPas2027 = window.location.pathname.startsWith("/pas-2027/");
-  const apiPrefix = isPas2027 ? "/api/pas-2027" : "/api";
-  const objectivePath = isPas2027 ? `/pas-2027/objective/${objectiveId}` : `/objective/${objectiveId}`;
+  const pasYear = window.location.pathname.startsWith("/pas-2026/") ? 2026 : window.location.pathname.startsWith("/pas-2027/") ? 2027 : null;
+  const isPas = pasYear !== null;
+  const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
+  const objectivePath = isPas ? `/pas-${pasYear}/objective/${objectiveId}` : `/objective/${objectiveId}`;
   const isMobile = useIsMobile();
 
   const { data: tree } = useQuery<DirectiveTree[]>({
@@ -102,7 +103,7 @@ export default function ConferenciaPage() {
   }, [goalsData]);
 
   const handleExport = (format: "txt" | "pdf") => {
-    if (isPas2027) return;
+    if (isPas) return;
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
       "_blank"
@@ -302,7 +303,7 @@ export default function ConferenciaPage() {
       )}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
-        {!isPas2027 && <Button
+        {!isPas && <Button
           onClick={() => handleExport("txt")}
           variant="outline"
           size="sm"
@@ -311,7 +312,7 @@ export default function ConferenciaPage() {
         >
           <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
         </Button>}
-        {!isPas2027 && <Button
+        {!isPas && <Button
           onClick={() => handleExport("pdf")}
           variant="outline"
           size="sm"

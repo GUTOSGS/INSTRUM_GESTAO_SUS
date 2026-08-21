@@ -138,10 +138,12 @@ export default function ObjectivePage() {
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
   const { user, canEdit: userCanEdit } = useAuth();
-  const isPas2027 = window.location.pathname.startsWith("/pas-2027/");
-  const apiPrefix = isPas2027 ? "/api/pas-2027" : "/api";
-  const cycleKey = isPas2027 ? "PAS_2027" : "RDQA_2025";
-  const reportYear = isPas2027 ? 2027 : 2025;
+  const pasYear = window.location.pathname.startsWith("/pas-2026/") ? 2026 : window.location.pathname.startsWith("/pas-2027/") ? 2027 : null;
+  const isPas = pasYear !== null;
+  const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
+  const cycleKey = isPas ? `PAS_${pasYear}` : "RDQA_2025";
+  const reportYear = pasYear ?? 2025;
+  const visiblePeriods = isPas ? (["Q1", "Q2", "Q3"] as const) : PERIODS;
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
   const [goalFormData, setGoalFormData] = useState<
@@ -325,7 +327,7 @@ export default function ObjectivePage() {
   });
 
   const handleExport = (format: "txt" | "pdf") => {
-    if (isPas2027) return;
+    if (isPas) return;
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
       "_blank"
@@ -445,13 +447,13 @@ export default function ObjectivePage() {
                   <span>{tmpl.baselineIndicator}</span>
                 </div>
               )}
-              {isPas2027 && tmpl.sector && (
+              {isPas && tmpl.sector && (
                 <div>
                   <span className="font-medium text-muted-foreground">Setor: </span>
                   <span>{tmpl.sector}</span>
                 </div>
               )}
-              {isPas2027 && (tmpl.baselineYear || tmpl.baselineUnit) && (
+              {isPas && (tmpl.baselineYear || tmpl.baselineUnit) && (
                 <div>
                   <span className="font-medium text-muted-foreground">Linha-base: </span>
                   <span>{[tmpl.baselineValue, tmpl.baselineYear, tmpl.baselineUnit].filter(Boolean).join(" · ")}</span>
@@ -473,10 +475,14 @@ export default function ObjectivePage() {
                   <span>{tmpl.unitOfMeasure}</span>
                 </div>
               )}
-              {isPas2027 && (
+              {isPas && (
                 <div>
                   <span className="font-medium text-muted-foreground">Metas anuais: </span>
-                  <span>2026: {tmpl.annualTarget2026 || "—"} · 2027: {tmpl.annualTarget2027 || "—"}</span>
+                  <span>
+                    {pasYear === 2026
+                      ? `2026: ${tmpl.annualTarget2026 || "—"}`
+                      : `2026: ${tmpl.annualTarget2026 || "—"} · 2027: ${tmpl.annualTarget2027 || "—"}`}
+                  </span>
                 </div>
               )}
             </div>
@@ -484,7 +490,7 @@ export default function ObjectivePage() {
         </Collapsible>
 
         <div className="grid grid-cols-2 gap-2">
-          {PERIODS.map((p) => (
+          {visiblePeriods.map((p) => (
             <div key={p}>
               <Label className="text-xs text-muted-foreground mb-1 block">
                 {p}
@@ -522,18 +528,11 @@ export default function ObjectivePage() {
             </th>
             <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
             <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
-            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-              Q1
-            </th>
-            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-              Q2
-            </th>
-            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-              Q3
-            </th>
-            <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-              RAG
-            </th>
+            {visiblePeriods.map((period) => (
+              <th key={period} className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
+                {period}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -589,7 +588,7 @@ export default function ObjectivePage() {
                           </TooltipContent>
                         </Tooltip>
                       )}
-                      {isPas2027 && (tmpl.baselineYear || tmpl.baselineUnit) && (
+                      {isPas && (tmpl.baselineYear || tmpl.baselineUnit) && (
                         <p className="mt-1 text-[10px]">
                           {[tmpl.baselineValue, tmpl.baselineYear, tmpl.baselineUnit].filter(Boolean).join(" · ")}
                         </p>
@@ -597,16 +596,18 @@ export default function ObjectivePage() {
                     </td>
                     <td className="px-3 py-2 align-top text-xs font-medium">
                       <p>{tmpl.planTarget}</p>
-                      {isPas2027 && (
+                      {isPas && (
                         <p className="mt-1 text-[10px] text-muted-foreground">
-                          2026: {tmpl.annualTarget2026 || "—"} · <span className="font-semibold text-primary">2027: {tmpl.annualTarget2027 || "—"}</span>
+                          {pasYear === 2026
+                            ? <span className="font-semibold text-primary">2026: {tmpl.annualTarget2026 || "—"}</span>
+                            : <>2026: {tmpl.annualTarget2026 || "—"} · <span className="font-semibold text-primary">2027: {tmpl.annualTarget2027 || "—"}</span></>}
                         </p>
                       )}
                     </td>
                     <td className="px-3 py-2 align-top text-xs text-muted-foreground">
                       {tmpl.unitOfMeasure}
                     </td>
-                    {PERIODS.map((p) => (
+                    {visiblePeriods.map((p) => (
                       <td
                         key={p}
                         className="px-1 py-1 align-top bg-blue-50/50 dark:bg-blue-950/30"
@@ -753,7 +754,7 @@ export default function ObjectivePage() {
                 </Button>
                 <Button
                   onClick={() =>
-                    navigate(isPas2027 ? `/pas-2027/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
+                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -762,7 +763,7 @@ export default function ObjectivePage() {
                 >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                {!isPas2027 && <Button
+                {!isPas && <Button
                   onClick={() => handleExport("txt")}
                   variant="outline"
                   size="sm"
@@ -771,7 +772,7 @@ export default function ObjectivePage() {
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
                 </Button>}
-                {!isPas2027 && <Button
+                {!isPas && <Button
                   onClick={() => handleExport("pdf")}
                   variant="outline"
                   size="sm"
@@ -801,7 +802,7 @@ export default function ObjectivePage() {
               <>
                 <Button
                   onClick={() =>
-                    navigate(isPas2027 ? `/pas-2027/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
+                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -810,7 +811,7 @@ export default function ObjectivePage() {
                 >
                   <FileText className="h-4 w-4 mr-1" /> Conferir
                 </Button>
-                {!isPas2027 && <Button
+                {!isPas && <Button
                   onClick={() => handleExport("txt")}
                   variant="outline"
                   size="sm"
@@ -819,7 +820,7 @@ export default function ObjectivePage() {
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar TXT
                 </Button>}
-                {!isPas2027 && <Button
+                {!isPas && <Button
                   onClick={() => handleExport("pdf")}
                   variant="outline"
                   size="sm"
@@ -860,7 +861,7 @@ export default function ObjectivePage() {
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <Target className="h-5 w-5 text-primary" />
               <h3 className="text-base sm:text-lg font-semibold">
-                {isPas2027 ? "Metas da PAS e Resultados" : "Metas e Resultados"}
+                {isPas ? `Metas da PAS ${pasYear} e Resultados` : "Metas e Resultados"}
               </h3>
               {isLocked && canEditPermission && (
                 <p className="ml-auto text-xs text-muted-foreground flex items-center gap-1">

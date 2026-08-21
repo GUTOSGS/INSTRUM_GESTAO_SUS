@@ -18,6 +18,8 @@ function Router() {
       <Route path="/objective/:id/conferencia" component={ConferenciaPage} />
       <Route path="/pas-2027/objective/:id" component={ObjectivePage} />
       <Route path="/pas-2027/objective/:id/conferencia" component={ConferenciaPage} />
+      <Route path="/pas-2026/objective/:id" component={ObjectivePage} />
+      <Route path="/pas-2026/objective/:id/conferencia" component={ConferenciaPage} />
       <Route component={NotFound} />
     </Switch>
   );
