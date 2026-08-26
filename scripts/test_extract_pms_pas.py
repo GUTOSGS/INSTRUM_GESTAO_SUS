@@ -48,6 +48,18 @@ class PMSExtractionTests(unittest.TestCase):
             extractor.review_entry(row)["reason"],
         )
 
+    def test_verified_combined_monitoring_cell_is_split(self) -> None:
+        row = valid_row()
+        row["code"] = "5.3.1"
+        row["indicator"] = (
+            "1- Criar vaga e nomear profissionais. Profissionais nomeados."
+        )
+
+        extractor.split_approved_monitoring_cell(row)
+
+        self.assertEqual(row["actions"], "Criar vaga e nomear profissionais")
+        self.assertEqual(row["indicator"], "Profissionais nomeados.")
+
     def test_visual_continuation_only_extends_its_source_columns(self) -> None:
         row = valid_row()
         row["description"] = "Ampliar o hospital"
@@ -79,11 +91,17 @@ class PMSExtractionTests(unittest.TestCase):
 
     def test_approved_plan_data_matches_generated_files(self) -> None:
         grouped, pending = extractor.extract_with_review()
-        self.assertEqual(len(pending), 84)
+        self.assertEqual(len(pending), 52)
         self.assertTrue(any(item["code"] == "3.6.1" for item in pending))
+        self.assertFalse(
+            any(
+                item["code"].startswith(("5.3.", "6.1."))
+                for item in pending
+            )
+        )
 
         rows = [row for section in grouped.values() for row in section]
-        self.assertEqual(len(rows), 245)
+        self.assertEqual(len(rows), 277)
         self.assertTrue(all(row["description"] and row["indicator"] for row in rows))
         self.assertTrue(
             all(
@@ -98,6 +116,28 @@ class PMSExtractionTests(unittest.TestCase):
         self.assertEqual(
             next(row for row in upa_rows if row["code"] == "3.5.4")["indicator"],
             "Contratação do Sistema através de processo licitatório ou parametrização do sistema da unidade",
+        )
+        worker_health_rows = [
+            row for row in rows if row["code"].startswith("5.3.")
+        ]
+        sanitation_rows = [
+            row for row in rows if row["code"].startswith("6.1.")
+        ]
+        self.assertEqual(len(worker_health_rows), 15)
+        self.assertEqual(len(sanitation_rows), 17)
+        self.assertTrue(all(row["actions"] for row in worker_health_rows))
+        self.assertTrue(all(row["actions"] for row in sanitation_rows))
+        self.assertEqual(
+            next(
+                row for row in worker_health_rows if row["code"] == "5.3.7"
+            )["indicator"],
+            "Registro em Relatório Técnico.",
+        )
+        self.assertEqual(
+            next(
+                row for row in sanitation_rows if row["code"] == "6.1.9"
+            )["indicator"],
+            "Indicadores elaborados.",
         )
         forbidden_header_text = ("diretriz nº", "objetivo nº", "descrição da meta")
         for row in rows:

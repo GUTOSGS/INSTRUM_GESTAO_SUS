@@ -3,8 +3,8 @@ name: Revisão de ambiguidades da PAS
 description: Regra de auditoria para extrair linhas da PAS a partir da matriz oficial do plano.
 ---
 
-Use a matriz do plano municipal anexado como fonte de verdade. Quando uma célula só apresenta etapas numeradas, mas não separa de forma confiável a ação do indicador, mantenha o item fora das linhas ativas e encaminhe-o para revisão humana.
+Use a matriz do plano municipal anexado como fonte de verdade. Quando uma célula só apresenta etapas numeradas, mas não separa de forma confiável a ação do indicador, mantenha o item fora das linhas ativas e encaminhe-o para revisão humana. Porém, uma linha com código próprio na matriz é uma meta independente, mesmo quando a coluna de monitoramento combina ação e evidência; nesse caso, preserve a linha e só separe os campos quando o limite textual tiver sido verificado na fonte.
 
 **Why:** Inventar indicadores ou usar quebras visuais como etapas pode distorcer o monitoramento e reassociar resultados históricos à linha errada.
 
-**How to apply:** Publique apenas metas com descrição, indicador, linha-base e metas anuais completos. Preserve a descrição integral em cada linha criada e só decomponha ações quando a separação estiver explícita por célula, numeração com indicador próprio ou limite confiável da tabela.
+**How to apply:** Publique apenas metas com descrição, indicador, linha-base e metas anuais completos. Preserve a descrição integral em cada linha criada. Não transforme listas internas em novas linhas, mas não descarte linhas oficiais com código próprio; quando elas não trouxerem evidência separada, mantenha integralmente o texto oficial de monitoramento sem inventar indicador.

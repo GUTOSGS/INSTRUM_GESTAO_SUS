@@ -68,6 +68,63 @@ SECTIONS = {
 # original numbering; it is not a municipal-health monitoring commitment.
 NON_MONITORING_CODES = {"3.5.5"}
 
+# These two objectives use one source column for both the numbered action and
+# its monitoring evidence. Each code is already an independent official row,
+# so the split below does not infer extra actions or merge visual continuations.
+# A null suffix means the PMS provides no separate evidence phrase; in that
+# case the official monitoring text is preserved in both fields.
+APPROVED_MONITORING_INDICATOR_SUFFIXES: dict[str, str | None] = {
+    "5.3.1": "Profissionais nomeados.",
+    "5.3.2": "Organograma atualizado e Função Gratificada instituída.",
+    "5.3.3": "Registro em ata da capacitação",
+    "5.3.4": "Registro em ata das reuniões.",
+    "5.3.5": "Registro em ata .",
+    "5.3.6": "Cronograma elaborado",
+    "5.3.7": "Registro em Relatório Técnico.",
+    "5.3.8": "Registros dos Relatórios Técnicos",
+    "5.3.9": None,
+    "5.3.10": "Emissão de relatório semestral",
+    "5.3.11": "Emissão de relatório semestral",
+    "5.3.12": "Registro das capacitações.",
+    "5.3.13": "Emissão de relatório semestral.",
+    "5.3.14": "Emissão de Relatório conclusivo referente aos levantamentos realizados.",
+    "5.3.15": None,
+    "6.1.1": None,
+    "6.1.2": None,
+    "6.1.3": (
+        "Número de capacitações ofertadas pelo SNVS com participação da VISA "
+        "÷ Total de capacitações ofertadas pelo SNVS ao município) × 100"
+    ),
+    "6.1.4": (
+        "Percentual de fiscais que participaram de pelo menos uma capacitação "
+        "anual na sua área de atuação"
+    ),
+    "6.1.5": "Moodle instalado em hospedagem dedicada",
+    "6.1.6": "Registro do módulo disponibilizado no moodle",
+    "6.1.7": "Registro do treinamento",
+    "6.1.8": (
+        "Módulo de licenciamento sanitário e outras petições eletrônicas ativas."
+    ),
+    "6.1.9": "Indicadores elaborados.",
+    "6.1.10": "Relatórios apresentados conforme periodicidade estabelecida",
+    "6.1.11": "Processos mapeados e documentados",
+    "6.1.12": (
+        "Número de processos com etapa do SGQ implementada ÷ Total de processos "
+        "mapeados x 100."
+    ),
+    "6.1.13": "Grupo de trabalho formalmente instituído.",
+    "6.1.14": (
+        "Projeto de lei criado e apreciado pelos atores estrategicamente "
+        "relacionados. ."
+    ),
+    "6.1.15": "Projeto de lei aprovado",
+    "6.1.16": "Avaliação realizada.",
+    "6.1.17": (
+        "(Número de necessidades identificadas que foram atendidas ÷ Total de "
+        "necessidades identificadas)×100."
+    ),
+}
+
 
 def clean(value: str | None) -> str:
     """Normalize PDF whitespace without changing the source wording."""
@@ -165,6 +222,28 @@ def has_explicit_action_list(row: dict[str, str]) -> bool:
     return bool(ACTION_MARKER.search(row["indicator"]))
 
 
+def split_approved_monitoring_cell(row: dict[str, str]) -> None:
+    """Split only source rows whose action/evidence boundary was verified."""
+    if row["code"] not in APPROVED_MONITORING_INDICATOR_SUFFIXES:
+        return
+
+    monitoring_text = row["indicator"]
+    action = re.sub(r"^\s*\d+\s*[.\-–]\s*", "", monitoring_text).strip()
+    indicator_suffix = APPROVED_MONITORING_INDICATOR_SUFFIXES[row["code"]]
+    if indicator_suffix is None:
+        row["actions"] = action
+        row["indicator"] = action
+        return
+
+    suffix_index = action.rfind(indicator_suffix)
+    if suffix_index <= 0:
+        raise ValueError(
+            f"{row['code']}: approved monitoring indicator suffix not found"
+        )
+    row["actions"] = action[:suffix_index].rstrip(" .")
+    row["indicator"] = indicator_suffix.strip()
+
+
 def review_entry(row: dict[str, str], reason: str | None = None) -> dict[str, str]:
     return {
         "code": row["code"],
@@ -254,6 +333,8 @@ def extract_with_review() -> tuple[
 
     review: list[dict[str, str]] = []
     for section, rows in grouped.items():
+        for row in rows:
+            split_approved_monitoring_cell(row)
         identity_counts: dict[tuple[str, str, str], int] = {}
         for row in rows:
             identity = (row["description"], row["actions"], row["indicator"])
