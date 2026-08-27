@@ -60,17 +60,51 @@ interface PermissionMapping {
   username: string;
   directiveSlug: string;
   objectiveCodes: string[];
+  pasTargets?: Array<{
+    directiveSlug: string;
+    objectiveCodes: string[];
+  }>;
 }
 
 const ACCOUNTS: PermissionMapping[] = [
   { username: "semus_ab13", directiveSlug: "atencao-basica", objectiveCodes: ["OBJ1", "OBJ3"] },
   { username: "semus_ab2", directiveSlug: "atencao-basica", objectiveCodes: ["OBJ2"] },
-  { username: "semus_mac123", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ1", "OBJ2", "OBJ3"] },
-  { username: "semus_mac4", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ4"] },
-  { username: "semus_mac5", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ5"] },
-  { username: "semus_mac6", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ6"] },
-  { username: "semus_mac7", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ7"] },
-  { username: "semus_mac8", directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ8"] },
+  {
+    username: "semus_mac123",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ1", "OBJ2", "OBJ3"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ1", "OBJ2", "OBJ3"] }],
+  },
+  {
+    username: "semus_mac4",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ4"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ2"] }],
+  },
+  {
+    username: "semus_mac5",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ5"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ3"] }],
+  },
+  {
+    username: "semus_mac6",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ6"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ4"] }],
+  },
+  {
+    username: "semus_mac7",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ7"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ5"] }],
+  },
+  {
+    username: "semus_mac8",
+    directiveSlug: "media-alta-complexidade",
+    objectiveCodes: ["OBJ8"],
+    pasTargets: [{ directiveSlug: "media-alta-complexidade", objectiveCodes: ["OBJ6"] }],
+  },
   { username: "semus_af1", directiveSlug: "assistencia-farmaceutica", objectiveCodes: ["OBJ1"] },
   { username: "semus_vs124", directiveSlug: "vigilancia-saude", objectiveCodes: ["OBJ1", "OBJ2", "OBJ4"] },
   { username: "semus_vs3", directiveSlug: "vigilancia-saude", objectiveCodes: ["OBJ3"] },
@@ -664,12 +698,47 @@ async function seedPas(year: 2026 | 2027) {
     (await db.select().from(directives).where(eq(directives.cycle, "RDQA_2025")))
       .map((directive) => [directive.slug, directive.id])
   );
+  const pasObjectiveIds = new Set(objectiveMap.values());
   for (const accountMapping of ACCOUNTS) {
     const account = allAccounts.find((item) => item.username === accountMapping.username);
     const originalDirectiveId = originalDirectives.get(accountMapping.directiveSlug);
-    if (!account || !originalDirectiveId) continue;
+    if (!account) continue;
+
+    const desiredPasObjectiveIds = new Set<number>();
+    const pasTargets = accountMapping.pasTargets || [{
+      directiveSlug: accountMapping.directiveSlug,
+      objectiveCodes: accountMapping.objectiveCodes,
+    }];
+    for (const target of pasTargets) {
+      for (const objectiveCode of target.objectiveCodes) {
+        const objectiveId = objectiveMap.get(`${target.directiveSlug}:${objectiveCode}`);
+        if (objectiveId) desiredPasObjectiveIds.add(objectiveId);
+      }
+    }
+
+    // Keep permissions for this PAS cycle declarative. This repairs stale
+    // code-based grants without touching RDQA permissions or any results.
+    const accountPermissions = await db
+      .select()
+      .from(permissions)
+      .where(eq(permissions.accountId, account.id));
+    for (const permission of accountPermissions) {
+      if (pasObjectiveIds.has(permission.objectiveId) && !desiredPasObjectiveIds.has(permission.objectiveId)) {
+        await db.delete(permissions).where(eq(permissions.id, permission.id));
+      }
+    }
+
+    if (!originalDirectiveId) continue;
     for (const objectiveCode of accountMapping.objectiveCodes) {
-      const objectiveId = objectiveMap.get(`${accountMapping.directiveSlug}:${objectiveCode}`);
+      const objectiveId = (await db
+        .select({ id: objectives.id })
+        .from(objectives)
+        .where(
+          and(
+            eq(objectives.directiveId, originalDirectiveId),
+            eq(objectives.code, objectiveCode)
+          )
+        ))[0]?.id;
       if (objectiveId) {
         const [existingPermission] = await db
           .select()
@@ -683,6 +752,21 @@ async function seedPas(year: 2026 | 2027) {
         if (!existingPermission) {
           await db.insert(permissions).values({ accountId: account.id, objectiveId });
         }
+      }
+    }
+
+    for (const objectiveId of Array.from(desiredPasObjectiveIds)) {
+      const [existingPermission] = await db
+        .select()
+        .from(permissions)
+        .where(
+          and(
+            eq(permissions.accountId, account.id),
+            eq(permissions.objectiveId, objectiveId)
+          )
+        );
+      if (!existingPermission) {
+        await db.insert(permissions).values({ accountId: account.id, objectiveId });
       }
     }
   }
