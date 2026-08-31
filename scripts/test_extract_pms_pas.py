@@ -133,10 +133,6 @@ class PMSExtractionTests(unittest.TestCase):
         self.assertEqual(len(hospital_rows), 19)
         self.assertTrue(all(row["actions"] and row["indicator"] for row in hospital_rows))
         self.assertEqual(
-            next(row for row in hospital_rows if row["code"] == "3.6.1")["actions"],
-            next(row for row in hospital_rows if row["code"] == "3.6.1")["indicator"],
-        )
-        self.assertEqual(
             len([row for row in hospital_rows if row["code"] == "3.6.1"]),
             3,
         )
@@ -147,6 +143,14 @@ class PMSExtractionTests(unittest.TestCase):
         self.assertEqual(
             len([row for row in hospital_rows if row["code"] == "3.6.3"]),
             3,
+        )
+        self.assertEqual(
+            [row["indicator"] for row in hospital_rows if row["code"] == "3.6.1"],
+            ["Acelerador adquirido", "Tomógrafo adquirido", "Mamógrafo adquirido"],
+        )
+        self.assertEqual(
+            next(row for row in hospital_rows if row["code"] == "3.6.6")["actions"],
+            "Locar um imóvel que comporte os setores administrativos concentrando os serviços administrativos hoje dispersos em prédios alugados, melhorando a eficiência e a operacionalidade",
         )
         self.assertEqual(
             next(

@@ -133,6 +133,110 @@ APPROVED_MONITORING_INDICATOR_SUFFIXES: dict[str, str | None] = {
     "3.6.8": None,
 }
 HOSPITAL_ACTION_CODES = {f"3.6.{index}" for index in range(1, 9)}
+HOSPITAL_ACTION_DETAILS: dict[str, list[tuple[str, str]]] = {
+    "3.6.1": [
+        (
+            "Adquirir o 2° Acelerador Linear para radioterapia para ampliar o atendimento, inclusive com radiocirurgias",
+            "Acelerador adquirido",
+        ),
+        (
+            "Adquirir o tomógrafo com tecnologia de ponta para atender a demanda atual do serviço de oncologia, pacientes internados e atendidos no Pronto Atendimento e UPA",
+            "Tomógrafo adquirido",
+        ),
+        (
+            "Adquirir o Mamógrafo com função de biópsia e biópsia de microcalcificações, essencial para aprimorar o diagnóstico precoce e preciso do câncer de mama",
+            "Mamógrafo adquirido",
+        ),
+    ],
+    "3.6.2": [
+        (
+            "Ampliar mobiliar e equipar o Ambulatório de Oncologia (Recepções, consultórios e fachada do Hospital)",
+            "Ambulatório reformado",
+        ),
+        (
+            "Reestruturar o Pronto Atendimento, dotando-o de equipamentos de última geração e equipe de pessoal suficiente para atender, com qualidade, o crescimento da demanda.",
+            "Pronto Atendimento reformado, equipamentos adquiridos e servidores nomeados",
+        ),
+        (
+            "Reformar e equipar o Centro Cirúrgico para atendimento da demanda atual",
+            "Centro reformado",
+        ),
+        (
+            "Construir nova área para Central de Material Esterilizado – CME – compatível com a demanda atual",
+            "Área construída",
+        ),
+        (
+            "Reformar e equipar o Centro de diagnósticos para melhor acolhimento e ampliação dos exames de diagnósticos ofertados à população",
+            "Centro reformado",
+        ),
+        (
+            "Reformar o Posto de Internação Caridade e equipar/mobiliar todos os Postos de Internação e Corredores promovendo acolhimento, conforto e melhoria na assistência aos pacientes",
+            "Posto Caridade e Corredores reformados",
+        ),
+        (
+            "Reformar e equipar o CTI, conforme projeto já aprovado pela ANVISA.",
+            "CTI reformado",
+        ),
+        (
+            "Substituir os equipamentos/mobiliário do Laboratório objetivando a otimização e agilidade dos atendimentos devido a obsolescência dos equipamentos existentes",
+            "Equipamentos/mobiliário adquiridos",
+        ),
+    ],
+    "3.6.3": [
+        (
+            "Construir um galpão para o setor de manutenção do Hospital objetivando comportar os servidores do setor e materiais para as reformas e manutenção predial",
+            "Galpão construído",
+        ),
+        (
+            "Ampliar 10 leitos de CTI e 07 leitos de Enfermaria como Plano de Contingência objetivando atender a demanda de leitos de CTI para pacientes de pós operatório que necessitam de leitos de terapia intensiva e o atendimento de pacientes de quimioterapia que também dependem de leitos de Enfermaria para realização do tratamento oncológico",
+            "Estruturação física e de RH concluídas",
+        ),
+        (
+            "Ampliar o Hospital Bom Pastor com mais 104 leitos de Enfermaria e 10 leitos de CTI, consequentemente todos os setores de apoio para atendimento da demanda futura",
+            "Prédio construído e RH correspondente",
+        ),
+    ],
+    "3.6.4": [
+        (
+            "Promover reforma administrativa, e operacional com finalidade de adequar o sistema à realidade exigida pela demanda",
+            "Reforma realizada",
+        ),
+    ],
+    "3.6.5": [
+        (
+            "Adquirir 2 (dois) elevadores de pessoas/carga, para atender o aumento do número de andares e de serviços que crescem a cada dia",
+            "Elevadores adquiridos",
+        ),
+    ],
+    "3.6.6": [
+        (
+            "Locar um imóvel que comporte os setores administrativos concentrando os serviços administrativos hoje dispersos em prédios alugados, melhorando a eficiência e a operacionalidade",
+            "Imóvel locado",
+        ),
+    ],
+    "3.6.7": [
+        (
+            "Desenvolver todos os esforços para implementar o tratamento oncológico de crianças, evitando que tenham que buscar tal atendimento fora do Município, aumentando o sofrimento das famílias, especialmente as mais humildes",
+            "Estudos concluídos",
+        ),
+    ],
+    "3.6.8": [
+        (
+            "Buscar a expansão do Programa de Atendimento domiciliar e Internação (PADI) objetivando a ampliação de atendimentos à população",
+            "Serviço expandido",
+        ),
+    ],
+}
+HOSPITAL_TARGETS_2026 = {
+    "3.6.1": ["1", "0", "0"],
+    "3.6.2": ["0"] * 8,
+    "3.6.3": ["0"] * 3,
+    "3.6.4": ["0"],
+    "3.6.5": ["0"],
+    "3.6.6": ["1"],
+    "3.6.7": ["0"],
+    "3.6.8": ["0"],
+}
 
 
 def clean(value: str | None) -> str:
@@ -271,14 +375,19 @@ def split_numbered_actions(text: str) -> list[str]:
 
 def expand_hospital_actions(row: dict[str, str]) -> list[dict[str, str]]:
     """Create one monitoring row per official Hospital Bom Pastor action."""
-    actions = split_numbered_actions(row["indicator"])
     expanded: list[dict[str, str]] = []
-    for action in actions:
+    details = HOSPITAL_ACTION_DETAILS[row["code"]]
+    targets = HOSPITAL_TARGETS_2026[row["code"]]
+    for index, (action, indicator) in enumerate(details):
         item = row.copy()
         item["actions"] = action
-        # The source has no separate indicator column for this objective.
-        # Keep the action as the official monitoring reference.
-        item["indicator"] = action
+        item["indicator"] = indicator
+        item["baselineValue"] = "1"
+        item["baselineYear"] = "2026"
+        item["baselineUnit"] = "Número"
+        item["planTarget"] = "1"
+        item["targetUnit"] = "Número"
+        item["target2026"] = targets[index]
         expanded.append(item)
     return expanded
 
