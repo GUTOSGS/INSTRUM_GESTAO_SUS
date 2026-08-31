@@ -132,6 +132,7 @@ APPROVED_MONITORING_INDICATOR_SUFFIXES: dict[str, str | None] = {
     "3.6.7": None,
     "3.6.8": None,
 }
+HOSPITAL_ACTION_CODES = {f"3.6.{index}" for index in range(1, 9)}
 
 
 def clean(value: str | None) -> str:
@@ -252,6 +253,36 @@ def split_approved_monitoring_cell(row: dict[str, str]) -> None:
     row["indicator"] = indicator_suffix.strip()
 
 
+def split_numbered_actions(text: str) -> list[str]:
+    """Split a verified numbered action list without inferring new metas."""
+    markers = list(re.finditer(r"(?:^|\s)(\d+)\s*[.\-–]\s*", text))
+    if not markers:
+        return [text.strip()] if text.strip() else []
+
+    actions: list[str] = []
+    for index, marker in enumerate(markers):
+        start = marker.end()
+        end = markers[index + 1].start() if index + 1 < len(markers) else len(text)
+        action = text[start:end].strip()
+        if action:
+            actions.append(action)
+    return actions
+
+
+def expand_hospital_actions(row: dict[str, str]) -> list[dict[str, str]]:
+    """Create one monitoring row per official Hospital Bom Pastor action."""
+    actions = split_numbered_actions(row["indicator"])
+    expanded: list[dict[str, str]] = []
+    for action in actions:
+        item = row.copy()
+        item["actions"] = action
+        # The source has no separate indicator column for this objective.
+        # Keep the action as the official monitoring reference.
+        item["indicator"] = action
+        expanded.append(item)
+    return expanded
+
+
 def review_entry(row: dict[str, str], reason: str | None = None) -> dict[str, str]:
     return {
         "code": row["code"],
@@ -346,9 +377,14 @@ def extract_with_review() -> tuple[
                         merge_continuation(previous, cells, code_index)
 
     review: list[dict[str, str]] = []
-    for section, rows in grouped.items():
-        for row in rows:
-            split_approved_monitoring_cell(row)
+    for section, source_rows in grouped.items():
+        rows: list[dict[str, str]] = []
+        for row in source_rows:
+            if row["code"] in HOSPITAL_ACTION_CODES:
+                rows.extend(expand_hospital_actions(row))
+            else:
+                split_approved_monitoring_cell(row)
+                rows.append(row)
         identity_counts: dict[tuple[str, str, str], int] = {}
         for row in rows:
             identity = (row["description"], row["actions"], row["indicator"])
