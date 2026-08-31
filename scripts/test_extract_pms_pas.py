@@ -91,8 +91,8 @@ class PMSExtractionTests(unittest.TestCase):
 
     def test_approved_plan_data_matches_generated_files(self) -> None:
         grouped, pending = extractor.extract_with_review()
-        self.assertEqual(len(pending), 52)
-        self.assertTrue(any(item["code"] == "3.6.1" for item in pending))
+        self.assertEqual(len(pending), 44)
+        self.assertFalse(any(item["code"].startswith("3.6.") for item in pending))
         self.assertFalse(
             any(
                 item["code"].startswith(("5.3.", "6.1."))
@@ -101,7 +101,7 @@ class PMSExtractionTests(unittest.TestCase):
         )
 
         rows = [row for section in grouped.values() for row in section]
-        self.assertEqual(len(rows), 277)
+        self.assertEqual(len(rows), 285)
         self.assertTrue(all(row["description"] and row["indicator"] for row in rows))
         self.assertTrue(
             all(
@@ -127,6 +127,15 @@ class PMSExtractionTests(unittest.TestCase):
         self.assertEqual(len(sanitation_rows), 17)
         self.assertTrue(all(row["actions"] for row in worker_health_rows))
         self.assertTrue(all(row["actions"] for row in sanitation_rows))
+        hospital_rows = [
+            row for row in rows if row["code"].startswith("3.6.")
+        ]
+        self.assertEqual(len(hospital_rows), 8)
+        self.assertTrue(all(row["actions"] and row["indicator"] for row in hospital_rows))
+        self.assertEqual(
+            next(row for row in hospital_rows if row["code"] == "3.6.1")["actions"],
+            next(row for row in hospital_rows if row["code"] == "3.6.1")["indicator"],
+        )
         self.assertEqual(
             next(
                 row for row in worker_health_rows if row["code"] == "5.3.7"
@@ -148,10 +157,11 @@ class PMSExtractionTests(unittest.TestCase):
                 any(header in searchable for header in forbidden_header_text),
                 row["code"],
             )
-            self.assertFalse(
-                extractor.ACTION_MARKER.search(row["indicator"]),
-                row["code"],
-            )
+            if row["code"] not in extractor.APPROVED_MONITORING_INDICATOR_SUFFIXES:
+                self.assertFalse(
+                    extractor.ACTION_MARKER.search(row["indicator"]),
+                    row["code"],
+                )
 
         for year, output in extractor.OUTPUTS.items():
             self.assertEqual(

@@ -68,7 +68,7 @@ SECTIONS = {
 # original numbering; it is not a municipal-health monitoring commitment.
 NON_MONITORING_CODES = {"3.5.5"}
 
-# These two objectives use one source column for both the numbered action and
+# These objectives use one source column for both the numbered action and
 # its monitoring evidence. Each code is already an independent official row,
 # so the split below does not infer extra actions or merge visual continuations.
 # A null suffix means the PMS provides no separate evidence phrase; in that
@@ -123,6 +123,14 @@ APPROVED_MONITORING_INDICATOR_SUFFIXES: dict[str, str | None] = {
         "(Número de necessidades identificadas que foram atendidas ÷ Total de "
         "necessidades identificadas)×100."
     ),
+    "3.6.1": None,
+    "3.6.2": None,
+    "3.6.3": None,
+    "3.6.4": None,
+    "3.6.5": None,
+    "3.6.6": None,
+    "3.6.7": None,
+    "3.6.8": None,
 }
 
 
@@ -278,11 +286,17 @@ def validate_grouped_rows(
         ):
             if not row[field]:
                 problems.append(f"{label}: {label_text} ausente")
-        if has_explicit_action_list(row):
+        if (
+            has_explicit_action_list(row)
+            and row["code"] not in APPROVED_MONITORING_INDICATOR_SUFFIXES
+        ):
             problems.append(
                 f"{label}: etapas numeradas sem separação confiável de ação e indicador"
             )
-        if ACTION_MARKER.search(row["actions"]):
+        if (
+            ACTION_MARKER.search(row["actions"])
+            and row["code"] not in APPROVED_MONITORING_INDICATOR_SUFFIXES
+        ):
             problems.append(f"{label}: ações numeradas foram concatenadas")
         for field in ("target2026", "target2027", "baselineYear"):
             if ANNUAL_VALUE_SEQUENCE.search(row[field]):
@@ -343,7 +357,10 @@ def extract_with_review() -> tuple[
         for row in rows:
             if row["code"] in NON_MONITORING_CODES:
                 continue
-            if has_explicit_action_list(row):
+            if (
+                has_explicit_action_list(row)
+                and row["code"] not in APPROVED_MONITORING_INDICATOR_SUFFIXES
+            ):
                 review.append(review_entry(row))
                 continue
             identity = (row["description"], row["actions"], row["indicator"])
