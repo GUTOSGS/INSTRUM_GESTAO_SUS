@@ -31,6 +31,17 @@ async function canEditObjective(accountId: number, objectiveId: number): Promise
   return perms.some((p) => p.objectiveId === objectiveId);
 }
 
+function getAdminReportYear(value: unknown): number {
+  const year = Number(value);
+  return [REPORT_YEAR, 2026, 2027].includes(year) ? year : REPORT_YEAR;
+}
+
+function getCycleForReportYear(year: number): string | undefined {
+  if (year === 2026) return "PAS_2026";
+  if (year === 2027) return "PAS_2027";
+  return undefined;
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -642,8 +653,9 @@ export async function registerRoutes(
     const account = await storage.getAccountById(accountId);
     if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
 
-    const tree = await storage.getDirectivesWithObjectives();
-    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
+    const reportYear = getAdminReportYear(req.query.year);
+    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
+    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
 
     const allObjectives = tree.flatMap((d) =>
       d.objectives.map((o) => {
@@ -664,7 +676,7 @@ export async function registerRoutes(
       counts[o.status as keyof typeof counts]++;
     }
 
-    return res.json({ year: REPORT_YEAR, objectives: allObjectives, counts });
+    return res.json({ year: reportYear, objectives: allObjectives, counts });
   });
 
   app.get("/api/admin/export/txt", async (req, res) => {
@@ -673,17 +685,18 @@ export async function registerRoutes(
     const account = await storage.getAccountById(accountId);
     if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
 
+    const reportYear = getAdminReportYear(req.query.year);
     const includeDraft = req.query.includeDraft === "1";
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const tree = await storage.getDirectivesWithObjectives();
-    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
-    const allTemplates = await storage.getAllGoalTemplatesForYear(REPORT_YEAR);
-    const allResults = await storage.getAllGoalResultsForYear(REPORT_YEAR);
+    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
+    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
+    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
+    const allResults = await storage.getAllGoalResultsForYear(reportYear);
 
     const lines: string[] = [];
-    lines.push(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR} (EXPORTAÇÃO ADMIN)`);
+    lines.push(`RELATÓRIOS DE GESTÃO — ${reportYear} (EXPORTAÇÃO ADMIN)`);
     lines.push(`Data/Hora: ${new Date().toISOString()}`);
     lines.push(`Incluir rascunhos: ${includeDraft ? "Sim" : "Não"}`);
     lines.push(`Modo: ${mode === "period" && periodFilter ? periodFilter : "Completo (Q1+Q2+Q3+RAG)"}`);
@@ -732,7 +745,7 @@ export async function registerRoutes(
 
     const content = lines.join("\n");
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${REPORT_YEAR}_admin.txt"`);
+    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${reportYear}_admin.txt"`);
     return res.send(content);
   });
 
@@ -742,21 +755,22 @@ export async function registerRoutes(
     const account = await storage.getAccountById(accountId);
     if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
 
+    const reportYear = getAdminReportYear(req.query.year);
     const includeDraft = req.query.includeDraft === "1";
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const tree = await storage.getDirectivesWithObjectives();
-    const allStatuses = await storage.getAllObjectiveStatuses(REPORT_YEAR);
-    const allTemplates = await storage.getAllGoalTemplatesForYear(REPORT_YEAR);
-    const allResults = await storage.getAllGoalResultsForYear(REPORT_YEAR);
+    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
+    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
+    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
+    const allResults = await storage.getAllGoalResultsForYear(reportYear);
 
     const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 30 });
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${REPORT_YEAR}_admin.pdf"`);
+    res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${reportYear}_admin.pdf"`);
     doc.pipe(res);
 
-    doc.fontSize(16).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`, { align: "center" });
+    doc.fontSize(16).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${reportYear}`, { align: "center" });
     doc.fontSize(10).font("Helvetica").text("Exportação Administrativa", { align: "center" });
     doc.moveDown(0.5);
     doc.text(`Data/Hora: ${new Date().toISOString()}`);
@@ -792,7 +806,7 @@ export async function registerRoutes(
         const objResults = allResults.filter((r) => templates.some((t) => t.id === r.goalTemplateId));
 
         doc.addPage();
-        renderObjectivePdf(doc, d, o, statusLabel, st?.notes || null, templates, objResults, mode, periodFilter);
+        renderObjectivePdf(doc, d, o, statusLabel, st?.notes || null, templates, objResults, mode, periodFilter, reportYear);
       }
     }
 
@@ -811,9 +825,10 @@ function renderObjectivePdf(
   templates: any[],
   results: any[],
   mode?: string,
-  periodFilter?: string
+  periodFilter?: string,
+  reportYear: number = REPORT_YEAR
 ) {
-  doc.fontSize(14).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${REPORT_YEAR}`, { align: "center" });
+  doc.fontSize(14).font("Helvetica-Bold").text(`RELATÓRIOS DE GESTÃO — ${reportYear}`, { align: "center" });
   doc.moveDown(0.5);
   doc.fontSize(10).font("Helvetica");
   doc.text(`Diretriz: ${directive?.name || ""}`);

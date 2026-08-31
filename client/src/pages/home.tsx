@@ -478,7 +478,11 @@ export default function Home() {
             </div>
 
             {activeTab === "objetivos" && objectivesContent}
-            {activeTab === "exportacoes" && <AdminExportPanel />}
+            {activeTab === "exportacoes" && (
+              <AdminExportPanel
+                year={activeCycle === "rdqa" ? 2025 : activeCycle === "pas2026" ? 2026 : 2027}
+              />
+            )}
             {activeTab === "usuarios" && <AdminUsersPanel />}
             {activeTab === "documentos" && <AdminDocumentLinksPanel />}
           </>

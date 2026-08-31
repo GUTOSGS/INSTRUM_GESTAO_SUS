@@ -259,6 +259,9 @@ export default function ObjectivePage() {
       queryClient.invalidateQueries({
           queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
       });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/admin/summary?year=${reportYear}`],
+      });
       clearBackup(objectiveId, cycleKey);
       toast({
         title: "Objetivo finalizado",
@@ -286,6 +289,9 @@ export default function ObjectivePage() {
       queryClient.invalidateQueries({
           queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
       });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/admin/summary?year=${reportYear}`],
+      });
       dataLoadedRef.current = false;
       toast({
         title: "Finalização desfeita",
@@ -312,6 +318,9 @@ export default function ObjectivePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({
           queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/admin/summary?year=${reportYear}`],
       });
       toast({
         title: "Objetivo conferido",

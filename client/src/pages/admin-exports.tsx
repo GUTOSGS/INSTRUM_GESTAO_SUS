@@ -39,19 +39,20 @@ interface AdminSummary {
   }[];
 }
 
-export default function AdminExportPanel() {
+export default function AdminExportPanel({ year }: { year: number }) {
   const [includeDraft, setIncludeDraft] = useState(false);
   const [mode, setMode] = useState<string>("full");
   const [period, setPeriod] = useState<string>("Q1");
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery<AdminSummary>({
-    queryKey: ["/api/admin/summary"],
+    queryKey: [`/api/admin/summary?year=${year}`],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
   const handleExport = (format: "txt" | "pdf") => {
     const params = new URLSearchParams();
+    params.set("year", String(year));
     params.set("includeDraft", includeDraft ? "1" : "0");
     params.set("mode", mode);
     if (mode === "period") params.set("period", period);
