@@ -13,6 +13,8 @@ from pathlib import Path
 
 import fitz
 
+from pas_official_actions import apply_official_action_review
+
 
 SOURCE = Path("attached_assets/PAS_2027-4-58_1787272350863.pdf")
 OUTPUT = Path("data/pas_2027.json")
@@ -92,7 +94,7 @@ def parse_row(values: list[str | None], columns: int) -> dict[str, str]:
         )
         for field, value in zip(fields, values[1:]):
             row[field] = value
-    elif columns == 11:
+    elif columns == 11 and values[10]:
         fields = (
             "description",
             "actions",
@@ -106,6 +108,20 @@ def parse_row(values: list[str | None], columns: int) -> dict[str, str]:
             "target2027",
         )
         for field, value in zip(fields, values[1:]):
+            row[field] = value
+    elif columns in (10, 11):
+        fields = (
+            "description",
+            "indicator",
+            "baselineValue",
+            "baselineYear",
+            "baselineUnit",
+            "planTarget",
+            "targetUnit",
+            "target2026",
+            "target2027",
+        )
+        for field, value in zip(fields, values[1:10]):
             row[field] = value
     else:
         # The UPA pages use wide, merged table cells. Their stable columns are
@@ -176,13 +192,39 @@ def main() -> None:
                 continue
 
             for values in extracted:
+                normalized_values = [clean(value) for value in values]
+                if any(
+                    marker in value.lower()
+                    for value in normalized_values
+                    for marker in ("descrição da meta", "meta 2026", "meta prevista")
+                ):
+                    current[key] = None
+                    continue
                 row = parse_row(values, columns)
-                if CODE.match(row["code"]):
+                if row["code"] in {"1.1.91.1.10", "1.1.9 1.1.10"}:
+                    row.pop("_columns", None)
+                    grouped[key]["rows"].append(row)
+                    current[key] = row
+                elif CODE.fullmatch(row["code"]):
                     row.pop("_columns", None)
                     grouped[key]["rows"].append(row)
                     current[key] = row
                 elif current[key] is not None and any(row.values()):
-                    merge_continuation(current[key], row)
+                    has_measurement = bool(
+                        row["indicator"]
+                        and row["baselineYear"]
+                        and row["target2026"]
+                    )
+                    if has_measurement:
+                        row.pop("_columns", None)
+                        row["code"] = current[key]["code"]
+                        row["description"] = (
+                            row["description"] or current[key]["description"]
+                        )
+                        grouped[key]["rows"].append(row)
+                        current[key] = row
+                    else:
+                        merge_continuation(current[key], row)
 
     output = list(grouped.values())
     for section in output:
@@ -190,6 +232,39 @@ def main() -> None:
             row for row in section["rows"] if row["description"] or row["indicator"]
         ]
 
+    # Page boundaries in this PDF can place a code in the neighboring section.
+    # Reassign by the official numbering before applying reviewed decompositions.
+    section_by_prefix = {
+        "1.1": ("administracao-geral", "OBJ1"),
+        "2.1": ("atencao-basica", "OBJ1"),
+        "2.2": ("atencao-basica", "OBJ2"),
+        "3.1": ("media-alta-complexidade", "OBJ1"),
+        "3.2": ("media-alta-complexidade", "OBJ2"),
+        "3.3": ("media-alta-complexidade", "OBJ3"),
+        "3.4": ("media-alta-complexidade", "OBJ4"),
+        "3.5": ("media-alta-complexidade", "OBJ5"),
+        "3.6": ("media-alta-complexidade", "OBJ6"),
+        "4.1": ("assistencia-farmaceutica", "OBJ1"),
+        "5.1": ("vigilancia-saude", "OBJ1"),
+        "5.2": ("vigilancia-saude", "OBJ2"),
+        "5.3": ("vigilancia-saude", "OBJ3"),
+        "5.4": ("vigilancia-saude", "OBJ4"),
+        "6.1": ("vigilancia-sanitaria", "OBJ1"),
+    }
+    destinations = {
+        (section["directiveSlug"], section["objectiveCode"]): section
+        for section in output
+    }
+    regrouped = {key: [] for key in destinations}
+    for section in output:
+        for row in section["rows"]:
+            destination = section_by_prefix.get(".".join(row["code"].split(".")[:2]))
+            if destination in regrouped:
+                regrouped[destination].append(row)
+    for key, section in destinations.items():
+        section["rows"] = regrouped[key]
+
+    apply_official_action_review(output, 2027)
     OUTPUT.write_text(
         json.dumps(output, ensure_ascii=False, indent=2),
         encoding="utf-8",

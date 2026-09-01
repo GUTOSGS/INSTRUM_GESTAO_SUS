@@ -35,6 +35,11 @@ def valid_row() -> dict[str, str]:
 
 
 class PMSExtractionTests(unittest.TestCase):
+    def test_pas_confirmed_codes_are_not_left_pending(self) -> None:
+        self.assertIn("1.1.36", extractor.PAS_CONFIRMED_CODES)
+        self.assertIn("4.1.8", extractor.PAS_CONFIRMED_CODES)
+        self.assertNotIn("3.5.5", extractor.PAS_CONFIRMED_CODES)
+
     def test_numbered_monitoring_cell_is_marked_for_review(self) -> None:
         row = valid_row()
         row["indicator"] = (
@@ -179,12 +184,7 @@ class PMSExtractionTests(unittest.TestCase):
                     row["code"],
                 )
 
-        for year, output in extractor.OUTPUTS.items():
-            self.assertEqual(
-                json.loads(output.read_text(encoding="utf-8")),
-                extractor.build_dataset(year, grouped),
-                output.name,
-            )
+        self.assertEqual(extractor.OUTPUTS, {})
 
 
 if __name__ == "__main__":

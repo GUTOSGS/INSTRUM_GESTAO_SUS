@@ -420,17 +420,10 @@ async function seedPas(year: 2026 | 2027) {
     return (
       normalized(template.metaDescription) === normalized(row.description) &&
       rowAction === templateAction &&
-      normalized(template.monitoringIndicator) === normalized(row.indicator) &&
-      normalized(template.baselineValue) === normalized(row.baselineValue) &&
-      normalized(template.baselineYear) === normalized(row.baselineYear) &&
-      normalized(template.baselineUnit) === normalized(row.baselineUnit) &&
-      normalized(template.planTarget) === normalized(row.planTarget) &&
-      normalized(template.unitOfMeasure) === normalized(row.targetUnit) &&
-      normalized(template.annualTarget2026) === normalized(row.target2026) &&
-      normalized(template.annualTarget2027) === normalized(row.target2027)
+      normalized(template.monitoringIndicator) === normalized(row.indicator)
     );
   };
-  const retiredLegacyCodes = new Set(["3.5.5", "6.1.8"]);
+  const retiredLegacyCodes = new Set(["2.2.6", "3.5.5", "6.1.8"]);
 
   // Preflight every existing PAS objective before changing any directive,
   // objective, or template. A result-bearing legacy row that cannot be

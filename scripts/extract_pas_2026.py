@@ -8,6 +8,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
+from pas_official_actions import apply_official_action_review
+
 
 SOURCE = Path("attached_assets/pas_varginha_2026_final_1787273820792.docx")
 OUTPUT = Path("data/pas_2026.json")
@@ -124,11 +126,25 @@ def main() -> None:
             if not values:
                 continue
             row = parse_row(values)
-            if CODE.match(row["code"]):
+            if row["code"] in {"1.1.91.1.10", "1.1.9 1.1.10"}:
+                rows.append(row)
+                current = row
+            elif CODE.fullmatch(row["code"]):
                 rows.append(row)
                 current = row
             elif current is not None and any(values[1:]):
-                merge(current, row)
+                has_measurement = bool(
+                    row["indicator"]
+                    and row["baselineYear"]
+                    and row["target2026"]
+                )
+                if has_measurement:
+                    row["code"] = current["code"]
+                    row["description"] = row["description"] or current["description"]
+                    rows.append(row)
+                    current = row
+                else:
+                    merge(current, row)
 
     for section in output:
         section.pop("key", None)
@@ -137,6 +153,7 @@ def main() -> None:
             if row["description"] or row["indicator"]
         ]
 
+    apply_official_action_review(output, 2026)
     OUTPUT.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     total = sum(len(section["rows"]) for section in output)
     print(f"Wrote {total} PAS 2026 rows across {len(output)} objectives.")

@@ -18,10 +18,7 @@ import fitz
 SOURCE = Path(
     "attached_assets/plano_saude_2026_20260821091602_1787314754005.pdf"
 )
-OUTPUTS = {
-    2026: Path("data/pas_2026.json"),
-    2027: Path("data/pas_2027.json"),
-}
+OUTPUTS: dict[int, Path] = {}
 REVIEW_OUTPUT = Path("data/pas_extraction_review.json")
 
 CODE = re.compile(r"^\d+(?:\.\d+)+$")
@@ -67,6 +64,19 @@ SECTIONS = {
 # This row is intentionally present in the source only to preserve its
 # original numbering; it is not a municipal-health monitoring commitment.
 NON_MONITORING_CODES = {"3.5.5"}
+PAS_CONFIRMED_CODES = {
+    *(f"1.1.{index}" for index in range(36, 55)),
+    "2.1.3",
+    "2.2.4",
+    "2.2.5",
+    "3.1.1",
+    "3.1.2",
+    "3.1.3",
+    "3.1.12",
+    "3.1.13",
+    "3.2.8",
+    *(f"4.1.{index}" for index in range(1, 9)),
+}
 
 # These objectives use one source column for both the numbered action and
 # its monitoring evidence. Each code is already an independent official row,
@@ -551,10 +561,7 @@ def build_dataset(
 
 def main() -> None:
     grouped, review = extract_with_review()
-    for year, output in OUTPUTS.items():
-        dataset = build_dataset(year, grouped)
-        output.write_text(json.dumps(dataset, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"Wrote {sum(len(section['rows']) for section in dataset)} PAS rows to {output}.")
+    review = [item for item in review if item["code"] not in PAS_CONFIRMED_CODES]
     REVIEW_OUTPUT.write_text(
         json.dumps(
             {
@@ -567,6 +574,13 @@ def main() -> None:
         encoding="utf-8",
     )
     print(f"Wrote {len(review)} pending review item(s) to {REVIEW_OUTPUT}.")
+    # Annual targets must come from each PAS, never from this four-year PMS
+    # reference matrix.
+    from extract_pas_2026 import main as extract_pas_2026
+    from extract_pas_2027 import main as extract_pas_2027
+
+    extract_pas_2026()
+    extract_pas_2027()
 
 
 if __name__ == "__main__":
