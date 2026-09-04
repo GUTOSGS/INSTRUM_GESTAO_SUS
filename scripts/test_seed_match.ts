@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
-import { selectSafeTemplateMatch } from "../server/seed";
+import express from "express";
+import { createServer } from "node:http";
+import { getTemplateArchiveState, selectSafeTemplateMatch } from "../server/seed";
+import { createPasGoalUpdateHandler, mapArchivedGoalHistory, renderArchivedGoalHistoryTxt } from "../server/routes";
+import type { Directive, GoalResult, GoalTemplate, Objective } from "../shared/schema";
 
 const historicResult = { id: 1 };
 const duplicateHistoricResult = { id: 2 };
@@ -34,3 +38,85 @@ assert.equal(
 );
 
 console.log("Seed match safeguards passed.");
+
+const year = 2026 as const;
+const originalCode = "TEST-ARCHIVE";
+const historicResultValue = "Resultado histórico preservado";
+const archivedAt = new Date("2026-08-01T10:00:00.000Z");
+const directive = { id: 1, cycle: "PAS_2026", name: "Diretriz teste", slug: "teste" } satisfies Directive;
+const objective = { id: 2, directiveId: 1, code: "OBJ1", name: "Objetivo teste", slug: "obj", orderNum: 1 } satisfies Objective;
+let template = {
+  id: 3, objectiveId: 2, year, orderNum: 1, metaNo: originalCode,
+  metaDescription: "Meta substituída", actions: "Ação", monitoringIndicator: "Indicador",
+  baselineIndicator: "0", planTarget: "1", unitOfMeasure: "unidade", sector: null,
+  baselineValue: null, baselineYear: null, baselineUnit: null, annualTarget2026: null,
+  annualTarget2027: null, archivedAt: null, archivedReason: null,
+} satisfies GoalTemplate;
+const result = {
+  id: 4, goalTemplateId: template.id, year, period: "Q2",
+  resultValue: historicResultValue, updatedByAccountId: 9,
+  updatedAt: new Date("2026-06-30T12:00:00.000Z"),
+} satisfies GoalResult;
+
+const archiveState = getTemplateArchiveState(template, {
+  isUsed: false, hasResult: true, isAmbiguous: true, isRetired: false, archivedAt,
+});
+template = { ...template, ...archiveState };
+const rerunState = getTemplateArchiveState(template, {
+  isUsed: false, hasResult: true, isAmbiguous: true, isRetired: false,
+  archivedAt: new Date("2026-09-01T10:00:00.000Z"),
+});
+template = { ...template, ...rerunState };
+assert.equal(template.archivedAt?.toISOString(), archivedAt.toISOString());
+assert.equal(template.archivedReason, "Meta sem correspondência inequívoca na sincronização; resultado preservado para revisão.");
+
+const history = [{ template, results: [result], objective, directive }];
+const adminItem = mapArchivedGoalHistory(history)[0];
+  assert.equal(adminItem.cycle, "PAS_2026");
+  assert.equal(adminItem.objectiveCode, objective.code);
+  assert.equal(adminItem.originalCode, originalCode);
+  assert.equal(adminItem.archivedReason, template.archivedReason);
+  assert.equal(adminItem.archivedAt?.toISOString(), archivedAt.toISOString());
+  assert.equal(adminItem.results[0]?.resultValue, historicResultValue);
+
+const txt = renderArchivedGoalHistoryTxt(history, year, new Date("2026-09-04T12:00:00.000Z"));
+  for (const expected of [
+    "PAS_2026", objective.code, originalCode, historicResultValue,
+    template.archivedReason!, archivedAt.toISOString(),
+  ]) assert.ok(txt.includes(expected), `TXT must preserve ${expected}`);
+
+let storedResult = result.resultValue;
+let upsertCalls = 0;
+const routeStorage = {
+  async getObjectiveStatus() { return undefined; },
+  async getGoalTemplatesByObjective() { return []; },
+  async upsertGoalResult() { upsertCalls++; storedResult = "alterado"; return result; },
+  async upsertObjectiveStatus() { throw new Error("must not update status"); },
+  async createAuditLog() { throw new Error("must not create audit log"); },
+};
+const app = express();
+app.use(express.json());
+app.put("/api/pas/2026/objectives/:id/goals", createPasGoalUpdateHandler(year, {
+  storage: routeStorage,
+  requireAuth: async () => 9,
+  objectiveExists: async () => true,
+  canEdit: async () => true,
+}));
+const server = createServer(app);
+await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+try {
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/pas/2026/objectives/${objective.id}/goals`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ updates: [{ goalTemplateId: template.id, results: { Q2: "alterado" } }] }),
+  });
+  assert.equal(response.status, 423);
+  assert.match((await response.json()).message, /arquivadas/);
+  assert.equal(upsertCalls, 0);
+  assert.equal(storedResult, historicResultValue);
+} finally {
+  await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+}
+console.log("Archived goal synchronization scenario passed.");

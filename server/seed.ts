@@ -135,6 +135,33 @@ export function selectSafeTemplateMatch<T extends { id: number }>(
     ? templatesWithoutResults[0]
     : undefined;
 }
+
+export function getTemplateArchiveState(
+  template: Pick<typeof goalTemplates.$inferSelect, "id" | "metaNo" | "archivedAt" | "archivedReason">,
+  options: {
+    isUsed: boolean;
+    hasResult: boolean;
+    isAmbiguous: boolean;
+    isRetired: boolean;
+    archivedAt: Date;
+  }
+) {
+  if (options.isUsed) {
+    return { orderNum: -template.id, archivedAt: null, archivedReason: null };
+  }
+  const archivedReason = options.isRetired
+    ? "Meta aposentada: não possui equivalente no PMS."
+    : options.isAmbiguous
+      ? "Meta sem correspondência inequívoca na sincronização; resultado preservado para revisão."
+      : options.hasResult
+        ? "Meta substituída na sincronização; resultados históricos preservados."
+        : "Meta substituída na sincronização da PAS.";
+  return {
+    orderNum: -template.id,
+    archivedAt: template.archivedAt || options.archivedAt,
+    archivedReason: template.archivedReason || archivedReason,
+  };
+}
 export async function seed() {
   const existingDirectives = await db.select().from(directives);
 
@@ -648,24 +675,15 @@ async function seedPas(year: 2026 | 2027) {
     // This permits reordering while preserving IDs (and linked result records).
     const archiveTimestamp = new Date();
     for (const template of existingTemplates) {
-      const archiveReason = retiredLegacyCodes.has(template.metaNo || "")
-        ? "Meta aposentada: não possui equivalente no PMS."
-        : ambiguousResultTemplateIds.has(template.id)
-          ? "Meta sem correspondência inequívoca na sincronização; resultado preservado para revisão."
-          : existingResultTemplateIds.has(template.id)
-            ? "Meta substituída na sincronização; resultados históricos preservados."
-            : "Meta substituída na sincronização da PAS.";
       await db
         .update(goalTemplates)
-        .set({
-          orderNum: -template.id,
-          ...(usedTemplateIds.has(template.id)
-            ? { archivedAt: null, archivedReason: null }
-            : {
-                archivedAt: template.archivedAt || archiveTimestamp,
-                archivedReason: template.archivedReason || archiveReason,
-              }),
-        })
+        .set(getTemplateArchiveState(template, {
+          isUsed: usedTemplateIds.has(template.id),
+          hasResult: existingResultTemplateIds.has(template.id),
+          isAmbiguous: ambiguousResultTemplateIds.has(template.id),
+          isRetired: retiredLegacyCodes.has(template.metaNo || ""),
+          archivedAt: archiveTimestamp,
+        }))
         .where(eq(goalTemplates.id, template.id));
     }
 

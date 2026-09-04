@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { goalResultUpdateSchema, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
@@ -8,6 +8,150 @@ import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import { seed } from "./seed";
 import PDFDocument from "pdfkit";
+
+type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
+
+export function hasInactiveGoalUpdate(
+  updates: Array<{ goalTemplateId: number }>,
+  activeTemplateIds: Set<number>
+) {
+  return updates.some((update) => !activeTemplateIds.has(update.goalTemplateId));
+}
+
+type GoalUpdateRouteStorage = Pick<
+  typeof storage,
+  "getObjectiveStatus" | "getGoalTemplatesByObjective" | "upsertGoalResult" |
+  "upsertObjectiveStatus" | "createAuditLog"
+>;
+
+export function createPasGoalUpdateHandler(
+  year: 2026 | 2027,
+  dependencies: {
+    storage: GoalUpdateRouteStorage;
+    requireAuth: (req: Request) => Promise<number | null>;
+    objectiveExists: (objectiveId: number) => Promise<boolean>;
+    canEdit: (accountId: number, objectiveId: number) => Promise<boolean>;
+  }
+) {
+  return async (req: Request, res: Response) => {
+    const accountId = await dependencies.requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const objectiveId = parseInt(String(req.params.id), 10);
+    if (!await dependencies.objectiveExists(objectiveId)) {
+      return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
+    }
+    const status = await dependencies.storage.getObjectiveStatus(objectiveId, year);
+    if (status && status.status !== "DRAFT") {
+      return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
+    }
+    if (!await dependencies.canEdit(accountId, objectiveId)) {
+      return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
+    }
+    const parsed = goalResultUpdateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
+    const activeTemplateIds = new Set(
+      (await dependencies.storage.getGoalTemplatesByObjective(objectiveId, year))
+        .map((template) => template.id)
+    );
+    if (hasInactiveGoalUpdate(parsed.data.updates, activeTemplateIds)) {
+      return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
+    }
+    for (const update of parsed.data.updates) {
+      for (const [period, value] of Object.entries(update.results)) {
+        await dependencies.storage.upsertGoalResult(
+          update.goalTemplateId, year,
+          period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId
+        );
+      }
+    }
+    if (parsed.data.notes !== undefined) {
+      await dependencies.storage.upsertObjectiveStatus(objectiveId, year, {
+        notes: parsed.data.notes ?? null,
+      });
+    }
+    await dependencies.storage.createAuditLog({
+      accountId, objectiveId, period: "Q1", year,
+      action: `UPSERT_PAS_${year}_RESULTS`,
+    });
+    return res.json({ ok: true, savedAt: new Date().toISOString() });
+  };
+}
+
+export function mapArchivedGoalHistory(history: ArchivedGoalHistory) {
+  return history.map(({ template, results, objective, directive }) => ({
+    id: template.id,
+    year: template.year,
+    cycle: directive.cycle,
+    directiveName: directive.name,
+    objectiveId: objective.id,
+    objectiveCode: objective.code,
+    objectiveName: objective.name,
+    originalCode: template.metaNo,
+    metaDescription: template.metaDescription,
+    actions: template.actions,
+    monitoringIndicator: template.monitoringIndicator,
+    baselineIndicator: template.baselineIndicator,
+    planTarget: template.planTarget,
+    unitOfMeasure: template.unitOfMeasure,
+    archivedAt: template.archivedAt,
+    archivedReason: template.archivedReason || (
+      directive.cycle === "RDQA_2025"
+        ? "Resultado preenchido no ciclo histórico 2021–2025."
+        : template.year === 2026 && template.orderNum >= 0
+          ? "Resultado da PAS 2026 recuperado e associado à meta atual."
+          : "Meta arquivada durante sincronização anterior."
+    ),
+    results: results.map((result) => ({
+      period: result.period,
+      resultValue: result.resultValue,
+      updatedAt: result.updatedAt,
+    })),
+  }));
+}
+
+export function renderArchivedGoalHistoryTxt(
+  history: ArchivedGoalHistory,
+  reportYear?: number,
+  exportedAt = new Date()
+) {
+  const sanitize = (value: string | null | undefined) =>
+    (value || "").replace(/[\n\r\t]/g, " ");
+  const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+  const lines = [
+    "HISTÓRICO DE RESULTADOS PREENCHIDOS",
+    `Escopo: ${reportYear || "Todos os ciclos"}`,
+    `Data/Hora da exportação: ${exportedAt.toISOString()}`,
+    "",
+    [
+      "Ciclo", "Ano", "Diretriz", "Código do objetivo", "Objetivo",
+      "Código original", "Descrição da meta", "Ações", "Indicador",
+      "Linha-base", "Meta do plano", "Unidade", "Motivo do arquivamento",
+      "Data do arquivamento", ...periods,
+    ].join("\t"),
+  ];
+
+  for (const { template, results, objective, directive } of history) {
+    const resultByPeriod = (period: typeof periods[number]) =>
+      results.find((result) => result.period === period)?.resultValue || "";
+    lines.push([
+      sanitize(directive.cycle), String(template.year), sanitize(directive.name),
+      sanitize(objective.code), sanitize(objective.name), sanitize(template.metaNo),
+      sanitize(template.metaDescription), sanitize(template.actions),
+      sanitize(template.monitoringIndicator), sanitize(template.baselineIndicator),
+      sanitize(template.planTarget), sanitize(template.unitOfMeasure),
+      sanitize(template.archivedReason || (
+        directive.cycle === "RDQA_2025"
+          ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : template.year === 2026 && template.orderNum >= 0
+            ? "Resultado da PAS 2026 recuperado e associado à meta atual."
+            : "Meta arquivada durante sincronização anterior."
+      )),
+      template.archivedAt?.toISOString() || "",
+      ...periods.map((period) => sanitize(resultByPeriod(period))),
+    ].join("\t"));
+  }
+  return lines.join("\n");
+}
 
 declare module "express-session" {
   interface SessionData {
@@ -295,31 +439,12 @@ export async function registerRoutes(
       });
     });
 
-    app.put(`${prefix}/objectives/:id/goals`, async (req, res) => {
-      const accountId = await requireAuth(req);
-      if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-      const objectiveId = parseInt(req.params.id, 10);
-      if (!await getPasObjective(objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
-      const status = await storage.getObjectiveStatus(objectiveId, year);
-      if (status && status.status !== "DRAFT") return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
-      if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
-      const parsed = goalResultUpdateSchema.safeParse(req.body);
-      if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
-      const activeTemplateIds = new Set(
-        (await storage.getGoalTemplatesByObjective(objectiveId, year)).map((template) => template.id)
-      );
-      if (parsed.data.updates.some((update) => !activeTemplateIds.has(update.goalTemplateId))) {
-        return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
-      }
-      for (const update of parsed.data.updates) {
-        for (const [period, value] of Object.entries(update.results)) {
-          await storage.upsertGoalResult(update.goalTemplateId, year, period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId);
-        }
-      }
-      if (parsed.data.notes !== undefined) await storage.upsertObjectiveStatus(objectiveId, year, { notes: parsed.data.notes ?? null });
-      await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year, action: `UPSERT_PAS_${year}_RESULTS` });
-      return res.json({ ok: true, savedAt: new Date().toISOString() });
-    });
+    app.put(`${prefix}/objectives/:id/goals`, createPasGoalUpdateHandler(year, {
+      storage,
+      requireAuth,
+      objectiveExists: async (objectiveId) => Boolean(await getPasObjective(objectiveId)),
+      canEdit: canEditObjective,
+    }));
 
     for (const [action, status, route] of [["finalize", "FINALIZED", "finalize"], ["unfinalize", "DRAFT", "unfinalize"], ["review", "REVIEWED", "review"]] as const) {
       app.post(`${prefix}/objectives/:id/${route}`, async (req, res) => {
@@ -399,7 +524,7 @@ export async function registerRoutes(
     const activeTemplateIds = new Set(
       (await storage.getGoalTemplatesByObjective(objectiveId, REPORT_YEAR)).map((template) => template.id)
     );
-    if (parsed.data.updates.some((update) => !activeTemplateIds.has(update.goalTemplateId))) {
+    if (hasInactiveGoalUpdate(parsed.data.updates, activeTemplateIds)) {
       return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
     }
 
@@ -704,35 +829,7 @@ export async function registerRoutes(
       ? getAdminReportYear(req.query.year)
       : undefined;
     const history = await storage.getArchivedGoalHistory(reportYear);
-    const items = history.map(({ template, results, objective, directive }) => ({
-      id: template.id,
-      year: template.year,
-      cycle: directive.cycle,
-      directiveName: directive.name,
-      objectiveId: objective.id,
-      objectiveCode: objective.code,
-      objectiveName: objective.name,
-      originalCode: template.metaNo,
-      metaDescription: template.metaDescription,
-      actions: template.actions,
-      monitoringIndicator: template.monitoringIndicator,
-      baselineIndicator: template.baselineIndicator,
-      planTarget: template.planTarget,
-      unitOfMeasure: template.unitOfMeasure,
-      archivedAt: template.archivedAt,
-      archivedReason: template.archivedReason || (
-        directive.cycle === "RDQA_2025"
-          ? "Resultado preenchido no ciclo histórico 2021–2025."
-          : template.year === 2026 && template.orderNum >= 0
-            ? "Resultado da PAS 2026 recuperado e associado à meta atual."
-          : "Meta arquivada durante sincronização anterior."
-      ),
-      results: results.map((result) => ({
-        period: result.period,
-        resultValue: result.resultValue,
-        updatedAt: result.updatedAt,
-      })),
-    }));
+    const items = mapArchivedGoalHistory(history);
 
     await storage.createAuditLog({
       accountId,
@@ -756,60 +853,7 @@ export async function registerRoutes(
       ? getAdminReportYear(req.query.year)
       : undefined;
     const history = await storage.getArchivedGoalHistory(reportYear);
-    const sanitize = (value: string | null | undefined) =>
-      (value || "").replace(/[\n\r\t]/g, " ");
-    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
-    const lines = [
-      "HISTÓRICO DE RESULTADOS PREENCHIDOS",
-      `Escopo: ${reportYear || "Todos os ciclos"}`,
-      `Data/Hora da exportação: ${new Date().toISOString()}`,
-      "",
-      [
-        "Ciclo",
-        "Ano",
-        "Diretriz",
-        "Código do objetivo",
-        "Objetivo",
-        "Código original",
-        "Descrição da meta",
-        "Ações",
-        "Indicador",
-        "Linha-base",
-        "Meta do plano",
-        "Unidade",
-        "Motivo do arquivamento",
-        "Data do arquivamento",
-        ...periods,
-      ].join("\t"),
-    ];
-
-    for (const { template, results, objective, directive } of history) {
-      const resultByPeriod = (period: typeof periods[number]) =>
-        results.find((result) => result.period === period)?.resultValue || "";
-      lines.push([
-        sanitize(directive.cycle),
-        String(template.year),
-        sanitize(directive.name),
-        sanitize(objective.code),
-        sanitize(objective.name),
-        sanitize(template.metaNo),
-        sanitize(template.metaDescription),
-        sanitize(template.actions),
-        sanitize(template.monitoringIndicator),
-        sanitize(template.baselineIndicator),
-        sanitize(template.planTarget),
-        sanitize(template.unitOfMeasure),
-        sanitize(template.archivedReason || (
-          directive.cycle === "RDQA_2025"
-            ? "Resultado preenchido no ciclo histórico 2021–2025."
-            : template.year === 2026 && template.orderNum >= 0
-              ? "Resultado da PAS 2026 recuperado e associado à meta atual."
-            : "Meta arquivada durante sincronização anterior."
-        )),
-        template.archivedAt?.toISOString() || "",
-        ...periods.map((period) => sanitize(resultByPeriod(period))),
-      ].join("\t"));
-    }
+    const txt = renderArchivedGoalHistoryTxt(history, reportYear);
 
     await storage.createAuditLog({
       accountId,
@@ -821,7 +865,7 @@ export async function registerRoutes(
     const filenameScope = reportYear || "todos";
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="resultados_historicos_${filenameScope}.txt"`);
-    return res.send(lines.join("\n"));
+    return res.send(txt);
   });
 
   app.get("/api/admin/export/archived/pdf", async (req, res) => {
@@ -872,7 +916,7 @@ export async function registerRoutes(
           ? "Resultado preenchido no ciclo histórico 2021–2025."
           : template.year === 2026 && template.orderNum >= 0
             ? "Resultado da PAS 2026 recuperado e associado à meta atual."
-          : "Meta substituída em sincronização anterior."
+            : "Meta substituída em sincronização anterior."
       )}`);
       doc.moveDown(0.3);
 
