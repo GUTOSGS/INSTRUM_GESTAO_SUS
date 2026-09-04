@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 import { Pool } from "pg";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -8,6 +10,41 @@ assert.ok(databaseUrl, "DATABASE_URL is required for the seed integration test")
 const schemaName = `seed_test_${randomUUID().replaceAll("-", "")}`;
 const adminPool = new Pool({ connectionString: databaseUrl });
 let closeDatabasePool: (() => Promise<void>) | undefined;
+
+function runSeedProcess(databaseUrl: string) {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["--import", "tsx", path.resolve("scripts/test_seed_process.ts")],
+      {
+        env: { ...process.env, DATABASE_URL: databaseUrl },
+        stdio: ["ignore", "pipe", "pipe"],
+      }
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.once("error", reject);
+    child.once("close", (code, signal) => {
+      if (code === 0) {
+        resolve();
+        return;
+      }
+      reject(
+        new Error(
+          `seed process failed (${signal ? `signal ${signal}` : `exit ${code}`}):\n${stderr || stdout}`
+        )
+      );
+    });
+  });
+}
 
 const quotedSchema = `"${schemaName}"`;
 await adminPool.query(`CREATE SCHEMA ${quotedSchema}`);
@@ -104,8 +141,20 @@ try {
   );
   process.env.DATABASE_URL = isolatedUrl.toString();
 
-  const [{ seed }, databaseModule, schema] = await Promise.all([
-    import("../server/seed"),
+  const processResults = await Promise.allSettled([
+    runSeedProcess(isolatedUrl.toString()),
+    runSeedProcess(isolatedUrl.toString()),
+  ]);
+  const processFailures = processResults.filter(
+    (result): result is PromiseRejectedResult => result.status === "rejected"
+  );
+  assert.deepEqual(
+    processFailures.map((result) => result.reason),
+    [],
+    "both independent seed processes must finish successfully"
+  );
+
+  const [databaseModule, schema] = await Promise.all([
     import("../server/db"),
     import("../shared/schema"),
   ]);
@@ -120,8 +169,6 @@ try {
     (total, section) => total + section.rows.length,
     0
   );
-
-  await Promise.all([seed(), seed()]);
 
   const [goals2025] = await db
     .select({ count: sql<number>`count(*)::int` })
