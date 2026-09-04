@@ -237,8 +237,10 @@ export class DatabaseStorage implements IStorage {
       .from(goalTemplates)
       .where(
         year === undefined
-          ? lt(goalTemplates.orderNum, 0)
-          : and(eq(goalTemplates.year, year), lt(goalTemplates.orderNum, 0))
+          ? undefined
+          : year === 2025
+            ? eq(goalTemplates.year, year)
+            : and(eq(goalTemplates.year, year), lt(goalTemplates.orderNum, 0))
       )
       .orderBy(desc(goalTemplates.archivedAt), asc(goalTemplates.year), asc(goalTemplates.id));
 
@@ -270,8 +272,19 @@ export class DatabaseStorage implements IStorage {
       const directive = objective
         ? directiveRows.find((item) => item.id === objective.directiveId)
         : undefined;
-      const templateResults = results.filter((result) => result.goalTemplateId === template.id);
-      if (!objective || !directive || templateResults.length === 0) return [];
+      const templateResults = results.filter(
+        (result) =>
+          result.goalTemplateId === template.id &&
+          result.resultValue.trim().length > 0
+      );
+      const belongsToHistoricalCycle = directive?.cycle === "RDQA_2025";
+      const isArchived = template.orderNum < 0;
+      if (
+        !objective ||
+        !directive ||
+        (!belongsToHistoricalCycle && !isArchived) ||
+        templateResults.length === 0
+      ) return [];
       return [{
         template,
         results: templateResults,

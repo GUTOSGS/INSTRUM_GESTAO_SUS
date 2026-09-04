@@ -64,7 +64,7 @@ function cycleLabel(cycle: string, year: number) {
 }
 
 function formatArchiveDate(value: string | null) {
-  if (!value) return "Data não registrada";
+  if (!value) return "Registro do ciclo histórico";
   return new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "short",
     timeStyle: "short",
@@ -94,8 +94,8 @@ export default function AdminArchivedGoalsPanel() {
     );
   }, [data?.items, search]);
 
-  const handleExport = () => {
-    window.open(`/api/admin/export/archived/txt?year=${year}`, "_blank");
+  const handleExport = (format: "txt" | "pdf") => {
+    window.open(`/api/admin/export/archived/${format}?year=${year}`, "_blank");
   };
 
   if (isLoading) {
@@ -118,21 +118,32 @@ export default function AdminArchivedGoalsPanel() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Archive className="h-5 w-5 text-primary" />
-              <h3 className="text-lg font-semibold">Histórico de metas arquivadas</h3>
+              <h3 className="text-lg font-semibold">Histórico de resultados preenchidos</h3>
             </div>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Consulta somente para leitura das metas retiradas das telas operacionais que possuem resultados preservados. Elas não aceitam novos preenchimentos.
+              Consulta somente para leitura do ciclo 2021–2025 e das metas substituídas que possuem resultados preservados.
             </p>
           </div>
-          <Button
-            variant="outline"
-            className="h-11 lg:h-10"
-            onClick={handleExport}
-            data-testid="button-export-archived"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Exportar histórico (TXT)
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="outline"
+              className="h-11 lg:h-10"
+              onClick={() => handleExport("txt")}
+              data-testid="button-export-archived-txt"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Exportar TXT
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 lg:h-10"
+              onClick={() => handleExport("pdf")}
+              data-testid="button-export-archived-pdf"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Exportar PDF
+            </Button>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-[220px_1fr]">
@@ -205,7 +216,8 @@ export default function AdminArchivedGoalsPanel() {
                   <div className="shrink-0 text-xs text-muted-foreground sm:text-right">
                     <div className="flex items-center gap-1.5 sm:justify-end">
                       <CalendarClock className="h-3.5 w-3.5" />
-                      Arquivada em {formatArchiveDate(item.archivedAt)}
+                      {item.archivedAt ? "Arquivada em " : ""}
+                      {formatArchiveDate(item.archivedAt)}
                     </div>
                   </div>
                 </div>
@@ -218,7 +230,7 @@ export default function AdminArchivedGoalsPanel() {
                     <p className="text-sm">{item.metaDescription || "Sem descrição registrada."}</p>
                   </div>
                   <div>
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Motivo do arquivamento</p>
+                      <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Situação do registro</p>
                     <p className="text-sm">{item.archivedReason}</p>
                   </div>
                   {item.actions && (

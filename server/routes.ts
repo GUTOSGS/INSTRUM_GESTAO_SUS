@@ -720,7 +720,11 @@ export async function registerRoutes(
       planTarget: template.planTarget,
       unitOfMeasure: template.unitOfMeasure,
       archivedAt: template.archivedAt,
-      archivedReason: template.archivedReason || "Meta arquivada durante sincronização anterior.",
+      archivedReason: template.archivedReason || (
+        directive.cycle === "RDQA_2025"
+          ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : "Meta arquivada durante sincronização anterior."
+      ),
       results: results.map((result) => ({
         period: result.period,
         resultValue: result.resultValue,
@@ -754,7 +758,7 @@ export async function registerRoutes(
       (value || "").replace(/[\n\r\t]/g, " ");
     const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
     const lines = [
-      "HISTÓRICO DE METAS ARQUIVADAS",
+      "HISTÓRICO DE RESULTADOS PREENCHIDOS",
       `Escopo: ${reportYear || "Todos os ciclos"}`,
       `Data/Hora da exportação: ${new Date().toISOString()}`,
       "",
@@ -793,7 +797,11 @@ export async function registerRoutes(
         sanitize(template.baselineIndicator),
         sanitize(template.planTarget),
         sanitize(template.unitOfMeasure),
-        sanitize(template.archivedReason || "Meta arquivada durante sincronização anterior."),
+        sanitize(template.archivedReason || (
+          directive.cycle === "RDQA_2025"
+            ? "Resultado preenchido no ciclo histórico 2021–2025."
+            : "Meta arquivada durante sincronização anterior."
+        )),
         template.archivedAt?.toISOString() || "",
         ...periods.map((period) => sanitize(resultByPeriod(period))),
       ].join("\t"));
@@ -808,8 +816,78 @@ export async function registerRoutes(
 
     const filenameScope = reportYear || "todos";
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
-    res.setHeader("Content-Disposition", `attachment; filename="metas_arquivadas_${filenameScope}.txt"`);
+    res.setHeader("Content-Disposition", `attachment; filename="resultados_historicos_${filenameScope}.txt"`);
     return res.send(lines.join("\n"));
+  });
+
+  app.get("/api/admin/export/archived/pdf", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+
+    const reportYear = req.query.year && req.query.year !== "all"
+      ? getAdminReportYear(req.query.year)
+      : undefined;
+    const history = await storage.getArchivedGoalHistory(reportYear);
+    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+    const doc = new PDFDocument({ size: "A4", margin: 36 });
+    const filenameScope = reportYear || "todos";
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="resultados_historicos_${filenameScope}.pdf"`);
+    doc.pipe(res);
+
+    doc.font("Helvetica-Bold").fontSize(16).text("RESULTADOS HISTÓRICOS PRESERVADOS", { align: "center" });
+    doc.moveDown(0.4);
+    doc.font("Helvetica").fontSize(9)
+      .text(`Escopo: ${reportYear || "Todos os ciclos"}`, { align: "center" })
+      .text(`Gerado em: ${new Date().toLocaleString("pt-BR")}`, { align: "center" });
+    doc.moveDown(1);
+
+    if (history.length === 0) {
+      doc.fontSize(11).text("Nenhum resultado histórico preservado foi encontrado para o ciclo selecionado.");
+    }
+
+    for (const { template, results, objective, directive } of history) {
+      if (doc.y > 690) doc.addPage();
+      doc.font("Helvetica-Bold").fontSize(11)
+        .text(`${directive.cycle} | ${objective.code} | ${template.metaNo || "Sem código"}`);
+      doc.font("Helvetica").fontSize(9)
+        .text(directive.name)
+        .text(`Objetivo: ${objective.name}`)
+        .text(`Meta: ${template.metaDescription}`);
+      if (template.actions) doc.text(`Ações: ${template.actions}`);
+      if (template.monitoringIndicator) doc.text(`Indicador: ${template.monitoringIndicator}`);
+      doc.text(`Linha-base: ${template.baselineIndicator || "Não informada"}`);
+      doc.text(`Meta do plano: ${template.planTarget || "Não informada"} ${template.unitOfMeasure || ""}`);
+      doc.text(`Situação do registro: ${template.archivedReason || (
+        directive.cycle === "RDQA_2025"
+          ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : "Meta substituída em sincronização anterior."
+      )}`);
+      doc.moveDown(0.3);
+
+      for (const period of periods) {
+        const result = results.find((item) => item.period === period);
+        doc.font("Helvetica-Bold").text(`${period}:`, { continued: true });
+        doc.font("Helvetica").text(` ${result?.resultValue || "Sem resultado"}`);
+      }
+      doc.moveDown(0.8);
+      doc.strokeColor("#D1D5DB").moveTo(36, doc.y).lineTo(559, doc.y).stroke();
+      doc.moveDown(0.8);
+    }
+
+    await storage.createAuditLog({
+      accountId,
+      year: reportYear,
+      action: "EXPORT_ARCHIVED_GOALS",
+      details: JSON.stringify({ count: history.length, scope: reportYear || "all", format: "pdf" }),
+    });
+
+    doc.end();
   });
 
   app.get("/api/admin/export/txt", async (req, res) => {

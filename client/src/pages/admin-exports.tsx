@@ -43,6 +43,7 @@ export default function AdminExportPanel({ year }: { year: number }) {
   const [includeDraft, setIncludeDraft] = useState(false);
   const [mode, setMode] = useState<string>("full");
   const [period, setPeriod] = useState<string>("Q1");
+  const [archivedYear, setArchivedYear] = useState<string>(String(year));
   const { toast } = useToast();
 
   const { data, isLoading } = useQuery<AdminSummary>({
@@ -60,6 +61,14 @@ export default function AdminExportPanel({ year }: { year: number }) {
     toast({
       title: "Exportação iniciada",
       description: "O arquivo será baixado pelo navegador.",
+    });
+  };
+
+  const handleArchivedExport = (format: "txt" | "pdf") => {
+    window.open(`/api/admin/export/archived/${format}?year=${archivedYear}`, "_blank");
+    toast({
+      title: "Exportação histórica iniciada",
+      description: "O arquivo preservado será baixado pelo navegador.",
     });
   };
 
@@ -233,6 +242,45 @@ export default function AdminExportPanel({ year }: { year: number }) {
             <Info className="h-3.5 w-3.5 shrink-0 mt-0.5" />
             <span>O arquivo será baixado pelo navegador.</span>
           </div>
+        </div>
+      </Card>
+
+      <Card className="p-4 sm:p-6" data-testid="card-archived-exports">
+        <h4 className="text-sm font-semibold mb-1">Exportar resultados históricos preservados</h4>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Inclui metas substituídas que já haviam recebido preenchimentos em Q1, Q2, Q3 ou RAG.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="space-y-1.5">
+            <Label htmlFor="archived-export-year">Ciclo histórico</Label>
+            <Select value={archivedYear} onValueChange={setArchivedYear}>
+              <SelectTrigger id="archived-export-year" className="h-11 w-full sm:w-56" data-testid="select-archived-export-year">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os ciclos</SelectItem>
+                <SelectItem value="2025">Ciclo 2021–2025</SelectItem>
+                <SelectItem value="2026">PAS 2026</SelectItem>
+                <SelectItem value="2027">PAS 2027</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            onClick={() => handleArchivedExport("txt")}
+            variant="outline"
+            className="h-11"
+            data-testid="button-admin-export-archived-txt"
+          >
+            <FileText className="h-4 w-4 mr-2" /> Histórico TXT
+          </Button>
+          <Button
+            onClick={() => handleArchivedExport("pdf")}
+            variant="outline"
+            className="h-11"
+            data-testid="button-admin-export-archived-pdf"
+          >
+            <FileDown className="h-4 w-4 mr-2" /> Histórico PDF
+          </Button>
         </div>
       </Card>
     </div>
