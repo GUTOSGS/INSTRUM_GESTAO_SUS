@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db, withDatabaseAdvisoryLock } from "./db";
 import { directives, objectives, accounts, permissions, goalTemplates, goalResults, auditLog } from "@shared/schema";
 import bcrypt from "bcrypt";
 import { eq, and, inArray } from "drizzle-orm";
@@ -407,7 +407,13 @@ async function seedGoalTemplates() {
   console.log(`Seed goals: inserted ${insertedCount} goal templates.`);
 }
 
-async function seedPas(year: 2026 | 2027) {
+export async function seedPas(year: 2026 | 2027) {
+  return withDatabaseAdvisoryLock(`seed-pas-${year}`, () =>
+    synchronizePas(year)
+  );
+}
+
+async function synchronizePas(year: 2026 | 2027) {
   const cycle = `PAS_${year}`;
   const pasPath = path.resolve(`data/pas_${year}.json`);
   if (!existsSync(pasPath)) {

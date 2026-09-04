@@ -10,6 +10,7 @@
     "check": "tsc && npm run test:pas && npm run test:seed",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
+    "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

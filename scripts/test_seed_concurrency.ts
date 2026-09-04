@@ -1,0 +1,175 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+
+const databaseUrl = process.env.DATABASE_URL;
+assert.ok(databaseUrl, "DATABASE_URL is required for the seed integration test");
+
+const schemaName = `seed_test_${randomUUID().replaceAll("-", "")}`;
+const adminPool = new Pool({ connectionString: databaseUrl });
+let closeDatabasePool: (() => Promise<void>) | undefined;
+
+const quotedSchema = `"${schemaName}"`;
+await adminPool.query(`CREATE SCHEMA ${quotedSchema}`);
+
+try {
+  await adminPool.query(`
+    SET search_path TO ${quotedSchema};
+
+    CREATE TYPE period AS ENUM ('Q1', 'Q2', 'Q3', 'RAG');
+
+    CREATE TABLE directives (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      name text NOT NULL,
+      slug text NOT NULL UNIQUE,
+      cycle varchar(32) NOT NULL DEFAULT 'RDQA_2025'
+    );
+
+    CREATE TABLE objectives (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      directive_id integer NOT NULL REFERENCES directives(id),
+      code text NOT NULL,
+      name text NOT NULL,
+      slug text NOT NULL DEFAULT '',
+      order_num integer NOT NULL DEFAULT 1
+    );
+
+    CREATE TABLE accounts (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      username text NOT NULL UNIQUE,
+      password_hash text NOT NULL,
+      role text NOT NULL DEFAULT 'EDITOR',
+      must_change_password integer NOT NULL DEFAULT 1,
+      updated_at timestamp DEFAULT now()
+    );
+
+    CREATE TABLE permissions (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      account_id integer NOT NULL REFERENCES accounts(id),
+      objective_id integer NOT NULL REFERENCES objectives(id)
+    );
+
+    CREATE TABLE goal_templates (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      objective_id integer NOT NULL REFERENCES objectives(id),
+      year integer NOT NULL DEFAULT 2025,
+      order_num integer NOT NULL,
+      meta_no text,
+      meta_description text NOT NULL,
+      actions text NOT NULL,
+      monitoring_indicator text NOT NULL,
+      baseline_indicator text NOT NULL,
+      plan_target text NOT NULL,
+      unit_of_measure text NOT NULL,
+      sector text,
+      baseline_value text,
+      baseline_year text,
+      baseline_unit text,
+      annual_target_2026 text,
+      annual_target_2027 text,
+      archived_at timestamp,
+      archived_reason text,
+      CONSTRAINT goal_template_unique UNIQUE (objective_id, year, order_num)
+    );
+
+    CREATE TABLE goal_results (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      goal_template_id integer NOT NULL REFERENCES goal_templates(id),
+      year integer NOT NULL DEFAULT 2025,
+      period period NOT NULL,
+      result_value text NOT NULL DEFAULT '',
+      updated_by_account_id integer REFERENCES accounts(id),
+      updated_at timestamp,
+      CONSTRAINT goal_result_unique UNIQUE (goal_template_id, year, period)
+    );
+  `);
+
+  const isolatedUrl = new URL(databaseUrl);
+  const existingOptions = isolatedUrl.searchParams.get("options");
+  isolatedUrl.searchParams.set(
+    "options",
+    [existingOptions, `-csearch_path=${schemaName}`].filter(Boolean).join(" ")
+  );
+  process.env.DATABASE_URL = isolatedUrl.toString();
+
+  const [{ seedPas }, databaseModule, schema] = await Promise.all([
+    import("../server/seed"),
+    import("../server/db"),
+    import("../shared/schema"),
+  ]);
+  const { db } = databaseModule;
+  closeDatabasePool = databaseModule.closeDatabasePool;
+  const { and, eq, isNotNull, isNull, sql } = await import("drizzle-orm");
+
+  await seedPas(2026);
+
+  const [historicTemplate] = await db
+    .select()
+    .from(schema.goalTemplates)
+    .where(
+      and(
+        eq(schema.goalTemplates.year, 2026),
+        isNull(schema.goalTemplates.archivedAt)
+      )
+    )
+    .limit(1);
+  assert.ok(historicTemplate, "the first PAS seed must create active goals");
+
+  const [historicResult] = await db
+    .insert(schema.goalResults)
+    .values({
+      goalTemplateId: historicTemplate.id,
+      year: 2026,
+      period: "Q1",
+      resultValue: "Resultado histórico do teste concorrente",
+    })
+    .returning();
+
+  const countGoals = async () => {
+    const [active] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(schema.goalTemplates)
+      .where(
+        and(
+          eq(schema.goalTemplates.year, 2026),
+          isNull(schema.goalTemplates.archivedAt)
+        )
+      );
+    const [archived] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(schema.goalTemplates)
+      .where(
+        and(
+          eq(schema.goalTemplates.year, 2026),
+          isNotNull(schema.goalTemplates.archivedAt)
+        )
+      );
+    return { active: active.count, archived: archived.count };
+  };
+
+  const before = await countGoals();
+  await Promise.all([seedPas(2026), seedPas(2026)]);
+  const after = await countGoals();
+
+  assert.deepEqual(
+    after,
+    before,
+    "concurrent PAS synchronizations must not increase active or archived goals"
+  );
+
+  const [preservedResult] = await db
+    .select()
+    .from(schema.goalResults)
+    .where(eq(schema.goalResults.id, historicResult.id));
+  assert.equal(
+    preservedResult.goalTemplateId,
+    historicTemplate.id,
+    "historical results must remain linked to the same goal"
+  );
+
+  console.log("PAS 2026 concurrent database synchronization passed.");
+} finally {
+  await closeDatabasePool?.();
+  await adminPool.query(`DROP SCHEMA IF EXISTS ${quotedSchema} CASCADE`);
+  await adminPool.end();
+}
