@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import express from "express";
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { getTemplateArchiveState, selectSafeTemplateMatch } from "../server/seed";
 import { createPasGoalUpdateHandler, mapArchivedGoalHistory, renderArchivedGoalHistoryTxt } from "../server/routes";
 import type { Directive, GoalResult, GoalTemplate, Objective } from "../shared/schema";
@@ -37,7 +38,91 @@ assert.equal(
   "a unique historical result may be preserved"
 );
 
+assert.equal(
+  selectSafeTemplateMatch(
+    [{ id: 10 }, { id: 11 }],
+    new Set(),
+    new Set()
+  )?.id,
+  11,
+  "duplicate result-free templates must be reused deterministically instead of creating another duplicate"
+);
+
 console.log("Seed match safeguards passed.");
+
+type PasRow = {
+  code: string;
+  description: string;
+  actions: string;
+  indicator: string;
+};
+type SimulatedTemplate = PasRow & { id: number; archived: boolean };
+const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+const normalizeAction = (value: string) =>
+  normalize(value).replace(/^\d+\s*[.\-–]\s*/, "");
+const sameMonitoringRow = (template: SimulatedTemplate, row: PasRow) =>
+  normalize(template.description) === normalize(row.description) &&
+  normalizeAction(template.actions) === normalizeAction(row.actions) &&
+  normalize(template.indicator) === normalize(row.indicator);
+const pasSource = JSON.parse(
+  readFileSync(new URL("../data/pas_2026.json", import.meta.url), "utf8")
+) as Array<{ directiveSlug: string; objectiveCode: string; rows: PasRow[] }>;
+let nextTemplateId = 1;
+const simulatedBySection = new Map<string, SimulatedTemplate[]>();
+const synchronizeSource = () => {
+  let additions = 0;
+  for (const section of pasSource) {
+    const key = `${section.directiveSlug}:${section.objectiveCode}`;
+    const templates = simulatedBySection.get(key) || [];
+    const usedIds = new Set<number>();
+    for (const row of section.rows) {
+      const matches = templates.filter(
+        (template) => !usedIds.has(template.id) && sameMonitoringRow(template, row)
+      );
+      const match = selectSafeTemplateMatch(matches, new Set(), new Set());
+      if (match) {
+        usedIds.add(match.id);
+        Object.assign(match, row, { archived: false });
+      } else {
+        const created = { ...row, id: nextTemplateId++, archived: false };
+        templates.push(created);
+        usedIds.add(created.id);
+        additions++;
+      }
+    }
+    templates.forEach((template) => {
+      if (!usedIds.has(template.id)) template.archived = true;
+    });
+    simulatedBySection.set(key, templates);
+  }
+  return additions;
+};
+const sourceGoalCount = pasSource.reduce(
+  (total, section) => total + section.rows.length,
+  0
+);
+assert.equal(synchronizeSource(), sourceGoalCount);
+const firstCounts = Array.from(simulatedBySection, ([key, templates]) => ({
+  key,
+  active: templates.filter((template) => !template.archived).length,
+  archived: templates.filter((template) => template.archived).length,
+}));
+assert.equal(
+  synchronizeSource(),
+  0,
+  "a second unchanged PAS synchronization must not create goals in any section"
+);
+const secondCounts = Array.from(simulatedBySection, ([key, templates]) => ({
+  key,
+  active: templates.filter((template) => !template.archived).length,
+  archived: templates.filter((template) => template.archived).length,
+}));
+assert.deepEqual(
+  secondCounts,
+  firstCounts,
+  "active and archived goal counts must remain stable on the second synchronization"
+);
+console.log("PAS 2026 repeated synchronization is idempotent in every section.");
 
 const year = 2026 as const;
 const originalCode = "TEST-ARCHIVE";

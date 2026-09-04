@@ -131,8 +131,13 @@ export function selectSafeTemplateMatch<T extends { id: number }>(
   const templatesWithoutResults = eligible.filter(
     (template) => !resultTemplateIds.has(template.id)
   );
-  return templatesWithoutResults.length === 1
-    ? templatesWithoutResults[0]
+  // Duplicate result-free rows are safe to collapse onto one template. Pick
+  // the newest deterministically so a previous bad sync cannot keep creating
+  // another copy on every subsequent run.
+  return templatesWithoutResults.length > 0
+    ? templatesWithoutResults.reduce((newest, template) =>
+        template.id > newest.id ? template : newest
+      )
     : undefined;
 }
 
