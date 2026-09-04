@@ -5,9 +5,10 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx server/index.ts",
-    "build": "npm run check && tsx script/build.ts",
+    "build": "npm run check:build && tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc && npm run test:pas && npm run test:seed && npm run test:seed:integration:if-available",
+    "check:build": "tsc && npm run test:pas && npm run test:seed",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
