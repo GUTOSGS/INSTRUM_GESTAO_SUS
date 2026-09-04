@@ -723,6 +723,8 @@ export async function registerRoutes(
       archivedReason: template.archivedReason || (
         directive.cycle === "RDQA_2025"
           ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : template.year === 2026 && template.orderNum >= 0
+            ? "Resultado da PAS 2026 recuperado e associado à meta atual."
           : "Meta arquivada durante sincronização anterior."
       ),
       results: results.map((result) => ({
@@ -800,6 +802,8 @@ export async function registerRoutes(
         sanitize(template.archivedReason || (
           directive.cycle === "RDQA_2025"
             ? "Resultado preenchido no ciclo histórico 2021–2025."
+            : template.year === 2026 && template.orderNum >= 0
+              ? "Resultado da PAS 2026 recuperado e associado à meta atual."
             : "Meta arquivada durante sincronização anterior."
         )),
         template.archivedAt?.toISOString() || "",
@@ -866,6 +870,8 @@ export async function registerRoutes(
       doc.text(`Situação do registro: ${template.archivedReason || (
         directive.cycle === "RDQA_2025"
           ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : template.year === 2026 && template.orderNum >= 0
+            ? "Resultado da PAS 2026 recuperado e associado à meta atual."
           : "Meta substituída em sincronização anterior."
       )}`);
       doc.moveDown(0.3);

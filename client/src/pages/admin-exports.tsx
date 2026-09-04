@@ -248,7 +248,7 @@ export default function AdminExportPanel({ year }: { year: number }) {
       <Card className="p-4 sm:p-6" data-testid="card-archived-exports">
         <h4 className="text-sm font-semibold mb-1">Exportar resultados históricos preservados</h4>
         <p className="mb-4 text-sm text-muted-foreground">
-          Inclui metas substituídas que já haviam recebido preenchimentos em Q1, Q2, Q3 ou RAG.
+          Inclui os resultados recuperados da PAS 2026 e metas substituídas que já haviam recebido preenchimentos em Q1, Q2, Q3 ou RAG.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="space-y-1.5">

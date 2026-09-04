@@ -238,7 +238,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         year === undefined
           ? undefined
-          : year === 2025
+          : year === 2025 || year === 2026
             ? eq(goalTemplates.year, year)
             : and(eq(goalTemplates.year, year), lt(goalTemplates.orderNum, 0))
       )
@@ -278,11 +278,12 @@ export class DatabaseStorage implements IStorage {
           result.resultValue.trim().length > 0
       );
       const belongsToHistoricalCycle = directive?.cycle === "RDQA_2025";
+      const belongsToRecovered2026 = template.year === 2026;
       const isArchived = template.orderNum < 0;
       if (
         !objective ||
         !directive ||
-        (!belongsToHistoricalCycle && !isArchived) ||
+        (!belongsToHistoricalCycle && !belongsToRecovered2026 && !isArchived) ||
         templateResults.length === 0
       ) return [];
       return [{

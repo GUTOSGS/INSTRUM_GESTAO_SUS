@@ -121,7 +121,7 @@ export default function AdminArchivedGoalsPanel() {
               <h3 className="text-lg font-semibold">Histórico de resultados preenchidos</h3>
             </div>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Consulta somente para leitura do ciclo 2021–2025 e das metas substituídas que possuem resultados preservados.
+              Consulta somente para leitura do ciclo 2021–2025, dos resultados recuperados da PAS 2026 e das metas substituídas.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
