@@ -10,15 +10,38 @@ assert.ok(databaseUrl, "DATABASE_URL is required for the seed integration test")
 const schemaName = `seed_test_${randomUUID().replaceAll("-", "")}`;
 const adminPool = new Pool({ connectionString: databaseUrl });
 const seedProcessTimeoutMs = 30_000;
+const timeoutScenario = process.env.SEED_TEST_TIMEOUT_SCENARIO === "1";
 let closeDatabasePool: (() => Promise<void>) | undefined;
 
-function runSeedProcess(databaseUrl: string, workerName: string) {
+class SeedProcessTimeoutError extends Error {
+  constructor(
+    message: string,
+    readonly signal: NodeJS.Signals | null,
+    readonly pid: number | undefined
+  ) {
+    super(message);
+    this.name = "SeedProcessTimeoutError";
+  }
+}
+
+function runSeedProcess(
+  databaseUrl: string,
+  workerName: string,
+  options: { timeoutMs?: number; hangMs?: number } = {}
+) {
   return new Promise<void>((resolve, reject) => {
+    const timeoutMs = options.timeoutMs ?? seedProcessTimeoutMs;
     const child = spawn(
       process.execPath,
       ["--import", "tsx", path.resolve("scripts/test_seed_process.ts")],
       {
-        env: { ...process.env, DATABASE_URL: databaseUrl },
+        env: {
+          ...process.env,
+          DATABASE_URL: databaseUrl,
+          ...(options.hangMs
+            ? { SEED_TEST_HANG_MS: String(options.hangMs) }
+            : {}),
+        },
         stdio: ["ignore", "pipe", "pipe"],
       }
     );
@@ -36,7 +59,7 @@ function runSeedProcess(databaseUrl: string, workerName: string) {
     const timeout = setTimeout(() => {
       timedOut = true;
       child.kill("SIGKILL");
-    }, seedProcessTimeoutMs);
+    }, timeoutMs);
     child.once("error", (error) => {
       clearTimeout(timeout);
       reject(error);
@@ -45,8 +68,10 @@ function runSeedProcess(databaseUrl: string, workerName: string) {
       clearTimeout(timeout);
       if (timedOut) {
         reject(
-          new Error(
-            `${workerName} timed out after ${seedProcessTimeoutMs}ms and was terminated`
+          new SeedProcessTimeoutError(
+            `${workerName} timed out after ${timeoutMs}ms and was terminated`,
+            signal,
+            child.pid
           )
         );
         return;
@@ -159,6 +184,31 @@ try {
   );
   process.env.DATABASE_URL = isolatedUrl.toString();
 
+  if (timeoutScenario) {
+    const timeoutMs = 2_000;
+    const hangMs = 10_000;
+    await assert.rejects(
+      runSeedProcess(isolatedUrl.toString(), "stuck seed worker", {
+        timeoutMs,
+        hangMs,
+      }),
+      (error) => {
+        assert.ok(error instanceof SeedProcessTimeoutError);
+        assert.equal(
+          error.message,
+          `stuck seed worker timed out after ${timeoutMs}ms and was terminated`
+        );
+        assert.equal(
+          error.signal,
+          "SIGKILL",
+          "timed-out seed worker must be forcibly terminated"
+        );
+        assert.ok(error.pid, "timed-out seed worker must have started");
+        return true;
+      }
+    );
+    console.log("Seed worker timeout and forced termination passed.");
+  } else {
   const processResults = await Promise.allSettled([
     runSeedProcess(isolatedUrl.toString(), "seed worker 1"),
     runSeedProcess(isolatedUrl.toString(), "seed worker 2"),
@@ -273,8 +323,20 @@ try {
   );
 
   console.log("Concurrent first startup and PAS synchronization passed.");
+  }
 } finally {
   await closeDatabasePool?.();
   await adminPool.query(`DROP SCHEMA IF EXISTS ${quotedSchema} CASCADE`);
+  const schemaResult = await adminPool.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+      SELECT 1 FROM information_schema.schemata WHERE schema_name = $1
+    ) AS exists`,
+    [schemaName]
+  );
+  assert.equal(
+    schemaResult.rows[0]?.exists,
+    false,
+    "disposable seed test schema must be removed"
+  );
   await adminPool.end();
 }
