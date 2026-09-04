@@ -53,10 +53,12 @@ import {
   BookOpenCheck,
   ExternalLink,
   FileText,
+  Archive,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
 import AdminDocumentLinksPanel from "./admin-document-links";
+import AdminArchivedGoalsPanel from "./admin-archived-goals";
 import { Introducao } from "@/components/introducao";
 import prefeituraLogoPath from "@assets/PREF_VARGINHA_1787275606725.jpeg";
 import cuidaMaisLogoPath from "@assets/CUIDA_MAIS_VARG_1787275606725.png";
@@ -448,6 +450,9 @@ export default function Home() {
                   <SelectItem value="exportacoes">
                     Exportações
                   </SelectItem>
+                  <SelectItem value="arquivadas">
+                    Histórico arquivado
+                  </SelectItem>
                   <SelectItem value="usuarios">
                     Usuários
                   </SelectItem>
@@ -467,6 +472,9 @@ export default function Home() {
                   <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
                     <FileDown className="h-4 w-4 mr-1" /> Exportações
                   </TabsTrigger>
+                  <TabsTrigger value="arquivadas" data-testid="tab-arquivadas">
+                    <Archive className="h-4 w-4 mr-1" /> Histórico arquivado
+                  </TabsTrigger>
                   <TabsTrigger value="usuarios" data-testid="tab-usuarios">
                     <Users className="h-4 w-4 mr-1" /> Usuários
                   </TabsTrigger>
@@ -483,6 +491,7 @@ export default function Home() {
                 year={activeCycle === "rdqa" ? 2025 : activeCycle === "pas2026" ? 2026 : 2027}
               />
             )}
+            {activeTab === "arquivadas" && <AdminArchivedGoalsPanel />}
             {activeTab === "usuarios" && <AdminUsersPanel />}
             {activeTab === "documentos" && <AdminDocumentLinksPanel />}
           </>

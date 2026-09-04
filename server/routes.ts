@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { goalResultUpdateSchema, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH } from "@shared/schema";
+import { goalResultUpdateSchema, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -305,6 +305,12 @@ export async function registerRoutes(
       if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
       const parsed = goalResultUpdateSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
+      const activeTemplateIds = new Set(
+        (await storage.getGoalTemplatesByObjective(objectiveId, year)).map((template) => template.id)
+      );
+      if (parsed.data.updates.some((update) => !activeTemplateIds.has(update.goalTemplateId))) {
+        return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
+      }
       for (const update of parsed.data.updates) {
         for (const [period, value] of Object.entries(update.results)) {
           await storage.upsertGoalResult(update.goalTemplateId, year, period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId);
@@ -390,7 +396,14 @@ export async function registerRoutes(
       return res.status(400).json({ message: "Dados inválidos.", errors: parsed.error.flatten() });
     }
 
-    const savedResults = [];
+    const activeTemplateIds = new Set(
+      (await storage.getGoalTemplatesByObjective(objectiveId, REPORT_YEAR)).map((template) => template.id)
+    );
+    if (parsed.data.updates.some((update) => !activeTemplateIds.has(update.goalTemplateId))) {
+      return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
+    }
+
+    const savedResults: GoalResult[] = [];
     for (const update of parsed.data.updates) {
       for (const [period, value] of Object.entries(update.results)) {
         const result = await storage.upsertGoalResult(
@@ -677,6 +690,126 @@ export async function registerRoutes(
     }
 
     return res.json({ year: reportYear, objectives: allObjectives, counts });
+  });
+
+  app.get("/api/admin/archived-goals", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+
+    const reportYear = req.query.year && req.query.year !== "all"
+      ? getAdminReportYear(req.query.year)
+      : undefined;
+    const history = await storage.getArchivedGoalHistory(reportYear);
+    const items = history.map(({ template, results, objective, directive }) => ({
+      id: template.id,
+      year: template.year,
+      cycle: directive.cycle,
+      directiveName: directive.name,
+      objectiveId: objective.id,
+      objectiveCode: objective.code,
+      objectiveName: objective.name,
+      originalCode: template.metaNo,
+      metaDescription: template.metaDescription,
+      actions: template.actions,
+      monitoringIndicator: template.monitoringIndicator,
+      baselineIndicator: template.baselineIndicator,
+      planTarget: template.planTarget,
+      unitOfMeasure: template.unitOfMeasure,
+      archivedAt: template.archivedAt,
+      archivedReason: template.archivedReason || "Meta arquivada durante sincronização anterior.",
+      results: results.map((result) => ({
+        period: result.period,
+        resultValue: result.resultValue,
+        updatedAt: result.updatedAt,
+      })),
+    }));
+
+    await storage.createAuditLog({
+      accountId,
+      year: reportYear,
+      action: "VIEW_ARCHIVED_GOALS",
+      details: JSON.stringify({ count: items.length, scope: reportYear || "all" }),
+    });
+
+    return res.json({ year: reportYear || null, total: items.length, items });
+  });
+
+  app.get("/api/admin/export/archived/txt", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+
+    const reportYear = req.query.year && req.query.year !== "all"
+      ? getAdminReportYear(req.query.year)
+      : undefined;
+    const history = await storage.getArchivedGoalHistory(reportYear);
+    const sanitize = (value: string | null | undefined) =>
+      (value || "").replace(/[\n\r\t]/g, " ");
+    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+    const lines = [
+      "HISTÓRICO DE METAS ARQUIVADAS",
+      `Escopo: ${reportYear || "Todos os ciclos"}`,
+      `Data/Hora da exportação: ${new Date().toISOString()}`,
+      "",
+      [
+        "Ciclo",
+        "Ano",
+        "Diretriz",
+        "Código do objetivo",
+        "Objetivo",
+        "Código original",
+        "Descrição da meta",
+        "Ações",
+        "Indicador",
+        "Linha-base",
+        "Meta do plano",
+        "Unidade",
+        "Motivo do arquivamento",
+        "Data do arquivamento",
+        ...periods,
+      ].join("\t"),
+    ];
+
+    for (const { template, results, objective, directive } of history) {
+      const resultByPeriod = (period: typeof periods[number]) =>
+        results.find((result) => result.period === period)?.resultValue || "";
+      lines.push([
+        sanitize(directive.cycle),
+        String(template.year),
+        sanitize(directive.name),
+        sanitize(objective.code),
+        sanitize(objective.name),
+        sanitize(template.metaNo),
+        sanitize(template.metaDescription),
+        sanitize(template.actions),
+        sanitize(template.monitoringIndicator),
+        sanitize(template.baselineIndicator),
+        sanitize(template.planTarget),
+        sanitize(template.unitOfMeasure),
+        sanitize(template.archivedReason || "Meta arquivada durante sincronização anterior."),
+        template.archivedAt?.toISOString() || "",
+        ...periods.map((period) => sanitize(resultByPeriod(period))),
+      ].join("\t"));
+    }
+
+    await storage.createAuditLog({
+      accountId,
+      year: reportYear,
+      action: "EXPORT_ARCHIVED_GOALS",
+      details: JSON.stringify({ count: history.length, scope: reportYear || "all", format: "txt" }),
+    });
+
+    const filenameScope = reportYear || "todos";
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="metas_arquivadas_${filenameScope}.txt"`);
+    return res.send(lines.join("\n"));
   });
 
   app.get("/api/admin/export/txt", async (req, res) => {

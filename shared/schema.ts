@@ -110,6 +110,8 @@ export const goalTemplates = pgTable(
     baselineUnit: text("baseline_unit"),
     annualTarget2026: text("annual_target_2026"),
     annualTarget2027: text("annual_target_2027"),
+    archivedAt: timestamp("archived_at"),
+    archivedReason: text("archived_reason"),
   },
   (table) => [
     unique("goal_template_unique").on(table.objectiveId, table.year, table.orderNum),

@@ -646,10 +646,26 @@ async function seedPas(year: 2026 | 2027) {
 
     // Move every existing template out of the incoming order range first.
     // This permits reordering while preserving IDs (and linked result records).
+    const archiveTimestamp = new Date();
     for (const template of existingTemplates) {
+      const archiveReason = retiredLegacyCodes.has(template.metaNo || "")
+        ? "Meta aposentada: não possui equivalente no PMS."
+        : ambiguousResultTemplateIds.has(template.id)
+          ? "Meta sem correspondência inequívoca na sincronização; resultado preservado para revisão."
+          : existingResultTemplateIds.has(template.id)
+            ? "Meta substituída na sincronização; resultados históricos preservados."
+            : "Meta substituída na sincronização da PAS.";
       await db
         .update(goalTemplates)
-        .set({ orderNum: -template.id })
+        .set({
+          orderNum: -template.id,
+          ...(usedTemplateIds.has(template.id)
+            ? { archivedAt: null, archivedReason: null }
+            : {
+                archivedAt: template.archivedAt || archiveTimestamp,
+                archivedReason: template.archivedReason || archiveReason,
+              }),
+        })
         .where(eq(goalTemplates.id, template.id));
     }
 
@@ -670,6 +686,8 @@ async function seedPas(year: 2026 | 2027) {
         baselineUnit: row.baselineUnit || null,
         annualTarget2026: row.target2026 || null,
         annualTarget2027: row.target2027 || null,
+        archivedAt: null,
+        archivedReason: null,
       };
       if (matchedTemplate) {
         await db

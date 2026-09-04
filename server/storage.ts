@@ -1,4 +1,4 @@
-import { eq, and, asc, inArray, gte } from "drizzle-orm";
+import { eq, and, asc, desc, inArray, gte, lt } from "drizzle-orm";
 import { db } from "./db";
 import {
   directives,
@@ -53,6 +53,12 @@ export interface IStorage {
   getObjectiveById(id: number): Promise<Objective | undefined>;
   getGoalTemplatesByObjective(objectiveId: number, year: number): Promise<GoalTemplate[]>;
   getGoalResultsByObjective(objectiveId: number, year: number): Promise<GoalResult[]>;
+  getArchivedGoalHistory(year?: number): Promise<Array<{
+    template: GoalTemplate;
+    results: GoalResult[];
+    objective: Objective;
+    directive: Directive;
+  }>>;
   upsertGoalResult(
     goalTemplateId: number,
     year: number,
@@ -223,6 +229,56 @@ export class DatabaseStorage implements IStorage {
           eq(goalResults.year, year)
         )
       );
+  }
+
+  async getArchivedGoalHistory(year?: number) {
+    const templates = await db
+      .select()
+      .from(goalTemplates)
+      .where(
+        year === undefined
+          ? lt(goalTemplates.orderNum, 0)
+          : and(eq(goalTemplates.year, year), lt(goalTemplates.orderNum, 0))
+      )
+      .orderBy(desc(goalTemplates.archivedAt), asc(goalTemplates.year), asc(goalTemplates.id));
+
+    if (templates.length === 0) return [];
+
+    const objectiveIds = Array.from(new Set(templates.map((template) => template.objectiveId)));
+    const objectiveRows = await db
+      .select()
+      .from(objectives)
+      .where(inArray(objectives.id, objectiveIds));
+    const directiveIds = Array.from(new Set(objectiveRows.map((objective) => objective.directiveId)));
+    const directiveRows = directiveIds.length
+      ? await db.select().from(directives).where(inArray(directives.id, directiveIds))
+      : [];
+    const results = await db
+      .select()
+      .from(goalResults)
+      .where(
+        year === undefined
+          ? inArray(goalResults.goalTemplateId, templates.map((template) => template.id))
+          : and(
+              inArray(goalResults.goalTemplateId, templates.map((template) => template.id)),
+              eq(goalResults.year, year)
+            )
+      );
+
+    return templates.flatMap((template) => {
+      const objective = objectiveRows.find((item) => item.id === template.objectiveId);
+      const directive = objective
+        ? directiveRows.find((item) => item.id === objective.directiveId)
+        : undefined;
+      const templateResults = results.filter((result) => result.goalTemplateId === template.id);
+      if (!objective || !directive || templateResults.length === 0) return [];
+      return [{
+        template,
+        results: templateResults,
+        objective,
+        directive,
+      }];
+    });
   }
 
   async upsertGoalResult(
