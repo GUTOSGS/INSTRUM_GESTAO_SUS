@@ -7,10 +7,11 @@
     "dev": "NODE_ENV=development tsx server/index.ts",
     "build": "npm run check && tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
-    "check": "tsc && npm run test:pas && npm run test:seed",
+    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:seed:integration:if-available",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
+    "test:seed:integration:if-available": "if [ -n \"$DATABASE_URL\" ]; then npm run test:seed:integration; else echo 'SKIP test:seed:integration: DATABASE_URL is not available'; fi",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
