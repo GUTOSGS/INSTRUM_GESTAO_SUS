@@ -7,11 +7,67 @@ import { Pool } from "pg";
 const databaseUrl = process.env.DATABASE_URL;
 assert.ok(databaseUrl, "DATABASE_URL is required for the seed integration test");
 
-const schemaName = `seed_test_${randomUUID().replaceAll("-", "")}`;
+const seedTestSchemaMaxAgeMs = 60 * 60 * 1_000;
+const seedTestSchemaPattern = /^seed_test_(\d{13})_([0-9a-f]{32})$/;
+const seedTestLockNamespace = 19;
+
+function createSeedTestSchemaName(createdAt = Date.now()) {
+  return `seed_test_${createdAt}_${randomUUID().replaceAll("-", "")}`;
+}
+
+function parseSeedTestSchemaCreatedAt(schemaName: string) {
+  const match = seedTestSchemaPattern.exec(schemaName);
+  return match ? Number(match[1]) : undefined;
+}
+
+async function cleanExpiredSeedTestSchemas(
+  pool: Pool,
+  now = Date.now(),
+  maxAgeMs = seedTestSchemaMaxAgeMs
+) {
+  const result = await pool.query<{ schema_name: string }>(`
+    SELECT schema_name
+    FROM information_schema.schemata
+    WHERE schema_name LIKE 'seed_test_%'
+  `);
+  const removed: string[] = [];
+
+  for (const { schema_name: candidate } of result.rows) {
+    const createdAt = parseSeedTestSchemaCreatedAt(candidate);
+    if (createdAt === undefined || now - createdAt <= maxAgeMs) {
+      continue;
+    }
+
+    const client = await pool.connect();
+    try {
+      const lock = await client.query<{ acquired: boolean }>(
+        `SELECT pg_try_advisory_lock($1, hashtext($2)) AS acquired`,
+        [seedTestLockNamespace, candidate]
+      );
+      if (!lock.rows[0]?.acquired) {
+        continue;
+      }
+
+      await client.query(`DROP SCHEMA IF EXISTS "${candidate}" CASCADE`);
+      removed.push(candidate);
+    } finally {
+      await client.query(`SELECT pg_advisory_unlock($1, hashtext($2))`, [
+        seedTestLockNamespace,
+        candidate,
+      ]);
+      client.release();
+    }
+  }
+
+  return removed;
+}
+
+const schemaName = createSeedTestSchemaName();
 const adminPool = new Pool({ connectionString: databaseUrl });
 const seedProcessTimeoutMs = 30_000;
 const timeoutScenario = process.env.SEED_TEST_TIMEOUT_SCENARIO === "1";
 let closeDatabasePool: (() => Promise<void>) | undefined;
+let schemaOwnerClient: Awaited<ReturnType<Pool["connect"]>> | undefined;
 
 class SeedProcessTimeoutError extends Error {
   constructor(
@@ -90,9 +146,62 @@ function runSeedProcess(
 }
 
 const quotedSchema = `"${schemaName}"`;
-await adminPool.query(`CREATE SCHEMA ${quotedSchema}`);
+await cleanExpiredSeedTestSchemas(adminPool);
+schemaOwnerClient = await adminPool.connect();
+await schemaOwnerClient.query(
+  `SELECT pg_advisory_lock($1, hashtext($2))`,
+  [seedTestLockNamespace, schemaName]
+);
+await schemaOwnerClient.query(`CREATE SCHEMA ${quotedSchema}`);
 
 try {
+  const expiredSchema = createSeedTestSchemaName(
+    Date.now() - seedTestSchemaMaxAgeMs - 1
+  );
+  const activeExpiredSchema = createSeedTestSchemaName(
+    Date.now() - seedTestSchemaMaxAgeMs - 1
+  );
+  const freshSchema = createSeedTestSchemaName();
+  const activeSchemaClient = await adminPool.connect();
+  try {
+    await adminPool.query(`CREATE SCHEMA "${expiredSchema}"`);
+    await adminPool.query(`CREATE SCHEMA "${activeExpiredSchema}"`);
+    await adminPool.query(`CREATE SCHEMA "${freshSchema}"`);
+    await activeSchemaClient.query(
+      `SELECT pg_advisory_lock($1, hashtext($2))`,
+      [seedTestLockNamespace, activeExpiredSchema]
+    );
+
+    const removed = await cleanExpiredSeedTestSchemas(adminPool);
+    assert.deepEqual(
+      removed,
+      [expiredSchema],
+      "cleanup must remove only expired schemas without an active owner"
+    );
+
+    const survivors = await adminPool.query<{ schema_name: string }>(
+      `SELECT schema_name
+       FROM information_schema.schemata
+       WHERE schema_name = ANY($1::text[])
+       ORDER BY schema_name`,
+      [[activeExpiredSchema, expiredSchema, freshSchema]]
+    );
+    assert.deepEqual(
+      survivors.rows.map(({ schema_name }) => schema_name),
+      [activeExpiredSchema, freshSchema].sort(),
+      "cleanup must preserve active and non-expired schemas"
+    );
+  } finally {
+    await activeSchemaClient.query(
+      `SELECT pg_advisory_unlock($1, hashtext($2))`,
+      [seedTestLockNamespace, activeExpiredSchema]
+    );
+    activeSchemaClient.release();
+    await adminPool.query(`DROP SCHEMA IF EXISTS "${expiredSchema}" CASCADE`);
+    await adminPool.query(`DROP SCHEMA IF EXISTS "${activeExpiredSchema}" CASCADE`);
+    await adminPool.query(`DROP SCHEMA IF EXISTS "${freshSchema}" CASCADE`);
+  }
+
   await adminPool.query(`
     SET search_path TO ${quotedSchema};
 
@@ -326,7 +435,7 @@ try {
   }
 } finally {
   await closeDatabasePool?.();
-  await adminPool.query(`DROP SCHEMA IF EXISTS ${quotedSchema} CASCADE`);
+  await schemaOwnerClient?.query(`DROP SCHEMA IF EXISTS ${quotedSchema} CASCADE`);
   const schemaResult = await adminPool.query<{ exists: boolean }>(
     `SELECT EXISTS (
       SELECT 1 FROM information_schema.schemata WHERE schema_name = $1
@@ -338,5 +447,13 @@ try {
     false,
     "disposable seed test schema must be removed"
   );
+  if (schemaOwnerClient) {
+    await schemaOwnerClient.query(
+      `SELECT pg_advisory_unlock($1, hashtext($2))`,
+      [seedTestLockNamespace, schemaName]
+    );
+    schemaOwnerClient.release();
+  }
+  await cleanExpiredSeedTestSchemas(adminPool);
   await adminPool.end();
 }
