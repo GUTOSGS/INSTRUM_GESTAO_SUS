@@ -17,6 +17,7 @@ try {
     SET search_path TO ${quotedSchema};
 
     CREATE TYPE period AS ENUM ('Q1', 'Q2', 'Q3', 'RAG');
+    CREATE TYPE account_role AS ENUM ('ADMIN', 'EDITOR');
 
     CREATE TABLE directives (
       id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -38,7 +39,7 @@ try {
       id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       username text NOT NULL UNIQUE,
       password_hash text NOT NULL,
-      role text NOT NULL DEFAULT 'EDITOR',
+      role account_role NOT NULL DEFAULT 'EDITOR',
       must_change_password integer NOT NULL DEFAULT 1,
       updated_at timestamp DEFAULT now()
     );
@@ -82,6 +83,17 @@ try {
       updated_at timestamp,
       CONSTRAINT goal_result_unique UNIQUE (goal_template_id, year, period)
     );
+
+    CREATE TABLE audit_log (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      account_id integer REFERENCES accounts(id),
+      objective_id integer REFERENCES objectives(id),
+      period period,
+      year integer,
+      action text NOT NULL,
+      details text,
+      created_at timestamp DEFAULT now()
+    );
   `);
 
   const isolatedUrl = new URL(databaseUrl);
@@ -92,7 +104,7 @@ try {
   );
   process.env.DATABASE_URL = isolatedUrl.toString();
 
-  const [{ seedPas }, databaseModule, schema] = await Promise.all([
+  const [{ seed }, databaseModule, schema] = await Promise.all([
     import("../server/seed"),
     import("../server/db"),
     import("../shared/schema"),
@@ -101,7 +113,35 @@ try {
   closeDatabasePool = databaseModule.closeDatabasePool;
   const { and, eq, isNotNull, isNull, sql } = await import("drizzle-orm");
 
-  await seedPas(2026);
+  const goalsSource = (await import("../data/goals_2025.json", {
+    with: { type: "json" },
+  })).default as Array<{ rows: unknown[] }>;
+  const expectedGoalCount = goalsSource.reduce(
+    (total, section) => total + section.rows.length,
+    0
+  );
+
+  await Promise.all([seed(), seed()]);
+
+  const [goals2025] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.goalTemplates)
+    .where(eq(schema.goalTemplates.year, 2025));
+  assert.equal(
+    goals2025.count,
+    expectedGoalCount,
+    "concurrent first startup must create exactly one set of 2025 goals"
+  );
+
+  const [directiveCount] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(schema.directives)
+    .where(eq(schema.directives.cycle, "RDQA_2025"));
+  assert.equal(
+    directiveCount.count,
+    5,
+    "concurrent first startup must create the taxonomy only once"
+  );
 
   const [historicTemplate] = await db
     .select()
@@ -113,7 +153,7 @@ try {
       )
     )
     .limit(1);
-  assert.ok(historicTemplate, "the first PAS seed must create active goals");
+  assert.ok(historicTemplate, "the first seed must create active PAS goals");
 
   const [historicResult] = await db
     .insert(schema.goalResults)
@@ -125,7 +165,7 @@ try {
     })
     .returning();
 
-  const countGoals = async () => {
+  const countPasGoals = async () => {
     const [active] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(schema.goalTemplates)
@@ -147,10 +187,10 @@ try {
     return { active: active.count, archived: archived.count };
   };
 
-  const before = await countGoals();
+  const before = await countPasGoals();
+  const { seedPas } = await import("../server/seed");
   await Promise.all([seedPas(2026), seedPas(2026)]);
-  const after = await countGoals();
-
+  const after = await countPasGoals();
   assert.deepEqual(
     after,
     before,
@@ -167,7 +207,7 @@ try {
     "historical results must remain linked to the same goal"
   );
 
-  console.log("PAS 2026 concurrent database synchronization passed.");
+  console.log("Concurrent first startup and PAS synchronization passed.");
 } finally {
   await closeDatabasePool?.();
   await adminPool.query(`DROP SCHEMA IF EXISTS ${quotedSchema} CASCADE`);

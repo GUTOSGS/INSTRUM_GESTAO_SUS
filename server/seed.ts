@@ -168,6 +168,10 @@ export function getTemplateArchiveState(
   };
 }
 export async function seed() {
+  return withDatabaseAdvisoryLock("seed-initialization", runSeed);
+}
+
+async function runSeed() {
   const existingDirectives = await db.select().from(directives);
 
   if (existingDirectives.length > 0) {
