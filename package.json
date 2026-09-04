@@ -14,6 +14,7 @@
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
     "test:seed:timeout": "SEED_TEST_TIMEOUT_SCENARIO=1 tsx scripts/test_seed_concurrency.ts",
     "test:seed:integration:if-available": "if [ -n \"$DATABASE_URL\" ]; then npm run test:seed:integration && npm run test:seed:timeout; else echo 'SKIP seed integration tests: DATABASE_URL is not available'; fi",
+    "db:seed-schemas:legacy": "tsx scripts/cleanup_legacy_seed_schemas.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
