@@ -8,11 +8,15 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from pas_official_actions import apply_official_action_review
+try:
+    from .pas_official_actions import apply_official_action_review
+except ImportError:
+    from pas_official_actions import apply_official_action_review
 
 
-SOURCE = Path("attached_assets/pas_varginha_2026_final_1787273820792.docx")
-OUTPUT = Path("data/pas_2026.json")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SOURCE = PROJECT_ROOT / "attached_assets/pas_varginha_2026_final_1787273820792.docx"
+OUTPUT = PROJECT_ROOT / "data/pas_2026.json"
 NAMESPACE = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 CODE = re.compile(r"^\d+(?:\.\d+)+$")
 

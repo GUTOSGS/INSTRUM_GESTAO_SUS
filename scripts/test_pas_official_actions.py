@@ -4,14 +4,49 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
+from scripts import extract_pas_2026, extract_pas_2027
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 
 class PASOfficialActionsTests(unittest.TestCase):
+    def test_annual_extractors_reproduce_versioned_datasets(self) -> None:
+        extractors = {
+            2026: extract_pas_2026,
+            2027: extract_pas_2027,
+        }
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            temporary_path = Path(temporary_directory)
+            for year, extractor in extractors.items():
+                with self.subTest(year=year):
+                    generated_path = temporary_path / f"pas_{year}.json"
+                    versioned_path = PROJECT_ROOT / f"data/pas_{year}.json"
+                    original_output = extractor.OUTPUT
+                    try:
+                        extractor.OUTPUT = generated_path
+                        extractor.main()
+                    finally:
+                        extractor.OUTPUT = original_output
+
+                    generated = json.loads(generated_path.read_text(encoding="utf-8"))
+                    versioned = json.loads(versioned_path.read_text(encoding="utf-8"))
+                    self.assertEqual(
+                        generated,
+                        versioned,
+                        f"PAS {year} regenerated data differs from {versioned_path}",
+                    )
+
     def test_required_official_rows_are_fillable(self) -> None:
         for year in (2026, 2027):
-            dataset = json.loads(Path(f"data/pas_{year}.json").read_text())
+            dataset = json.loads(
+                (PROJECT_ROOT / f"data/pas_{year}.json").read_text()
+            )
             rows = [row for section in dataset for row in section["rows"]]
             codes = [row["code"] for row in rows]
 
@@ -39,8 +74,8 @@ class PASOfficialActionsTests(unittest.TestCase):
             self.assertEqual(codes.count("4.1.8"), 4)
 
     def test_annual_sources_are_not_copies(self) -> None:
-        pas_2026 = json.loads(Path("data/pas_2026.json").read_text())
-        pas_2027 = json.loads(Path("data/pas_2027.json").read_text())
+        pas_2026 = json.loads((PROJECT_ROOT / "data/pas_2026.json").read_text())
+        pas_2027 = json.loads((PROJECT_ROOT / "data/pas_2027.json").read_text())
         self.assertNotEqual(pas_2026, pas_2027)
 
 

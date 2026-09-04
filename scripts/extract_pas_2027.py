@@ -13,11 +13,15 @@ from pathlib import Path
 
 import fitz
 
-from pas_official_actions import apply_official_action_review
+try:
+    from .pas_official_actions import apply_official_action_review
+except ImportError:
+    from pas_official_actions import apply_official_action_review
 
 
-SOURCE = Path("attached_assets/PAS_2027-4-58_1787272350863.pdf")
-OUTPUT = Path("data/pas_2027.json")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+SOURCE = PROJECT_ROOT / "attached_assets/PAS_2027-4-58_1787272350863.pdf"
+OUTPUT = PROJECT_ROOT / "data/pas_2027.json"
 CODE = re.compile(r"^\d+(?:\.\d+)+$")
 
 SECTIONS = [
