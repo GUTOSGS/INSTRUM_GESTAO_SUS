@@ -9,9 +9,10 @@ assert.ok(databaseUrl, "DATABASE_URL is required for the seed integration test")
 
 const schemaName = `seed_test_${randomUUID().replaceAll("-", "")}`;
 const adminPool = new Pool({ connectionString: databaseUrl });
+const seedProcessTimeoutMs = 30_000;
 let closeDatabasePool: (() => Promise<void>) | undefined;
 
-function runSeedProcess(databaseUrl: string) {
+function runSeedProcess(databaseUrl: string, workerName: string) {
   return new Promise<void>((resolve, reject) => {
     const child = spawn(
       process.execPath,
@@ -31,8 +32,25 @@ function runSeedProcess(databaseUrl: string) {
     child.stderr.on("data", (chunk) => {
       stderr += chunk;
     });
-    child.once("error", reject);
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, seedProcessTimeoutMs);
+    child.once("error", (error) => {
+      clearTimeout(timeout);
+      reject(error);
+    });
     child.once("close", (code, signal) => {
+      clearTimeout(timeout);
+      if (timedOut) {
+        reject(
+          new Error(
+            `${workerName} timed out after ${seedProcessTimeoutMs}ms and was terminated`
+          )
+        );
+        return;
+      }
       if (code === 0) {
         resolve();
         return;
@@ -142,8 +160,8 @@ try {
   process.env.DATABASE_URL = isolatedUrl.toString();
 
   const processResults = await Promise.allSettled([
-    runSeedProcess(isolatedUrl.toString()),
-    runSeedProcess(isolatedUrl.toString()),
+    runSeedProcess(isolatedUrl.toString(), "seed worker 1"),
+    runSeedProcess(isolatedUrl.toString(), "seed worker 2"),
   ]);
   const processFailures = processResults.filter(
     (result): result is PromiseRejectedResult => result.status === "rejected"
