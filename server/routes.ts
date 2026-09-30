@@ -177,9 +177,59 @@ function styleExportWorksheet(
       to: { row: 1, column: worksheet.columnCount },
     };
   }
-  for (const row of worksheet.iterateRows({ includeEmpty: false })) {
-    if (row.number > 1) row.alignment = { vertical: "top", wrapText: true };
+  worksheet.eachRow((row, rowNumber) => {
+    if (rowNumber > 1) row.alignment = { vertical: "top", wrapText: true };
+  });
+}
+
+export function renderArchivedGoalHistoryWorkbook(
+  history: ArchivedGoalHistory,
+  created = new Date()
+) {
+  const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "SEMUS Varginha";
+  workbook.created = created;
+  const worksheet = workbook.addWorksheet("Histórico arquivado");
+  worksheet.addRow([
+    "Ciclo", "Ano", "Diretriz", "Código do objetivo", "Objetivo",
+    "Código original", "Descrição da meta", "Ações", "Indicador",
+    "Linha-base", "Meta do plano", "Unidade", "Motivo do arquivamento",
+    "Data do arquivamento", ...periods,
+  ]);
+
+  for (const { template, results, objective, directive } of history) {
+    const resultByPeriod = (period: typeof periods[number]) =>
+      results.find((result) => result.period === period)?.resultValue || "";
+    worksheet.addRow([
+      directive.cycle,
+      template.year,
+      directive.name,
+      objective.code,
+      objective.name,
+      template.metaNo || "",
+      template.metaDescription,
+      template.actions,
+      template.monitoringIndicator,
+      template.baselineIndicator,
+      template.planTarget,
+      template.unitOfMeasure,
+      template.archivedReason || (
+        directive.cycle === "RDQA_2025"
+          ? "Resultado preenchido no ciclo histórico 2021–2025."
+          : template.year === 2026 && template.orderNum >= 0
+            ? "Resultado da PAS 2026 recuperado e associado à meta atual."
+            : "Meta arquivada durante sincronização anterior."
+      ),
+      template.archivedAt || "",
+      ...periods.map(resultByPeriod),
+    ]);
   }
+  styleExportWorksheet(worksheet, [
+    18, 10, 28, 18, 32, 18, 52, 52, 40, 24, 24, 16, 48, 22, 28, 28, 28, 28,
+  ]);
+  worksheet.getColumn(14).numFmt = "dd/mm/yyyy hh:mm";
+  return workbook;
 }
 
 async function sendExcelWorkbook(
@@ -797,6 +847,63 @@ export async function registerRoutes(
     return res.send(content);
   });
 
+  app.get("/api/objectives/:id/export/xlsx", async (req, res) => {
+    const objectiveId = parseInt(req.params.id, 10);
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    if (!await canEditObjective(accountId, objectiveId)) {
+      return res.status(403).json({ message: "Sem permissão." });
+    }
+    const objStatus = await storage.getObjectiveStatus(objectiveId, REPORT_YEAR);
+    if (!objStatus || objStatus.status === "DRAFT") {
+      return res.status(400).json({ message: "Finalize o objetivo para exportar." });
+    }
+
+    const objective = await storage.getObjectiveById(objectiveId);
+    if (!objective) return res.status(404).json({ message: "Objetivo não encontrado." });
+    const directive = await storage.getDirectiveForObjective(objectiveId);
+    const templates = await storage.getGoalTemplatesByObjective(objectiveId, REPORT_YEAR);
+    const results = await storage.getGoalResultsByObjective(objectiveId, REPORT_YEAR);
+    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "SEMUS Varginha";
+    workbook.created = new Date();
+    const worksheet = workbook.addWorksheet("Resultados");
+    worksheet.addRow([
+      "Diretriz", "Objetivo", "Status", "Nº", "Descrição da meta",
+      "Ações", "Indicador para monitoramento", "Indicador (linha-base)",
+      "Meta do plano", "Unidade de medida", ...periods, "Observações do objetivo",
+    ]);
+    for (const template of templates) {
+      worksheet.addRow([
+        directive?.name || "",
+        objective.name,
+        objStatus.status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO",
+        template.metaNo || "",
+        template.metaDescription,
+        template.actions,
+        template.monitoringIndicator,
+        template.baselineIndicator,
+        template.planTarget,
+        template.unitOfMeasure,
+        ...periods.map((period) =>
+          results.find((result) =>
+            result.goalTemplateId === template.id && result.period === period
+          )?.resultValue || ""
+        ),
+        objStatus.notes || "",
+      ]);
+    }
+    styleExportWorksheet(worksheet, [
+      28, 32, 16, 14, 52, 52, 40, 24, 24, 18, 24, 24, 24, 24, 52,
+    ]);
+    return sendExcelWorkbook(
+      res,
+      workbook,
+      `relatorios_gestao_${REPORT_YEAR}_${objective.slug || "objetivo"}.xlsx`
+    );
+  });
+
   app.get("/api/objectives/:id/export/pdf", async (req, res) => {
     const objectiveId = parseInt(req.params.id, 10);
     const accountId = await requireAuth(req);
@@ -923,49 +1030,7 @@ export async function registerRoutes(
       ? getAdminReportYear(req.query.year)
       : undefined;
     const history = await storage.getArchivedGoalHistory(reportYear);
-    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SEMS Varginha";
-    workbook.created = new Date();
-    const worksheet = workbook.addWorksheet("Histórico arquivado");
-    worksheet.addRow([
-      "Ciclo", "Ano", "Diretriz", "Código do objetivo", "Objetivo",
-      "Código original", "Descrição da meta", "Ações", "Indicador",
-      "Linha-base", "Meta do plano", "Unidade", "Motivo do arquivamento",
-      "Data do arquivamento", ...periods,
-    ]);
-
-    for (const { template, results, objective, directive } of history) {
-      const resultByPeriod = (period: typeof periods[number]) =>
-        results.find((result) => result.period === period)?.resultValue || "";
-      worksheet.addRow([
-        directive.cycle,
-        template.year,
-        directive.name,
-        objective.code,
-        objective.name,
-        template.metaNo || "",
-        template.metaDescription,
-        template.actions,
-        template.monitoringIndicator,
-        template.baselineIndicator,
-        template.planTarget,
-        template.unitOfMeasure,
-        template.archivedReason || (
-          directive.cycle === "RDQA_2025"
-            ? "Resultado preenchido no ciclo histórico 2021–2025."
-            : template.year === 2026 && template.orderNum >= 0
-              ? "Resultado da PAS 2026 recuperado e associado à meta atual."
-              : "Meta arquivada durante sincronização anterior."
-        ),
-        template.archivedAt || "",
-        ...periods.map(resultByPeriod),
-      ]);
-    }
-    styleExportWorksheet(worksheet, [
-      18, 10, 28, 18, 32, 18, 52, 52, 40, 24, 24, 16, 48, 22, 28, 28, 28, 28,
-    ]);
-    worksheet.getColumn(14).numFmt = "dd/mm/yyyy hh:mm";
+    const workbook = renderArchivedGoalHistoryWorkbook(history);
 
     await storage.createAuditLog({
       accountId,
@@ -1150,7 +1215,7 @@ export async function registerRoutes(
       : validPeriods;
 
     const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SEMS Varginha";
+    workbook.creator = "SEMUS Varginha";
     workbook.created = new Date();
     const worksheet = workbook.addWorksheet(`Resultados ${reportYear}`);
     worksheet.addRow([

@@ -336,7 +336,7 @@ export default function ObjectivePage() {
     },
   });
 
-  const handleExport = (format: "txt" | "pdf") => {
+  const handleExport = (format: "txt" | "pdf" | "xlsx") => {
     if (isPas) return;
     window.open(
       `/api/objectives/${objectiveId}/export/${format}`,
@@ -762,6 +762,15 @@ export default function ObjectivePage() {
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
                 </Button>}
+                {!isPas && <Button
+                  onClick={() => handleExport("xlsx")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-xlsx"
+                >
+                  <FileDown className="h-4 w-4 mr-1" /> Exportar Excel
+                </Button>}
                 <Button
                   onClick={() => unfinalizeMutation.mutate()}
                   disabled={unfinalizeMutation.isPending}
@@ -809,6 +818,15 @@ export default function ObjectivePage() {
                   data-testid="button-export-pdf"
                 >
                   <FileDown className="h-4 w-4 mr-1" /> Exportar PDF
+                </Button>}
+                {!isPas && <Button
+                  onClick={() => handleExport("xlsx")}
+                  variant="outline"
+                  size="sm"
+                  className="h-11 sm:h-9"
+                  data-testid="button-export-xlsx"
+                >
+                  <FileDown className="h-4 w-4 mr-1" /> Exportar Excel
                 </Button>}
                 <Button
                   onClick={() => unfinalizeMutation.mutate()}

@@ -3,7 +3,8 @@ import express from "express";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { getTemplateArchiveState, selectSafeTemplateMatch } from "../server/seed";
-import { createPasGoalUpdateHandler, mapArchivedGoalHistory, renderArchivedGoalHistoryTxt } from "../server/routes";
+import { createPasGoalUpdateHandler, mapArchivedGoalHistory, renderArchivedGoalHistoryTxt, renderArchivedGoalHistoryWorkbook } from "../server/routes";
+import ExcelJS from "exceljs";
 import type { Directive, GoalResult, GoalTemplate, Objective } from "../shared/schema";
 
 const historicResult = { id: 1 };
@@ -169,6 +170,18 @@ const txt = renderArchivedGoalHistoryTxt(history, year, new Date("2026-09-04T12:
     "PAS_2026", objective.code, originalCode, historicResultValue,
     template.archivedReason!, archivedAt.toISOString(),
   ]) assert.ok(txt.includes(expected), `TXT must preserve ${expected}`);
+
+const workbook = renderArchivedGoalHistoryWorkbook(history);
+const xlsx = await workbook.xlsx.writeBuffer();
+const loadedWorkbook = new ExcelJS.Workbook();
+await loadedWorkbook.xlsx.load(xlsx);
+const historySheet = loadedWorkbook.getWorksheet("Histórico arquivado");
+assert.ok(historySheet, "Excel history worksheet must exist");
+assert.equal(historySheet.getRow(2).getCell(1).value, "PAS_2026");
+assert.equal(historySheet.getRow(2).getCell(6).value, originalCode);
+assert.equal(historySheet.getRow(2).getCell(13).value, template.archivedReason);
+assert.equal((historySheet.getRow(2).getCell(14).value as Date).toISOString(), archivedAt.toISOString());
+assert.equal(historySheet.getRow(2).getCell(16).value, historicResultValue);
 
 let storedResult = result.resultValue;
 let upsertCalls = 0;

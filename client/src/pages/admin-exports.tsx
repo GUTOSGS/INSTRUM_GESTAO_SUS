@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import {
   FileDown,
+  FileSpreadsheet,
   FileText,
   AlertTriangle,
   CheckCircle2,
@@ -51,7 +52,7 @@ export default function AdminExportPanel({ year }: { year: number }) {
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
-  const handleExport = (format: "txt" | "pdf") => {
+  const handleExport = (format: "txt" | "pdf" | "xlsx") => {
     const params = new URLSearchParams();
     params.set("year", String(year));
     params.set("includeDraft", includeDraft ? "1" : "0");
@@ -64,7 +65,7 @@ export default function AdminExportPanel({ year }: { year: number }) {
     });
   };
 
-  const handleArchivedExport = (format: "txt" | "pdf") => {
+  const handleArchivedExport = (format: "txt" | "pdf" | "xlsx") => {
     window.open(`/api/admin/export/archived/${format}?year=${archivedYear}`, "_blank");
     toast({
       title: "Exportação histórica iniciada",
@@ -236,6 +237,14 @@ export default function AdminExportPanel({ year }: { year: number }) {
             >
               <FileDown className="h-4 w-4 mr-2" /> Exportar PDF
             </Button>
+            <Button
+              onClick={() => handleExport("xlsx")}
+              variant="outline"
+              className="h-12 sm:h-9"
+              data-testid="button-admin-export-xlsx"
+            >
+              <FileSpreadsheet className="h-4 w-4 mr-2" /> Exportar Excel
+            </Button>
           </div>
 
           <div className="flex items-start gap-2 text-xs text-muted-foreground pt-1 sm:hidden">
@@ -280,6 +289,14 @@ export default function AdminExportPanel({ year }: { year: number }) {
             data-testid="button-admin-export-archived-pdf"
           >
             <FileDown className="h-4 w-4 mr-2" /> Histórico PDF
+          </Button>
+          <Button
+            onClick={() => handleArchivedExport("xlsx")}
+            variant="outline"
+            className="h-11"
+            data-testid="button-admin-export-archived-xlsx"
+          >
+            <FileSpreadsheet className="h-4 w-4 mr-2" /> Histórico Excel
           </Button>
         </div>
       </Card>

@@ -94,7 +94,7 @@ export default function AdminArchivedGoalsPanel() {
     );
   }, [data?.items, search]);
 
-  const handleExport = (format: "txt" | "pdf") => {
+  const handleExport = (format: "txt" | "pdf" | "xlsx") => {
     window.open(`/api/admin/export/archived/${format}?year=${year}`, "_blank");
   };
 
@@ -142,6 +142,15 @@ export default function AdminArchivedGoalsPanel() {
             >
               <Download className="mr-2 h-4 w-4" />
               Exportar PDF
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 lg:h-10"
+              onClick={() => handleExport("xlsx")}
+              data-testid="button-export-archived-xlsx"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Exportar Excel
             </Button>
           </div>
         </div>
