@@ -94,6 +94,21 @@ export default function AdminExportPanel({ year }: { year: number }) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      <Card className="p-4 sm:p-6" data-testid="card-quarterly-action-report">
+        <h3 className="font-semibold">Relatório integral de ações — Q1 e Q2 (2026 e 2027)</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Inclui todas as ações atuais dos dois anos, mesmo sem preenchimento, e todas as versões arquivadas
+          que tenham resultado em Q1 ou Q2. A planilha separa os preenchimentos do inventário de ações
+          atuais e mostra a contagem por ano. Não aplica filtros de rascunho ou período.
+        </p>
+        <Button
+          className="mt-4 h-11"
+          onClick={() => window.open("/api/admin/export/quarterly-actions/xlsx", "_blank")}
+          data-testid="button-export-quarterly-actions-xlsx"
+        >
+          <FileSpreadsheet className="h-4 w-4 mr-2" /> Baixar relatório integral em Excel
+        </Button>
+      </Card>
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="p-3 sm:p-4">
           <div className="flex items-center gap-1.5 sm:gap-2 mb-1 sm:mb-2">

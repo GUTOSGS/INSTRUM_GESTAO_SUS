@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "1wgREn6ttRgSppVtXpf5Y"
+uri = "file://reports/relatorio_integral_Q1_Q2_2026_2027_dados_publicados.xlsx"
+type = "table"
+title = "Relatório integral Q1 e Q2 — 2026 e 2027"
+description = "Planilha gerada da base publicada: 364 ações atuais em 2026, 361 em 2027, resultados atuais e históricos preservados em abas separadas."
+logical_id = "49742567-3cb9-47df-8d13-5adb7a49d816"
+content_hash = "sha256:e3f36edee4ecbcf77c0965ed4b15c278ffef5a4626ad77494a7427aae839c214"
+size = 129857
+mtime_ms = 1790789657149
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:bf75dddb-c360-4724-8cab-f8b2a7eb8b8d/49742567-3cb9-47df-8d13-5adb7a49d816/6596cbb2-de81-4c4a-97d9-3a24033dc55f"
+storage_version_token = "1790789790013726"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

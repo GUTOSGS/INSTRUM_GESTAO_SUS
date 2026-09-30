@@ -1,4 +1,5 @@
-import { eq, and, asc, desc, inArray, gte, lt } from "drizzle-orm";
+import { eq, and, asc, desc, inArray, gte, lt, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "./db";
 import {
   directives,
@@ -76,6 +77,13 @@ export interface IStorage {
   getAllObjectiveStatuses(year: number): Promise<ObjectiveStatus[]>;
   getAllGoalTemplatesForYear(year: number): Promise<GoalTemplate[]>;
   getAllGoalResultsForYear(year: number): Promise<GoalResult[]>;
+  getQuarterlyActionReportRows(): Promise<Array<{
+    template: GoalTemplate;
+    objective: Objective;
+    directive: Directive;
+    q1: GoalResult | null;
+    q2: GoalResult | null;
+  }>>;
   updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
   getAllAccounts(): Promise<Array<{ id: number; username: string; role: string; mustChangePassword: number }>>;
   resetAccountPassword(accountId: number, passwordHash: string): Promise<void>;
@@ -409,6 +417,48 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(goalResults)
       .where(eq(goalResults.year, year));
+  }
+
+  async getQuarterlyActionReportRows() {
+    const q1 = alias(goalResults, "quarter_q1");
+    const q2 = alias(goalResults, "quarter_q2");
+    return db.select({
+      template: goalTemplates,
+      objective: objectives,
+      directive: directives,
+      q1,
+      q2,
+    })
+      .from(goalTemplates)
+      .innerJoin(objectives, eq(objectives.id, goalTemplates.objectiveId))
+      .innerJoin(directives, eq(directives.id, objectives.directiveId))
+      .leftJoin(q1, and(
+        eq(q1.goalTemplateId, goalTemplates.id),
+        eq(q1.year, goalTemplates.year),
+        eq(q1.period, "Q1")
+      ))
+      .leftJoin(q2, and(
+        eq(q2.goalTemplateId, goalTemplates.id),
+        eq(q2.year, goalTemplates.year),
+        eq(q2.period, "Q2")
+      ))
+      .where(and(
+        inArray(goalTemplates.year, [2026, 2027]),
+        or(
+          gte(goalTemplates.orderNum, 0),
+          and(
+            lt(goalTemplates.orderNum, 0),
+            or(
+              sql`btrim(${q1.resultValue}) <> ''`,
+              sql`btrim(${q2.resultValue}) <> ''`
+            )
+          )
+        )
+      ))
+      .orderBy(
+        asc(goalTemplates.year), asc(directives.name),
+        asc(objectives.code), asc(goalTemplates.orderNum), asc(goalTemplates.id)
+      );
   }
 
   async updateAccountPassword(accountId: number, passwordHash: string) {

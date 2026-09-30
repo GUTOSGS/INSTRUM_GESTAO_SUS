@@ -9,6 +9,7 @@ import connectPgSimple from "connect-pg-simple";
 import { seed } from "./seed";
 import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
+import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -1117,6 +1118,27 @@ export async function registerRoutes(
     });
 
     doc.end();
+  });
+
+  app.get("/api/admin/export/quarterly-actions/xlsx", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+    const rows = await storage.getQuarterlyActionReportRows();
+    const workbook = buildQuarterlyActionReportWorkbook(rows);
+    await storage.createAuditLog({
+      accountId,
+      action: "EXPORT_QUARTERLY_ACTION_REPORT",
+      details: JSON.stringify({
+        years: [2026, 2027],
+        active: rows.filter((row) => row.template.orderNum >= 0).length,
+        archivedWithResults: rows.filter((row) => row.template.orderNum < 0).length,
+      }),
+    });
+    return sendExcelWorkbook(res, workbook, "relatorio_integral_acoes_Q1_Q2_2026_2027.xlsx");
   });
 
   app.get("/api/admin/export/txt", async (req, res) => {
