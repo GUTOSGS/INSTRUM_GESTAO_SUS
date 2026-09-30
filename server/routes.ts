@@ -8,6 +8,7 @@ import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import { seed } from "./seed";
 import PDFDocument from "pdfkit";
+import ExcelJS from "exceljs";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -151,6 +152,48 @@ export function renderArchivedGoalHistoryTxt(
     ].join("\t"));
   }
   return lines.join("\n");
+}
+
+function styleExportWorksheet(
+  worksheet: ExcelJS.Worksheet,
+  columnWidths: number[]
+) {
+  const header = worksheet.getRow(1);
+  header.font = { bold: true, color: { argb: "FFFFFFFF" } };
+  header.fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: { argb: "FF004552" },
+  };
+  header.alignment = { vertical: "middle", wrapText: true };
+  header.height = 32;
+  worksheet.columns.forEach((column, index) => {
+    column.width = columnWidths[index] ?? 22;
+  });
+  worksheet.views = [{ state: "frozen", ySplit: 1 }];
+  if (worksheet.columnCount > 0 && worksheet.rowCount > 0) {
+    worksheet.autoFilter = {
+      from: { row: 1, column: 1 },
+      to: { row: 1, column: worksheet.columnCount },
+    };
+  }
+  for (const row of worksheet.iterateRows({ includeEmpty: false })) {
+    if (row.number > 1) row.alignment = { vertical: "top", wrapText: true };
+  }
+}
+
+async function sendExcelWorkbook(
+  res: Response,
+  workbook: ExcelJS.Workbook,
+  filename: string
+) {
+  const content = await workbook.xlsx.writeBuffer();
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  );
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  return res.send(Buffer.from(content));
 }
 
 declare module "express-session" {
@@ -868,6 +911,77 @@ export async function registerRoutes(
     return res.send(txt);
   });
 
+  app.get("/api/admin/export/archived/xlsx", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+
+    const reportYear = req.query.year && req.query.year !== "all"
+      ? getAdminReportYear(req.query.year)
+      : undefined;
+    const history = await storage.getArchivedGoalHistory(reportYear);
+    const periods = ["Q1", "Q2", "Q3", "RAG"] as const;
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "SEMS Varginha";
+    workbook.created = new Date();
+    const worksheet = workbook.addWorksheet("Histórico arquivado");
+    worksheet.addRow([
+      "Ciclo", "Ano", "Diretriz", "Código do objetivo", "Objetivo",
+      "Código original", "Descrição da meta", "Ações", "Indicador",
+      "Linha-base", "Meta do plano", "Unidade", "Motivo do arquivamento",
+      "Data do arquivamento", ...periods,
+    ]);
+
+    for (const { template, results, objective, directive } of history) {
+      const resultByPeriod = (period: typeof periods[number]) =>
+        results.find((result) => result.period === period)?.resultValue || "";
+      worksheet.addRow([
+        directive.cycle,
+        template.year,
+        directive.name,
+        objective.code,
+        objective.name,
+        template.metaNo || "",
+        template.metaDescription,
+        template.actions,
+        template.monitoringIndicator,
+        template.baselineIndicator,
+        template.planTarget,
+        template.unitOfMeasure,
+        template.archivedReason || (
+          directive.cycle === "RDQA_2025"
+            ? "Resultado preenchido no ciclo histórico 2021–2025."
+            : template.year === 2026 && template.orderNum >= 0
+              ? "Resultado da PAS 2026 recuperado e associado à meta atual."
+              : "Meta arquivada durante sincronização anterior."
+        ),
+        template.archivedAt || "",
+        ...periods.map(resultByPeriod),
+      ]);
+    }
+    styleExportWorksheet(worksheet, [
+      18, 10, 28, 18, 32, 18, 52, 52, 40, 24, 24, 16, 48, 22, 28, 28, 28, 28,
+    ]);
+    worksheet.getColumn(14).numFmt = "dd/mm/yyyy hh:mm";
+
+    await storage.createAuditLog({
+      accountId,
+      year: reportYear,
+      action: "EXPORT_ARCHIVED_GOALS",
+      details: JSON.stringify({ count: history.length, scope: reportYear || "all", format: "xlsx" }),
+    });
+
+    const filenameScope = reportYear || "todos";
+    return sendExcelWorkbook(
+      res,
+      workbook,
+      `resultados_historicos_${filenameScope}.xlsx`
+    );
+  });
+
   app.get("/api/admin/export/archived/pdf", async (req, res) => {
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
@@ -1008,6 +1122,103 @@ export async function registerRoutes(
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${reportYear}_admin.txt"`);
     return res.send(content);
+  });
+
+  app.get("/api/admin/export/xlsx", async (req, res) => {
+    const accountId = await requireAuth(req);
+    if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+    const account = await storage.getAccountById(accountId);
+    if (!account || account.role !== "ADMIN") {
+      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    }
+
+    const reportYear = getAdminReportYear(req.query.year);
+    const includeDraft = req.query.includeDraft === "1";
+    const mode = req.query.mode === "period" ? "period" : "full";
+    const periodFilter = req.query.period as string | undefined;
+    const validPeriods = ["Q1", "Q2", "Q3", "RAG"];
+    if (mode === "period" && !validPeriods.includes(periodFilter || "")) {
+      return res.status(400).json({ message: "Período inválido para exportação." });
+    }
+
+    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
+    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
+    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
+    const allResults = await storage.getAllGoalResultsForYear(reportYear);
+    const periodCols = mode === "period"
+      ? [periodFilter as string]
+      : validPeriods;
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "SEMS Varginha";
+    workbook.created = new Date();
+    const worksheet = workbook.addWorksheet(`Resultados ${reportYear}`);
+    worksheet.addRow([
+      "Diretriz", "Objetivo", "Status", "Nº", "Ordem",
+      "Descrição da meta", "Ações", "Indicador para monitoramento",
+      "Indicador (linha-base)", "Meta do plano", "Unidade de medida",
+      ...periodCols, "Observações do objetivo",
+    ]);
+
+    let exportedRows = 0;
+    for (const directive of tree) {
+      for (const objective of directive.objectives) {
+        const statusRecord = allStatuses.find((status) => status.objectiveId === objective.id);
+        const status = statusRecord?.status || "DRAFT";
+        if (!includeDraft && status === "DRAFT") continue;
+
+        const statusLabel =
+          status === "DRAFT" ? "RASCUNHO" :
+            status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
+        const templates = allTemplates.filter((template) => template.objectiveId === objective.id);
+        for (const template of templates) {
+          const periodValues = periodCols.map((period) =>
+            allResults.find((result) =>
+              result.goalTemplateId === template.id && result.period === period
+            )?.resultValue || ""
+          );
+          worksheet.addRow([
+            directive.name,
+            objective.name,
+            statusLabel,
+            template.metaNo || "",
+            template.orderNum,
+            template.metaDescription,
+            template.actions,
+            template.monitoringIndicator,
+            template.baselineIndicator,
+            template.planTarget,
+            template.unitOfMeasure,
+            ...periodValues,
+            statusRecord?.notes || "",
+          ]);
+          exportedRows++;
+        }
+      }
+    }
+    styleExportWorksheet(worksheet, [
+      28, 32, 16, 14, 10, 52, 52, 40, 24, 24, 18,
+      ...periodCols.map(() => 24), 52,
+    ]);
+
+    await storage.createAuditLog({
+      accountId,
+      year: reportYear,
+      action: "EXPORT_ADMIN_GOALS",
+      details: JSON.stringify({
+        count: exportedRows,
+        includeDraft,
+        mode,
+        period: mode === "period" ? periodFilter : undefined,
+        format: "xlsx",
+      }),
+    });
+
+    return sendExcelWorkbook(
+      res,
+      workbook,
+      `relatorios_gestao_${reportYear}_admin.xlsx`
+    );
   });
 
   app.get("/api/admin/export/pdf", async (req, res) => {
