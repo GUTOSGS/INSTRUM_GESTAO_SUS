@@ -14,3 +14,17 @@ mtime_ms = 1790789657149
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:bf75dddb-c360-4724-8cab-f8b2a7eb8b8d/49742567-3cb9-47df-8d13-5adb7a49d816/6596cbb2-de81-4c4a-97d9-3a24033dc55f"
 storage_version_token = "1790789790013726"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "RvmD9OVqt9-7F8WPCFM4A"
+uri = "file://reports/relatorio_observacoes_por_objetivo_2026_2027_dados_publicados.xlsx"
+type = "table"
+title = "Observações por objetivo — 2026 e 2027"
+description = "Relatório da base publicada com os textos integrais das 8 observações encontradas e conferência dos 30 objetivos de 2026 e 2027."
+logical_id = "c346d907-4546-44a2-9b65-5507a1c065fe"
+content_hash = "sha256:8ae006655922ae71420ef4d7cc3197beec1feea63e956ab7acb4787df4e06fd7"
+size = 13385
+mtime_ms = 1790803923809
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:bf75dddb-c360-4724-8cab-f8b2a7eb8b8d/c346d907-4546-44a2-9b65-5507a1c065fe/34a10f34-ee5b-4817-9daf-dd7a6e4641c8"
+storage_version_token = "1790803932914813"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
