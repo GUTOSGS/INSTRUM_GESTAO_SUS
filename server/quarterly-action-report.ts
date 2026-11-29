@@ -77,6 +77,10 @@ function addActionRow(
   ]);
 }
 
+function formatYearList(years: number[]) {
+  return years.length === 1 ? String(years[0]) : `${years.slice(0, -1).join(", ")} E ${years[years.length - 1]}`;
+}
+
 export function buildQuarterlyActionReportWorkbook(
   rows: QuarterlyActionReportRows,
   generatedAt = new Date()
@@ -85,7 +89,8 @@ export function buildQuarterlyActionReportWorkbook(
   workbook.creator = "SEMUS Varginha";
   workbook.created = generatedAt;
   const summary = workbook.addWorksheet("Resumo");
-  summary.addRow(["RELATÓRIO INTEGRAL DE AÇÕES E RESULTADOS Q1/Q2 — 2026 E 2027"]);
+  const years = Array.from(new Set(rows.map(({ template }) => template.year))).sort((a, b) => a - b);
+  summary.addRow([`RELATÓRIO INTEGRAL DE AÇÕES E RESULTADOS Q1/Q2 — ${years.length ? formatYearList(years) : "sem dados"}`]);
   summary.addRow(["Gerado em", generatedAt]);
   summary.addRow(["Origem", "Registros da base consultada no momento da geração"]);
   summary.addRow(["Critério", "Todas as ações atuais; além das linhas arquivadas com resultado preenchido em Q1 ou Q2. Nenhuma ação é excluída por status de rascunho."]);
@@ -98,7 +103,7 @@ export function buildQuarterlyActionReportWorkbook(
   filledSheet.addRow(headers);
   allCurrentSheet.addRow(headers);
 
-  for (const year of [2026, 2027]) {
+  for (const year of years) {
     const yearRows = rows.filter(({ template }) => template.year === year);
     const current = yearRows.filter(({ template }) => template.orderNum >= 0);
     const archived = yearRows.filter(({ template }) => template.orderNum < 0);

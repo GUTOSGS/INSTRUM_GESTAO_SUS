@@ -26,6 +26,7 @@ import {
   Info,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { usePasYears } from "@/lib/pas-years";
 
 interface AdminSummary {
   year: number;
@@ -41,6 +42,7 @@ interface AdminSummary {
 }
 
 export default function AdminExportPanel({ year }: { year: number }) {
+  const { data: pasYears } = usePasYears();
   const [includeDraft, setIncludeDraft] = useState(false);
   const [mode, setMode] = useState<string>("full");
   const [period, setPeriod] = useState<string>("Q1");
@@ -95,9 +97,9 @@ export default function AdminExportPanel({ year }: { year: number }) {
   return (
     <div className="space-y-4 sm:space-y-6">
       <Card className="p-4 sm:p-6" data-testid="card-quarterly-action-report">
-        <h3 className="font-semibold">Relatório integral de ações — Q1 e Q2 (2026 e 2027)</h3>
+        <h3 className="font-semibold">Relatório integral de ações — Q1 e Q2 (todas as PAS cadastradas)</h3>
         <p className="mt-2 text-sm text-muted-foreground">
-          Inclui todas as ações atuais dos dois anos, mesmo sem preenchimento, e todas as versões arquivadas
+          Inclui todas as ações atuais de cada PAS cadastrada, mesmo sem preenchimento, e todas as versões arquivadas
           que tenham resultado em Q1 ou Q2. A planilha separa os preenchimentos do inventário de ações
           atuais e mostra a contagem por ano. Não aplica filtros de rascunho ou período.
         </p>
@@ -284,8 +286,9 @@ export default function AdminExportPanel({ year }: { year: number }) {
               <SelectContent>
                 <SelectItem value="all">Todos os ciclos</SelectItem>
                 <SelectItem value="2025">Ciclo 2021–2025</SelectItem>
-                <SelectItem value="2026">PAS 2026</SelectItem>
-                <SelectItem value="2027">PAS 2027</SelectItem>
+                {(pasYears ?? []).map((item) => (
+                  <SelectItem key={item.year} value={String(item.year)}>PAS {item.year}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

@@ -13,6 +13,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound } from "lucide-react";
+import { pasYearFromPath } from "@/lib/pas-years";
 
 export function Header() {
   const { user, logout, isAdmin, mustChangePassword } = useAuth();
@@ -20,7 +21,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [, navigate] = useLocation();
-  const pasYear = window.location.pathname.startsWith("/pas-2026") ? 2026 : window.location.pathname.startsWith("/pas-2027") ? 2027 : null;
+  const pasYear = pasYearFromPath(window.location.pathname);
 
   const handleLogout = async () => {
     setMenuOpen(false);

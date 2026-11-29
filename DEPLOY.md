@@ -41,6 +41,14 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 - No primeiro acesso o app **obriga** a trocar a senha antes de gravar qualquer dado.
 - O administrador pode resetar a senha de alguém na aba **Usuários**; a pessoa troca de novo no próximo acesso.
 
+## Abrir a PAS de um ano novo
+
+Não é preciso mexer no código. Entre como administrador, vá na aba **Documentos** e use o quadro **Anos da PAS**:
+
+1. Em **Cadastrar novo ano**, informe o ano e escolha de qual PAS copiar (normalmente a do ano anterior).
+2. O app copia diretrizes, objetivos, metas e permissões dos gestores, sem os resultados.
+3. Cole o link do documento da PAS do ano e clique em **Tornar foco atual** quando o preenchimento começar.
+
 ## Para quem for mexer no código
 
 | Comando | O que faz |

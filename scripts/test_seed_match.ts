@@ -135,7 +135,7 @@ let template = {
   id: 3, objectiveId: 2, year, orderNum: 1, metaNo: originalCode,
   metaDescription: "Meta substituída", actions: "Ação", monitoringIndicator: "Indicador",
   baselineIndicator: "0", planTarget: "1", unitOfMeasure: "unidade", sector: null,
-  baselineValue: null, baselineYear: null, baselineUnit: null, annualTarget2026: null,
+  baselineValue: null, baselineYear: null, baselineUnit: null, annualTargets: {}, annualTarget2026: null,
   annualTarget2027: null, archivedAt: null, archivedReason: null,
 } satisfies GoalTemplate;
 const result = {

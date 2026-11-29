@@ -15,6 +15,7 @@ import {
   Target,
 } from "lucide-react";
 import type { GoalTemplate, GoalResult } from "@shared/schema";
+import { pasYearFromPath } from "@/lib/pas-years";
 
 interface DirectiveTree {
   id: number;
@@ -51,7 +52,7 @@ export default function ConferenciaPage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
-  const pasYear = window.location.pathname.startsWith("/pas-2026/") ? 2026 : window.location.pathname.startsWith("/pas-2027/") ? 2027 : null;
+  const pasYear = pasYearFromPath(window.location.pathname);
   const isPas = pasYear !== null;
   const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
   const objectivePath = isPas ? `/pas-${pasYear}/objective/${objectiveId}` : `/objective/${objectiveId}`;

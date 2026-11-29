@@ -46,7 +46,7 @@ Esta área reúne o acompanhamento e a consolidação do ciclo anterior. Nela, o
 
 ### Ciclo 2026–2029 — foco atual
 
-O foco atual da SEMUS é o Plano de Saúde 2026–2029 e suas Programações Anuais de Saúde. As abas **PAS 2026** e **PAS 2027** reúnem as metas de cada ano para acompanhamento pelas chefias responsáveis.
+O foco atual da SEMUS é o Plano de Saúde 2026–2029 e suas Programações Anuais de Saúde. Cada aba **PAS** (uma por ano cadastrado) reúne as metas daquele ano para acompanhamento pelas chefias responsáveis.
 
 Cada chefia deve registrar o resultado apurado para as metas sob sua responsabilidade nos períodos:
 

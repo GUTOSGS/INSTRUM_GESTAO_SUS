@@ -1,8 +1,8 @@
 import { db, withDatabaseAdvisoryLock } from "./db";
-import { directives, objectives, accounts, permissions, goalTemplates, goalResults, auditLog } from "@shared/schema";
+import { directives, objectives, accounts, permissions, goalTemplates, goalResults, auditLog, pasYears, documentLinks, planCycleFor } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { eq, and, inArray } from "drizzle-orm";
-import { readFileSync, existsSync } from "fs";
+import { eq, and, inArray, sql } from "drizzle-orm";
+import { readFileSync, existsSync, readdirSync } from "fs";
 import path from "path";
 
 const TAXONOMY = [
@@ -255,8 +255,7 @@ async function runSeed() {
 
     await migratePasswordsToUsernames();
     await seedGoalTemplates();
-    await seedPas(2026);
-    await seedPas(2027);
+    await seedAllPasYears();
     return;
   }
 
@@ -315,8 +314,64 @@ async function runSeed() {
 
   await migratePasswordsToUsernames();
   await seedGoalTemplates();
-  await seedPas(2026);
-  await seedPas(2027);
+  await seedAllPasYears();
+}
+
+/** Anos que têm arquivo data/pas_<ano>.json (a PAS original de cada ano). */
+export function listPasDataYears(dataDir = path.resolve("data")) {
+  if (!existsSync(dataDir)) return [];
+  return readdirSync(dataDir)
+    .map((name) => /^pas_(\d{4})\.json$/.exec(name)?.[1])
+    .filter((year): year is string => Boolean(year))
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+/** Lê as metas anuais de uma linha do JSON: target2026, target2027, ... */
+export function annualTargetsFromRow(row: Record<string, unknown>) {
+  const targets: Record<string, string> = {};
+  for (const [key, value] of Object.entries(row)) {
+    const year = /^target(\d{4})$/.exec(key)?.[1];
+    if (year && typeof value === "string" && value.trim()) targets[year] = value.trim();
+  }
+  return targets;
+}
+
+async function seedAllPasYears() {
+  const years = listPasDataYears();
+  for (const year of years) await seedPas(year);
+  await ensurePasYearRegistry(years);
+}
+
+/**
+ * Garante que cada PAS carregada de arquivo esteja no cadastro de anos, sem
+ * mexer nos anos que o administrador criou pelo app. Também traz para o
+ * cadastro o link antigo "PAS 2026" e as metas anuais das colunas antigas.
+ */
+async function ensurePasYearRegistry(dataYears: number[]) {
+  const [links] = await db.select().from(documentLinks).limit(1);
+  for (const year of dataYears) {
+    await db.insert(pasYears)
+      .values({ year, planCycle: planCycleFor(year), documentUrl: year === 2026 ? links?.pas2026Url || "" : "" })
+      .onConflictDoNothing();
+  }
+  const registered = await db.select().from(pasYears);
+  if (registered.length > 0 && !registered.some((row) => row.isCurrent === 1)) {
+    const thisYear = new Date().getFullYear();
+    const current = registered.find((row) => row.year === thisYear)
+      ?? registered.filter((row) => row.year <= thisYear).sort((a, b) => b.year - a.year)[0]
+      ?? registered.sort((a, b) => a.year - b.year)[0];
+    await db.update(pasYears).set({ isCurrent: 1 }).where(eq(pasYears.year, current.year));
+  }
+  await db.execute(sql`
+    update goal_templates
+    set annual_targets = jsonb_strip_nulls(jsonb_build_object(
+      '2026', nullif(btrim(annual_target_2026), ''),
+      '2027', nullif(btrim(annual_target_2027), '')
+    ))
+    where annual_targets = '{}'::jsonb
+      and (coalesce(btrim(annual_target_2026), '') <> '' or coalesce(btrim(annual_target_2027), '') <> '')
+  `);
 }
 
 async function migratePasswordsToUsernames() {
@@ -411,13 +466,13 @@ async function seedGoalTemplates() {
   console.log(`Seed goals: inserted ${insertedCount} goal templates.`);
 }
 
-export async function seedPas(year: 2026 | 2027) {
+export async function seedPas(year: number) {
   return withDatabaseAdvisoryLock(`seed-pas-${year}`, () =>
     synchronizePas(year)
   );
 }
 
-async function synchronizePas(year: 2026 | 2027) {
+async function synchronizePas(year: number) {
   const cycle = `PAS_${year}`;
   const pasPath = path.resolve(`data/pas_${year}.json`);
   if (!existsSync(pasPath)) {
@@ -441,8 +496,9 @@ async function synchronizePas(year: 2026 | 2027) {
       baselineUnit: string;
       planTarget: string;
       targetUnit: string;
-      target2026: string;
-      target2027: string;
+      target2026?: string;
+      target2027?: string;
+      [key: `target${number}`]: string | undefined;
     }>;
   }>;
 
@@ -717,6 +773,7 @@ async function synchronizePas(year: 2026 | 2027) {
         baselineValue: row.baselineValue || null,
         baselineYear: row.baselineYear || null,
         baselineUnit: row.baselineUnit || null,
+        annualTargets: annualTargetsFromRow(row),
         annualTarget2026: row.target2026 || null,
         annualTarget2027: row.target2027 || null,
         archivedAt: null,
