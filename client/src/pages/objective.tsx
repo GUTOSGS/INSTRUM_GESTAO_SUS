@@ -45,6 +45,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { GoalTemplate, GoalResult } from "@shared/schema";
+import { GOAL_FOLLOW_UP_FIELDS, GOAL_FOLLOW_UP_FIELD_NAMES, followUpKey } from "@shared/schema";
+import { GoalFollowUp } from "@/components/goal-follow-up";
 
 interface DirectiveTree {
   id: number;
@@ -196,6 +198,10 @@ export default function ObjectivePage() {
             (r) => r.goalTemplateId === tmpl.id && r.period === p
           );
           map[key][p] = existing?.resultValue || "";
+          for (const field of GOAL_FOLLOW_UP_FIELD_NAMES) {
+            const column = GOAL_FOLLOW_UP_FIELDS[field].column;
+            map[key][followUpKey(p, field)] = existing?.[column] || "";
+          }
         }
       }
       setGoalFormData(map);
@@ -495,6 +501,16 @@ export default function ObjectivePage() {
             </div>
           ))}
         </div>
+        <div className="mt-3 border-t pt-2">
+          <GoalFollowUp
+            templateId={tmpl.id}
+            periods={visiblePeriods}
+            values={vals}
+            disabled={!canEdit}
+            onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
+            onBlur={() => flushNow()}
+          />
+        </div>
       </Card>
     );
   };
@@ -528,7 +544,7 @@ export default function ObjectivePage() {
               return (
                 <TooltipProvider key={tmpl.id}>
                   <tr
-                    className="border-b hover:bg-muted/30 transition-colors"
+                    className="hover:bg-muted/30 transition-colors"
                     data-testid={`row-goal-${tmpl.id}`}
                   >
                     <td className="px-3 py-2 align-top">
@@ -607,6 +623,18 @@ export default function ObjectivePage() {
                         />
                       </td>
                     ))}
+                  </tr>
+                  <tr className="border-b" data-testid={`row-follow-up-${tmpl.id}`}>
+                    <td colSpan={5 + visiblePeriods.length} className="px-3 pb-2 pt-0">
+                      <GoalFollowUp
+                        templateId={tmpl.id}
+                        periods={visiblePeriods}
+                        values={vals}
+                        disabled={!canEdit}
+                        onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
+                        onBlur={() => flushNow()}
+                      />
+                    </td>
                   </tr>
                 </TooltipProvider>
               );

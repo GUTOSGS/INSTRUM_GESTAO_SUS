@@ -189,6 +189,7 @@ const routeStorage = {
   async getObjectiveStatus() { return undefined; },
   async getGoalTemplatesByObjective() { return []; },
   async upsertGoalResult() { upsertCalls++; storedResult = "alterado"; return result; },
+  async upsertGoalResultFields() { upsertCalls++; storedResult = "alterado"; return result; },
   async upsertObjectiveStatus() { throw new Error("must not update status"); },
   async createAuditLog() { throw new Error("must not create audit log"); },
 };

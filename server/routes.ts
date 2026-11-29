@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { goalResultUpdateSchema, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
+import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import session from "express-session";
@@ -23,8 +23,46 @@ export function hasInactiveGoalUpdate(
 type GoalUpdateRouteStorage = Pick<
   typeof storage,
   "getObjectiveStatus" | "getGoalTemplatesByObjective" | "upsertGoalResult" |
-  "upsertObjectiveStatus" | "createAuditLog"
+  "upsertGoalResultFields" | "upsertObjectiveStatus" | "createAuditLog"
 >;
+
+type GoalResultStorage = Pick<typeof storage, "upsertGoalResult" | "upsertGoalResultFields">;
+type ResultUpdates = Array<{ goalTemplateId: number; results: Record<string, string> }>;
+
+/**
+ * Grava resultados e campos de acompanhamento (justificativa, ações
+ * realizadas, pendências, próximas etapas, evidências). Chaves "Q1" gravam o
+ * resultado; chaves "Q1.justificativa" gravam o campo daquele período.
+ */
+export async function applyGoalResultUpdates(
+  goalStorage: GoalResultStorage,
+  updates: ResultUpdates,
+  year: number,
+  accountId: number
+): Promise<GoalResult[]> {
+  const saved: GoalResult[] = [];
+  for (const update of updates) {
+    const patches = new Map<string, Parameters<GoalResultStorage["upsertGoalResultFields"]>[3]>();
+    for (const [key, value] of Object.entries(update.results)) {
+      const parsed = parseResultKey(key);
+      if (!parsed) continue;
+      const patch = patches.get(parsed.period) ?? {};
+      if (parsed.field) patch[GOAL_FOLLOW_UP_FIELDS[parsed.field].column] = value;
+      else patch.resultValue = value;
+      patches.set(parsed.period, patch);
+    }
+    for (const [period, patch] of Array.from(patches.entries())) {
+      const typedPeriod = period as "Q1" | "Q2" | "Q3" | "RAG";
+      const keys = Object.keys(patch);
+      saved.push(
+        keys.length === 1 && keys[0] === "resultValue"
+          ? await goalStorage.upsertGoalResult(update.goalTemplateId, year, typedPeriod, patch.resultValue ?? "", accountId)
+          : await goalStorage.upsertGoalResultFields(update.goalTemplateId, year, typedPeriod, patch, accountId)
+      );
+    }
+  }
+  return saved;
+}
 
 export function createPasGoalUpdateHandler(
   year: 2026 | 2027,
@@ -58,14 +96,7 @@ export function createPasGoalUpdateHandler(
     if (hasInactiveGoalUpdate(parsed.data.updates, activeTemplateIds)) {
       return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
     }
-    for (const update of parsed.data.updates) {
-      for (const [period, value] of Object.entries(update.results)) {
-        await dependencies.storage.upsertGoalResult(
-          update.goalTemplateId, year,
-          period as "Q1" | "Q2" | "Q3" | "RAG", value, accountId
-        );
-      }
-    }
+    await applyGoalResultUpdates(dependencies.storage, parsed.data.updates, year, accountId);
     if (parsed.data.notes !== undefined) {
       await dependencies.storage.upsertObjectiveStatus(objectiveId, year, {
         notes: parsed.data.notes ?? null,
@@ -622,19 +653,9 @@ export async function registerRoutes(
       return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
     }
 
-    const savedResults: GoalResult[] = [];
-    for (const update of parsed.data.updates) {
-      for (const [period, value] of Object.entries(update.results)) {
-        const result = await storage.upsertGoalResult(
-          update.goalTemplateId,
-          REPORT_YEAR,
-          period as "Q1" | "Q2" | "Q3" | "RAG",
-          value,
-          req.session.accountId
-        );
-        savedResults.push(result);
-      }
-    }
+    const savedResults = await applyGoalResultUpdates(
+      storage, parsed.data.updates, REPORT_YEAR, req.session.accountId
+    );
 
     if (parsed.data.notes !== undefined) {
       await storage.upsertObjectiveStatus(objectiveId, REPORT_YEAR, {

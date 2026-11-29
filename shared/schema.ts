@@ -126,6 +126,11 @@ export const goalResults = pgTable(
     year: integer("year").notNull().default(2025),
     period: periodEnum("period").notNull(),
     resultValue: text("result_value").notNull().default(""),
+    justification: text("justification").notNull().default(""),
+    actionsDone: text("actions_done").notNull().default(""),
+    pendingIssues: text("pending_issues").notNull().default(""),
+    nextSteps: text("next_steps").notNull().default(""),
+    evidence: text("evidence").notNull().default(""),
     updatedByAccountId: integer("updated_by_account_id").references(() => accounts.id),
     updatedAt: timestamp("updated_at"),
   },
@@ -177,10 +182,62 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+export const RESULT_PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
+export type ResultPeriod = typeof RESULT_PERIODS[number];
+
+/**
+ * Campos de acompanhamento de cada meta, por período. No formulário e na API
+ * eles viajam junto com o resultado, com a chave "<período>.<campo>"
+ * (por exemplo "Q1.justificativa"). O resultado continua com a chave "Q1".
+ */
+export const GOAL_FOLLOW_UP_FIELDS = {
+  justificativa: { column: "justification", label: "Justificativa", maxLength: 2000 },
+  acoesRealizadas: { column: "actionsDone", label: "Ações realizadas", maxLength: 4000 },
+  pendencias: { column: "pendingIssues", label: "Pendências", maxLength: 4000 },
+  proximasEtapas: { column: "nextSteps", label: "Próximas etapas", maxLength: 4000 },
+  evidencias: { column: "evidence", label: "Evidências / links", maxLength: 4000 },
+} as const;
+export type GoalFollowUpField = keyof typeof GOAL_FOLLOW_UP_FIELDS;
+export type GoalFollowUpColumn = typeof GOAL_FOLLOW_UP_FIELDS[GoalFollowUpField]["column"];
+export const GOAL_FOLLOW_UP_FIELD_NAMES = Object.keys(GOAL_FOLLOW_UP_FIELDS) as GoalFollowUpField[];
+
+const RESULT_KEY_PATTERN = new RegExp(
+  `^(${RESULT_PERIODS.join("|")})(\\.(${GOAL_FOLLOW_UP_FIELD_NAMES.join("|")}))?$`
+);
+
+export function parseResultKey(key: string):
+  | { period: ResultPeriod; field: null }
+  | { period: ResultPeriod; field: GoalFollowUpField }
+  | null {
+  const match = RESULT_KEY_PATTERN.exec(key);
+  if (!match) return null;
+  const period = match[1] as ResultPeriod;
+  const field = (match[3] as GoalFollowUpField | undefined) ?? null;
+  return field ? { period, field } : { period, field: null };
+}
+
+export function followUpKey(period: ResultPeriod, field: GoalFollowUpField) {
+  return `${period}.${field}`;
+}
+
 export const goalResultUpdateSchema = z.object({
   updates: z.array(z.object({
     goalTemplateId: z.number(),
-    results: z.record(z.enum(["Q1", "Q2", "Q3", "RAG"]), z.string()),
+    results: z.record(
+      z.string().regex(RESULT_KEY_PATTERN, "Campo de resultado inválido."),
+      z.string().max(4000, "Texto muito longo.")
+    ).superRefine((results, ctx) => {
+      for (const [key, value] of Object.entries(results)) {
+        const parsed = parseResultKey(key);
+        if (parsed?.field && value.length > GOAL_FOLLOW_UP_FIELDS[parsed.field].maxLength) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: `${GOAL_FOLLOW_UP_FIELDS[parsed.field].label}: no máximo ${GOAL_FOLLOW_UP_FIELDS[parsed.field].maxLength} caracteres.`,
+          });
+        }
+      }
+    }),
   })),
   notes: z.string().max(MAX_OBJECTIVE_NOTES_LENGTH, "As observações devem ter no máximo 10.000 caracteres.").nullable().optional(),
 });

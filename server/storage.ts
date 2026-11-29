@@ -25,6 +25,11 @@ import {
   type ObjectiveStatus,
 } from "@shared/schema";
 
+export type GoalResultFieldPatch = Partial<Pick<
+  GoalResult,
+  "resultValue" | "justification" | "actionsDone" | "pendingIssues" | "nextSteps" | "evidence"
+>>;
+
 export interface IStorage {
   getDirectivesWithObjectives(cycle?: string): Promise<
     (Directive & { objectives: Objective[] })[]
@@ -65,6 +70,13 @@ export interface IStorage {
     year: number,
     period: "Q1" | "Q2" | "Q3" | "RAG",
     resultValue: string,
+    accountId: number
+  ): Promise<GoalResult>;
+  upsertGoalResultFields(
+    goalTemplateId: number,
+    year: number,
+    period: "Q1" | "Q2" | "Q3" | "RAG",
+    fields: GoalResultFieldPatch,
     accountId: number
   ): Promise<GoalResult>;
   getObjectiveStatus(objectiveId: number, year: number): Promise<ObjectiveStatus | undefined>;
@@ -310,6 +322,16 @@ export class DatabaseStorage implements IStorage {
     resultValue: string,
     accountId: number
   ) {
+    return this.upsertGoalResultFields(goalTemplateId, year, period, { resultValue }, accountId);
+  }
+
+  async upsertGoalResultFields(
+    goalTemplateId: number,
+    year: number,
+    period: "Q1" | "Q2" | "Q3" | "RAG",
+    fields: GoalResultFieldPatch,
+    accountId: number
+  ) {
     const existing = await db
       .select()
       .from(goalResults)
@@ -325,7 +347,7 @@ export class DatabaseStorage implements IStorage {
       const [updated] = await db
         .update(goalResults)
         .set({
-          resultValue,
+          ...fields,
           updatedByAccountId: accountId,
           updatedAt: new Date(),
         })
@@ -340,13 +362,15 @@ export class DatabaseStorage implements IStorage {
         goalTemplateId,
         year,
         period,
-        resultValue,
+        resultValue: "",
+        ...fields,
         updatedByAccountId: accountId,
         updatedAt: new Date(),
       })
       .returning();
     return created;
   }
+
   async getObjectiveStatus(objectiveId: number, year: number) {
     const [status] = await db
       .select()
