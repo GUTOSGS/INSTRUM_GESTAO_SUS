@@ -56,7 +56,7 @@ Não é preciso mexer no código. Entre como administrador, vá na aba **Documen
 | `npm ci` | Instala as dependências |
 | `npm run dev` | Roda em modo de desenvolvimento (precisa de `DATABASE_URL`) |
 | `npm run build` | Gera a versão de produção em `dist/` |
-| `npm run deploy:db` | Aplica no banco as mudanças de tabela (rodado pelo Render a cada publicação) |
+| `npm run deploy:db` | Atualiza as tabelas do banco sem perguntas (rodado pelo Render a cada publicação). Ao criar coluna ou tabela nova, acrescente o comando em `script/migrate-db.ts` |
 | `npm start` | Roda a versão de produção (precisa de `DATABASE_URL` e `SESSION_SECRET` com 32+ caracteres) |
 | `npm run check` | Verificação de tipos e testes |
 
