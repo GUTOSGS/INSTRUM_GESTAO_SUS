@@ -5,17 +5,20 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx server/index.ts",
-    "build": "npm run check:build && tsx script/build.ts",
+    "build": "tsc && tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
-    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:seed:integration:if-available",
-    "check:build": "tsc && npm run test:pas && npm run test:seed",
+    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:seed:integration:if-available",
+    "check:build": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
     "test:seed:timeout": "SEED_TEST_TIMEOUT_SCENARIO=1 tsx scripts/test_seed_concurrency.ts",
     "test:seed:integration:if-available": "if [ -n \"$DATABASE_URL\" ]; then npm run test:seed:integration && npm run test:seed:timeout; else echo 'SKIP seed integration tests: DATABASE_URL is not available'; fi",
     "db:seed-schemas:legacy": "tsx scripts/cleanup_legacy_seed_schemas.ts",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "build:checked": "npm run check:build && tsx script/build.ts",
+    "test:follow-up": "tsx scripts/test_goal_follow_up.ts",
+    "deploy:db": "drizzle-kit push"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -89,9 +92,6 @@
     "zod-validation-error": "^3.4.0"
   },
   "devDependencies": {
-    "@replit/vite-plugin-cartographer": "^0.4.4",
-    "@replit/vite-plugin-dev-banner": "^0.1.1",
-    "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.1.18",
     "@types/connect-pg-simple": "^7.0.3",
@@ -131,5 +131,8 @@
   },
   "optionalDependencies": {
     "bufferutil": "^4.0.8"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
+import { Fragment, useMemo, useState, useEffect } from "react";
+import { FollowUpSummary } from "@/components/goal-follow-up";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { getQueryFn } from "@/lib/queryClient";
@@ -180,6 +181,15 @@ export default function ConferenciaPage() {
             );
           })}
         </div>
+        <div className="mt-2 space-y-2">
+          {PERIODS.map((p) => (
+            <FollowUpSummary
+              key={p}
+              period={p}
+              result={goalsData.results?.find((gr) => gr.goalTemplateId === tmpl.id && gr.period === p)}
+            />
+          ))}
+        </div>
       </Card>
     );
   });
@@ -353,8 +363,8 @@ export default function ConferenciaPage() {
                 };
 
                 return (
+                  <Fragment key={tmpl.id}>
                   <tr
-                    key={tmpl.id}
                     className="border-b hover:bg-muted/30"
                     data-testid={`row-conf-${tmpl.id}`}
                   >
@@ -394,6 +404,22 @@ export default function ConferenciaPage() {
                       );
                     })}
                   </tr>
+                  {PERIODS.some((p) => goalsData.results?.some((gr) => gr.goalTemplateId === tmpl.id && gr.period === p && (gr.justification || gr.actionsDone || gr.pendingIssues || gr.nextSteps || gr.evidence))) && (
+                    <tr className="border-b" data-testid={`row-conf-follow-up-${tmpl.id}`}>
+                      <td colSpan={5 + PERIODS.length} className="px-3 pb-3 pt-0">
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-md bg-muted/30 p-2">
+                          {PERIODS.map((p) => (
+                            <FollowUpSummary
+                              key={p}
+                              period={p}
+                              result={goalsData.results?.find((gr) => gr.goalTemplateId === tmpl.id && gr.period === p)}
+                            />
+                          ))}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>

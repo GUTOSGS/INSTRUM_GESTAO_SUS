@@ -1,0 +1,19 @@
+# Publicação gratuita no Render (https://render.com).
+# O banco de dados fica no Neon (https://neon.tech), também gratuito.
+# Passo a passo em DEPLOY.md.
+services:
+  - type: web
+    name: semus-prestacao-contas
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build && npm run deploy:db
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

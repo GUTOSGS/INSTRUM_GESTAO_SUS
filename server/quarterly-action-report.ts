@@ -32,6 +32,16 @@ const headers = [
   "Meta do plano", "Unidade", "Resultado Q1", "Atualização Q1",
   "ID resultado Q1", "Resultado Q2", "Atualização Q2", "ID resultado Q2",
   "Data do arquivamento", "Motivo do arquivamento",
+  "Justificativa Q1", "Ações realizadas Q1", "Pendências Q1", "Próximas etapas Q1", "Evidências Q1",
+  "Justificativa Q2", "Ações realizadas Q2", "Pendências Q2", "Próximas etapas Q2", "Evidências Q2",
+];
+
+const followUp = (result: QuarterlyActionReportRows[number]["q1"]) => [
+  result?.justification || "",
+  result?.actionsDone || "",
+  result?.pendingIssues || "",
+  result?.nextSteps || "",
+  result?.evidence || "",
 ];
 
 function addActionRow(
@@ -62,6 +72,8 @@ function addActionRow(
     q2?.id || "",
     asDate(template.archivedAt),
     template.archivedReason || "",
+    ...followUp(q1),
+    ...followUp(q2),
   ]);
 }
 
@@ -121,6 +133,7 @@ export function buildQuarterlyActionReportWorkbook(
   const widths = [
     10, 17, 25, 13, 35, 19, 36, 19, 14, 55, 55, 45,
     25, 25, 18, 32, 22, 18, 32, 22, 18, 22, 55,
+    55, 45, 45, 45, 40, 55, 45, 45, 45, 40,
   ];
   for (const sheet of [filledSheet, allCurrentSheet]) {
     styleSheet(sheet, widths);

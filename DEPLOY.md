@@ -1,0 +1,55 @@
+# Publicar o app de graça (Render + Neon)
+
+Este app fica em dois serviços gratuitos:
+
+| Serviço | O que guarda |
+| --- | --- |
+| [Neon](https://neon.tech) | O banco de dados (metas, resultados, justificativas, usuários) |
+| [Render](https://render.com) | O site que os gestores acessam |
+
+No plano gratuito do Render o site "dorme" depois de um tempo sem uso. O primeiro acesso depois disso demora cerca de um minuto; os seguintes são normais.
+
+## 1. Criar o banco no Neon
+
+1. Entre em https://neon.tech com a conta Google ou GitHub.
+2. Crie um projeto (região mais próxima: `AWS São Paulo`, se aparecer).
+3. Copie a **connection string** (começa com `postgresql://` e termina com `sslmode=require`). Ela é a senha do banco: não mande por e-mail nem por chat.
+
+## 2. Trazer os dados que já estão no Replit
+
+Os resultados já preenchidos no Replit ficam no banco de lá. Para não perder nada:
+
+1. No Replit, abra o projeto, vá em **Database** (ou **Secrets**) e copie o valor de `DATABASE_URL`.
+2. No Neon, use a opção de importar dados de outro Postgres (em *Import data*), colando a URL do Replit como origem.
+3. Se essa opção não aparecer, peça ajuda no projeto: a cópia pode ser feita com `pg_dump`, sem colar senhas no chat.
+
+Se preferir começar do zero, pule este passo: o app cria as tabelas e carrega as metas sozinho no primeiro acesso.
+
+## 3. Publicar no Render
+
+1. Entre em https://render.com com a conta do GitHub.
+2. Clique em **New → Blueprint** e escolha o repositório `INSTRUM_GESTAO_SUS`.
+3. O Render lê o arquivo `render.yaml` e pede o valor de `DATABASE_URL`: cole a connection string do Neon.
+4. A variável `SESSION_SECRET` é criada sozinha. Não apague.
+5. Clique em **Apply**. Em alguns minutos o Render mostra o endereço do site (algo como `https://semus-prestacao-contas.onrender.com`).
+
+A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova versão sozinho.
+
+## Primeiro acesso dos usuários
+
+- A senha inicial de cada usuário é o próprio nome de usuário (por exemplo, `semus_ab13`).
+- No primeiro acesso o app **obriga** a trocar a senha antes de gravar qualquer dado.
+- O administrador pode resetar a senha de alguém na aba **Usuários**; a pessoa troca de novo no próximo acesso.
+
+## Para quem for mexer no código
+
+| Comando | O que faz |
+| --- | --- |
+| `npm ci` | Instala as dependências |
+| `npm run dev` | Roda em modo de desenvolvimento (precisa de `DATABASE_URL`) |
+| `npm run build` | Gera a versão de produção em `dist/` |
+| `npm run deploy:db` | Aplica no banco as mudanças de tabela (rodado pelo Render a cada publicação) |
+| `npm start` | Roda a versão de produção (precisa de `DATABASE_URL` e `SESSION_SECRET` com 32+ caracteres) |
+| `npm run check` | Verificação de tipos e testes |
+
+Os testes `test:pas` dependem de `pymupdf` (Python) e dos PDFs em `attached_assets/`.

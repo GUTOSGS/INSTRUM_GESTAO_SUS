@@ -15,7 +15,7 @@ import {
 import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound } from "lucide-react";
 
 export function Header() {
-  const { user, logout, isAdmin } = useAuth();
+  const { user, logout, isAdmin, mustChangePassword } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -171,8 +171,9 @@ export function Header() {
       </header>
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
       <ChangePasswordModal
-        open={changePasswordOpen}
+        open={changePasswordOpen || (Boolean(user) && mustChangePassword)}
         onOpenChange={setChangePasswordOpen}
+        forced={Boolean(user) && mustChangePassword}
       />
     </>
   );
