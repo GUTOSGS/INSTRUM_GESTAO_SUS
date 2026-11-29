@@ -289,6 +289,18 @@ async function getAuthAccount(req: any) {
   return storage.getAccountById(req.session.accountId);
 }
 
+export function getSessionSecret(env: NodeJS.ProcessEnv = process.env): string {
+  const secret = env.SESSION_SECRET?.trim();
+  if (secret && secret.length >= 32) return secret;
+  if (env.NODE_ENV === "production") {
+    throw new Error(
+      "SESSION_SECRET ausente ou com menos de 32 caracteres. Configure essa variável na hospedagem."
+    );
+  }
+  if (secret) return secret;
+  return `dev-only-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+}
+
 async function requireAuth(req: any): Promise<number | null> {
   return req.session.accountId || null;
 }
@@ -324,7 +336,7 @@ export async function registerRoutes(
         conString: process.env.DATABASE_URL,
         createTableIfMissing: true,
       }),
-      secret: process.env.SESSION_SECRET || "semus-fallback-secret",
+      secret: getSessionSecret(),
       resave: false,
       saveUninitialized: false,
       cookie: {
@@ -336,6 +348,22 @@ export async function registerRoutes(
       proxy: process.env.NODE_ENV === "production",
     })
   );
+
+  // Quem ainda usa a senha inicial (ou teve a senha resetada) precisa trocá-la
+  // antes de gravar qualquer dado. Leitura continua liberada.
+  app.use("/api", async (req, res, next) => {
+    if (req.method === "GET" || req.path.startsWith("/auth/") || !req.session.accountId) {
+      return next();
+    }
+    const account = await storage.getAccountById(req.session.accountId);
+    if (account?.mustChangePassword === 1) {
+      return res.status(428).json({
+        message: "Troque sua senha antes de continuar. Use a opção Trocar senha.",
+        mustChangePassword: true,
+      });
+    }
+    return next();
+  });
 
   app.post("/api/auth/login", async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
