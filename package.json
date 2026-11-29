@@ -19,7 +19,7 @@
     "build:checked": "npm run check:build && tsx script/build.ts",
     "test:follow-up": "tsx scripts/test_goal_follow_up.ts",
     "test:pas-years": "tsx scripts/test_pas_years.ts",
-    "deploy:db": "drizzle-kit push"
+    "deploy:db": "tsx script/migrate-db.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
