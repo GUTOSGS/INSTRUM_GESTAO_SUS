@@ -1,12 +1,13 @@
 # Publicação gratuita no Render (https://render.com).
-# O banco de dados fica no Neon (https://neon.tech), também gratuito.
+# O banco de dados fica no Neon (https://neon.tech), também gratuito, na região us-east-1;
+# por isso o site fica em virginia, perto do banco.
 # Passo a passo em DEPLOY.md.
 services:
   - type: web
     name: semus-prestacao-contas
     runtime: node
     plan: free
-    region: oregon
+    region: virginia
     buildCommand: npm ci && npm run build && npm run deploy:db
     startCommand: npm start
     healthCheckPath: /
