@@ -45,8 +45,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { GoalTemplate, GoalResult } from "@shared/schema";
-import { GOAL_FOLLOW_UP_FIELDS, GOAL_FOLLOW_UP_FIELD_NAMES, followUpKey } from "@shared/schema";
+import { GOAL_FOLLOW_UP_FIELDS, GOAL_FOLLOW_UP_FIELD_NAMES, followUpKey, annualTargetFor } from "@shared/schema";
 import { GoalFollowUp } from "@/components/goal-follow-up";
+import { pasYearFromPath } from "@/lib/pas-years";
 
 interface DirectiveTree {
   id: number;
@@ -136,12 +137,47 @@ function SaveStatusIndicator({ status }: { status: string }) {
   }
 }
 
+/** Anos com meta anual até o ano da PAS aberta (ex.: 2026 e 2027 na PAS 2027). */
+function annualTargetYears(template: GoalTemplate, year: number | null) {
+  if (year === null) return [];
+  const years = new Set<number>([year]);
+  for (const key of Object.keys(template.annualTargets || {})) {
+    const value = Number(key);
+    if (value <= year && value >= year - 3) years.add(value);
+  }
+  if (template.annualTarget2026 && year >= 2026) years.add(2026);
+  if (template.annualTarget2027 && year >= 2027) years.add(2027);
+  return Array.from(years).sort((a, b) => a - b);
+}
+
+function formatAnnualTargets(template: GoalTemplate, year: number | null) {
+  return annualTargetYears(template, year)
+    .map((item) => `${item}: ${annualTargetFor(template, item) || "—"}`)
+    .join(" · ");
+}
+
+function AnnualTargets({ template, year }: { template: GoalTemplate; year: number | null }) {
+  const years = annualTargetYears(template, year);
+  return (
+    <>
+      {years.map((item, index) => (
+        <span key={item}>
+          {index > 0 && " · "}
+          <span className={item === year ? "font-semibold text-primary" : undefined}>
+            {item}: {annualTargetFor(template, item) || "—"}
+          </span>
+        </span>
+      ))}
+    </>
+  );
+}
+
 export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
   const { user, canEdit: userCanEdit } = useAuth();
-  const pasYear = window.location.pathname.startsWith("/pas-2026/") ? 2026 : window.location.pathname.startsWith("/pas-2027/") ? 2027 : null;
+  const pasYear = pasYearFromPath(window.location.pathname);
   const isPas = pasYear !== null;
   const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
   const cycleKey = isPas ? `PAS_${pasYear}` : "RDQA_2025";
@@ -473,9 +509,7 @@ export default function ObjectivePage() {
                 <div>
                   <span className="font-medium text-muted-foreground">Metas anuais: </span>
                   <span>
-                    {pasYear === 2026
-                      ? `2026: ${tmpl.annualTarget2026 || "—"}`
-                      : `2026: ${tmpl.annualTarget2026 || "—"} · 2027: ${tmpl.annualTarget2027 || "—"}`}
+                    {formatAnnualTargets(tmpl, pasYear)}
                   </span>
                 </div>
               )}
@@ -596,9 +630,7 @@ export default function ObjectivePage() {
                       <p>{tmpl.planTarget}</p>
                       {isPas && (
                         <p className="mt-1 text-[10px] text-muted-foreground">
-                          {pasYear === 2026
-                            ? <span className="font-semibold text-primary">2026: {tmpl.annualTarget2026 || "—"}</span>
-                            : <>2026: {tmpl.annualTarget2026 || "—"} · <span className="font-semibold text-primary">2027: {tmpl.annualTarget2027 || "—"}</span></>}
+                          <AnnualTargets template={tmpl} year={pasYear} />
                         </p>
                       )}
                     </td>

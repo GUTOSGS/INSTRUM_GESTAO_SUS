@@ -12,6 +12,12 @@ import {
   goalTemplates,
   goalResults,
   objectiveStatuses,
+  pasYears,
+  pasCycleFor,
+  planCycleFor,
+  type PasYear,
+  type CreatePasYearInput,
+  type UpdatePasYearInput,
   type Directive,
   type Objective,
   type Account,
@@ -89,7 +95,7 @@ export interface IStorage {
   getAllObjectiveStatuses(year: number): Promise<ObjectiveStatus[]>;
   getAllGoalTemplatesForYear(year: number): Promise<GoalTemplate[]>;
   getAllGoalResultsForYear(year: number): Promise<GoalResult[]>;
-  getQuarterlyActionReportRows(): Promise<Array<{
+  getQuarterlyActionReportRows(years?: number[]): Promise<Array<{
     template: GoalTemplate;
     objective: Objective;
     directive: Directive;
@@ -99,8 +105,20 @@ export interface IStorage {
   updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
   getAllAccounts(): Promise<Array<{ id: number; username: string; role: string; mustChangePassword: number }>>;
   resetAccountPassword(accountId: number, passwordHash: string): Promise<void>;
-  getDocumentLinks(): Promise<Pick<DocumentLink, "pmsUrl" | "pas2026Url">>;
+  getDocumentLinks(): Promise<Pick<DocumentLink, "pmsUrl">>;
   upsertDocumentLinks(data: DocumentLinksInput): Promise<DocumentLink>;
+  getPasYears(): Promise<PasYear[]>;
+  getPasYear(year: number): Promise<PasYear | undefined>;
+  createPasYear(input: CreatePasYearInput): Promise<{ pasYear: PasYear; copied: PasYearCopySummary }>;
+  updatePasYear(year: number, input: UpdatePasYearInput): Promise<PasYear | undefined>;
+}
+
+export type PasYearCopySummary = { directives: number; objectives: number; goals: number; permissions: number };
+
+export class PasYearError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -443,7 +461,9 @@ export class DatabaseStorage implements IStorage {
       .where(eq(goalResults.year, year));
   }
 
-  async getQuarterlyActionReportRows() {
+  async getQuarterlyActionReportRows(years?: number[]) {
+    const reportYears = years ?? (await this.getPasYears()).map((pasYear) => pasYear.year);
+    if (reportYears.length === 0) return [];
     const q1 = alias(goalResults, "quarter_q1");
     const q2 = alias(goalResults, "quarter_q2");
     return db.select({
@@ -467,7 +487,7 @@ export class DatabaseStorage implements IStorage {
         eq(q2.period, "Q2")
       ))
       .where(and(
-        inArray(goalTemplates.year, [2026, 2027]),
+        inArray(goalTemplates.year, reportYears),
         or(
           gte(goalTemplates.orderNum, 0),
           and(
@@ -522,8 +542,8 @@ export class DatabaseStorage implements IStorage {
   async getDocumentLinks() {
     const [links] = await db.select().from(documentLinks).limit(1);
     return links
-      ? { pmsUrl: links.pmsUrl, pas2026Url: links.pas2026Url }
-      : { pmsUrl: "", pas2026Url: "" };
+      ? { pmsUrl: links.pmsUrl }
+      : { pmsUrl: "" };
   }
 
   async upsertDocumentLinks(data: DocumentLinksInput) {
@@ -542,6 +562,106 @@ export class DatabaseStorage implements IStorage {
       .values({ ...data, updatedAt: new Date() })
       .returning();
     return created;
+  }
+
+  async getPasYears() {
+    return db.select().from(pasYears).orderBy(asc(pasYears.year));
+  }
+
+  async getPasYear(year: number) {
+    const [row] = await db.select().from(pasYears).where(eq(pasYears.year, year));
+    return row;
+  }
+
+  /**
+   * Cadastra a PAS de um ano. Com copyFromYear, copia diretrizes, objetivos,
+   * metas e permissões do ano de origem (sem resultados): o gestor só ajusta
+   * as metas anuais. Tudo numa transação, para não deixar meio ano criado.
+   */
+  async createPasYear(input: CreatePasYearInput) {
+    return db.transaction(async (tx) => {
+      const [existing] = await tx.select().from(pasYears).where(eq(pasYears.year, input.year));
+      if (existing) throw new PasYearError(`A PAS ${input.year} já está cadastrada.`, 409);
+      const cycle = pasCycleFor(input.year);
+      const [alreadyHasDirectives] = await tx.select({ id: directives.id }).from(directives).where(eq(directives.cycle, cycle)).limit(1);
+      if (alreadyHasDirectives) throw new PasYearError(`Já existem diretrizes para a PAS ${input.year}.`, 409);
+
+      const copied: PasYearCopySummary = { directives: 0, objectives: 0, goals: 0, permissions: 0 };
+      if (input.copyFromYear) {
+        const sourceCycle = pasCycleFor(input.copyFromYear);
+        const sourceDirectives = await tx.select().from(directives).where(eq(directives.cycle, sourceCycle)).orderBy(asc(directives.id));
+        if (sourceDirectives.length === 0) {
+          throw new PasYearError(`A PAS ${input.copyFromYear} não tem diretrizes para copiar.`, 400);
+        }
+        const sourcePrefix = `pas-${input.copyFromYear}-`;
+        for (const directive of sourceDirectives) {
+          const baseSlug = directive.slug.startsWith(sourcePrefix) ? directive.slug.slice(sourcePrefix.length) : directive.slug;
+          const [newDirective] = await tx.insert(directives).values({
+            name: directive.name,
+            slug: `pas-${input.year}-${baseSlug}`,
+            cycle,
+          }).returning();
+          copied.directives++;
+          const sourceObjectives = await tx.select().from(objectives).where(eq(objectives.directiveId, directive.id)).orderBy(asc(objectives.orderNum));
+          for (const objective of sourceObjectives) {
+            const [newObjective] = await tx.insert(objectives).values({
+              directiveId: newDirective.id,
+              code: objective.code,
+              name: objective.name,
+              slug: objective.slug,
+              orderNum: objective.orderNum,
+            }).returning();
+            copied.objectives++;
+            const templates = await tx.select().from(goalTemplates).where(and(
+              eq(goalTemplates.objectiveId, objective.id),
+              eq(goalTemplates.year, input.copyFromYear),
+              gte(goalTemplates.orderNum, 0)
+            )).orderBy(asc(goalTemplates.orderNum));
+            for (const { id: _id, objectiveId: _objectiveId, year: _year, archivedAt: _a, archivedReason: _r, ...template } of templates) {
+              const annualTargets = { ...(template.annualTargets || {}) };
+              if (template.annualTarget2026 && !annualTargets["2026"]) annualTargets["2026"] = template.annualTarget2026;
+              if (template.annualTarget2027 && !annualTargets["2027"]) annualTargets["2027"] = template.annualTarget2027;
+              await tx.insert(goalTemplates).values({
+                ...template,
+                annualTargets,
+                objectiveId: newObjective.id,
+                year: input.year,
+              });
+              copied.goals++;
+            }
+            const grants = await tx.select().from(permissions).where(eq(permissions.objectiveId, objective.id));
+            for (const grant of grants) {
+              await tx.insert(permissions).values({ accountId: grant.accountId, objectiveId: newObjective.id });
+              copied.permissions++;
+            }
+          }
+        }
+      }
+
+      const [hasCurrent] = await tx.select({ year: pasYears.year }).from(pasYears).where(eq(pasYears.isCurrent, 1)).limit(1);
+      const [pasYear] = await tx.insert(pasYears).values({
+        year: input.year,
+        planCycle: planCycleFor(input.year),
+        isCurrent: hasCurrent ? 0 : 1,
+        documentUrl: input.documentUrl || "",
+      }).returning();
+      return { pasYear, copied };
+    });
+  }
+
+  async updatePasYear(year: number, input: UpdatePasYearInput) {
+    return db.transaction(async (tx) => {
+      const [existing] = await tx.select().from(pasYears).where(eq(pasYears.year, year));
+      if (!existing) return undefined;
+      if (input.isCurrent) {
+        await tx.update(pasYears).set({ isCurrent: 0 }).where(eq(pasYears.isCurrent, 1));
+      }
+      const [updated] = await tx.update(pasYears).set({
+        ...(input.isCurrent !== undefined ? { isCurrent: input.isCurrent ? 1 : 0 } : {}),
+        ...(input.documentUrl !== undefined ? { documentUrl: input.documentUrl } : {}),
+      }).where(eq(pasYears.year, year)).returning();
+      return updated;
+    });
   }
 }
 

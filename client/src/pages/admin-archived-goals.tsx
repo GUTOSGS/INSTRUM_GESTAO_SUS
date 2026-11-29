@@ -22,6 +22,7 @@ import {
   LockKeyhole,
   Search,
 } from "lucide-react";
+import { usePasYears } from "@/lib/pas-years";
 
 interface ArchivedGoalResult {
   period: "Q1" | "Q2" | "Q3" | "RAG";
@@ -72,6 +73,7 @@ function formatArchiveDate(value: string | null) {
 }
 
 export default function AdminArchivedGoalsPanel() {
+  const { data: pasYears } = usePasYears();
   const [year, setYear] = useState("all");
   const [search, setSearch] = useState("");
   const { data, isLoading } = useQuery<ArchivedGoalsResponse>({
@@ -165,8 +167,9 @@ export default function AdminArchivedGoalsPanel() {
               <SelectContent>
                 <SelectItem value="all">Todos os ciclos</SelectItem>
                 <SelectItem value="2025">Ciclo 2021–2025</SelectItem>
-                <SelectItem value="2026">PAS 2026</SelectItem>
-                <SelectItem value="2027">PAS 2027</SelectItem>
+                {(pasYears ?? []).map((item) => (
+                  <SelectItem key={item.year} value={String(item.year)}>PAS {item.year}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

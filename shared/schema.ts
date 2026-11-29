@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, pgEnum, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, pgEnum, unique, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -52,6 +52,18 @@ export const documentLinks = pgTable("document_links", {
   pmsUrl: text("pms_url").notNull().default(""),
   pas2026Url: text("pas_2026_url").notNull().default(""),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+/**
+ * Cada Programação Anual de Saúde (PAS) é um cadastro: um ano novo não exige
+ * mudar o código. As diretrizes da PAS usam o ciclo "PAS_<ano>".
+ */
+export const pasYears = pgTable("pas_years", {
+  year: integer("year").primaryKey(),
+  planCycle: text("plan_cycle").notNull(),
+  isCurrent: integer("is_current").notNull().default(0),
+  documentUrl: text("document_url").notNull().default(""),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const permissions = pgTable("permissions", {
@@ -108,6 +120,9 @@ export const goalTemplates = pgTable(
     baselineValue: text("baseline_value"),
     baselineYear: text("baseline_year"),
     baselineUnit: text("baseline_unit"),
+    /** Metas anuais por ano ("2026": "80%"). Substitui as colunas fixas abaixo. */
+    annualTargets: jsonb("annual_targets").$type<Record<string, string>>().notNull().default({}),
+    /** Colunas antigas, mantidas só para não perder dados já gravados. */
     annualTarget2026: text("annual_target_2026"),
     annualTarget2027: text("annual_target_2027"),
     archivedAt: timestamp("archived_at"),
@@ -171,10 +186,44 @@ export const documentLinksSchema = z.object({
     (value) => !value || /^https?:\/\//i.test(value),
     "Informe um link válido iniciado por http:// ou https://."
   ),
-  pas2026Url: z.string().trim().max(2000).refine(
-    (value) => !value || /^https?:\/\//i.test(value),
-    "Informe um link válido iniciado por http:// ou https://."
-  ),
+});
+
+export const MIN_PAS_YEAR = 2020;
+export const MAX_PAS_YEAR = 2099;
+export const pasCycleFor = (year: number) => `PAS_${year}`;
+
+/** Ciclo do plano quadrienal a que o ano pertence: 2026 a 2029 -> "2026-2029". */
+export function planCycleFor(year: number) {
+  const start = 2026 + Math.floor((year - 2026) / 4) * 4;
+  return `${start}-${start + 3}`;
+}
+
+/** Meta anual de um ano, lendo o cadastro novo e, se vazio, as colunas antigas. */
+export function annualTargetFor(
+  template: Pick<GoalTemplate, "annualTargets" | "annualTarget2026" | "annualTarget2027">,
+  year: number
+): string {
+  const fromMap = template.annualTargets?.[String(year)];
+  if (fromMap && fromMap.trim()) return fromMap;
+  if (year === 2026) return template.annualTarget2026 || "";
+  if (year === 2027) return template.annualTarget2027 || "";
+  return "";
+}
+
+const optionalUrl = z.string().trim().max(2000).refine(
+  (value) => !value || /^https?:\/\//i.test(value),
+  "Informe um link válido iniciado por http:// ou https://."
+);
+
+export const createPasYearSchema = z.object({
+  year: z.number().int().min(MIN_PAS_YEAR).max(MAX_PAS_YEAR),
+  copyFromYear: z.number().int().min(MIN_PAS_YEAR).max(MAX_PAS_YEAR).nullable().optional(),
+  documentUrl: optionalUrl.optional().default(""),
+});
+
+export const updatePasYearSchema = z.object({
+  isCurrent: z.boolean().optional(),
+  documentUrl: optionalUrl.optional(),
 });
 
 export const loginSchema = z.object({
@@ -267,3 +316,6 @@ export type GoalResultUpdate = z.infer<typeof goalResultUpdateSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type DocumentLinksInput = z.infer<typeof documentLinksSchema>;
 export type DocumentLink = typeof documentLinks.$inferSelect;
+export type PasYear = typeof pasYears.$inferSelect;
+export type CreatePasYearInput = z.infer<typeof createPasYearSchema>;
+export type UpdatePasYearInput = z.infer<typeof updatePasYearSchema>;

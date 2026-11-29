@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import AdminPasYearsPanel from "./admin-pas-years";
 
 interface OfficialDocumentLinks {
   pmsUrl: string;
-  pas2026Url: string;
 }
 
 export default function AdminDocumentLinksPanel() {
@@ -19,18 +19,15 @@ export default function AdminDocumentLinksPanel() {
     queryKey: ["/api/document-links"],
   });
   const [pmsUrl, setPmsUrl] = useState("");
-  const [pas2026Url, setPas2026Url] = useState("");
 
   useEffect(() => {
     setPmsUrl(links?.pmsUrl ?? "");
-    setPas2026Url(links?.pas2026Url ?? "");
   }, [links]);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest("PUT", "/api/admin/document-links", {
         pmsUrl,
-        pas2026Url,
       });
       return response.json() as Promise<OfficialDocumentLinks>;
     },
@@ -55,6 +52,7 @@ export default function AdminDocumentLinksPanel() {
   }
 
   return (
+    <div className="space-y-6">
     <Card className="max-w-3xl p-4 sm:p-6">
       <div className="mb-5 flex items-start gap-3">
         <div className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -76,7 +74,7 @@ export default function AdminDocumentLinksPanel() {
         }}
       >
         <div className="space-y-2">
-          <Label htmlFor="pms-link">Plano Municipal de Saúde (PMS 2026–2029)</Label>
+          <Label htmlFor="pms-link">Plano Municipal de Saúde (PMS)</Label>
           <Input
             id="pms-link"
             type="url"
@@ -85,18 +83,6 @@ export default function AdminDocumentLinksPanel() {
             value={pmsUrl}
             onChange={(event) => setPmsUrl(event.target.value)}
             data-testid="input-pms-link"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="pas-2026-link">Programação Anual de Saúde (PAS 2026)</Label>
-          <Input
-            id="pas-2026-link"
-            type="url"
-            inputMode="url"
-            placeholder="https://drive.google.com/..."
-            value={pas2026Url}
-            onChange={(event) => setPas2026Url(event.target.value)}
-            data-testid="input-pas-2026-link"
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -108,12 +94,14 @@ export default function AdminDocumentLinksPanel() {
         </div>
       </form>
 
-      {(links?.pmsUrl || links?.pas2026Url) && (
+      {links?.pmsUrl && (
         <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
-          {links.pmsUrl && <Button variant="outline" size="sm" asChild><a href={links.pmsUrl} target="_blank" rel="noreferrer">Abrir PMS <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></a></Button>}
-          {links.pas2026Url && <Button variant="outline" size="sm" asChild><a href={links.pas2026Url} target="_blank" rel="noreferrer">Abrir PAS 2026 <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></a></Button>}
+          <Button variant="outline" size="sm" asChild><a href={links.pmsUrl} target="_blank" rel="noreferrer">Abrir PMS <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></a></Button>
         </div>
       )}
+      <p className="mt-4 text-xs text-muted-foreground">O link de cada PAS fica no quadro "Anos da PAS", abaixo.</p>
     </Card>
+    <AdminPasYearsPanel />
+    </div>
   );
 }

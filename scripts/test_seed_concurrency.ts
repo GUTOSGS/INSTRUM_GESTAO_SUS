@@ -255,6 +255,7 @@ try {
       baseline_value text,
       baseline_year text,
       baseline_unit text,
+      annual_targets jsonb NOT NULL DEFAULT '{}'::jsonb,
       annual_target_2026 text,
       annual_target_2027 text,
       archived_at timestamp,
@@ -268,9 +269,29 @@ try {
       year integer NOT NULL DEFAULT 2025,
       period period NOT NULL,
       result_value text NOT NULL DEFAULT '',
+      justification text NOT NULL DEFAULT '',
+      actions_done text NOT NULL DEFAULT '',
+      pending_issues text NOT NULL DEFAULT '',
+      next_steps text NOT NULL DEFAULT '',
+      evidence text NOT NULL DEFAULT '',
       updated_by_account_id integer REFERENCES accounts(id),
       updated_at timestamp,
       CONSTRAINT goal_result_unique UNIQUE (goal_template_id, year, period)
+    );
+
+    CREATE TABLE document_links (
+      id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      pms_url text NOT NULL DEFAULT '',
+      pas_2026_url text NOT NULL DEFAULT '',
+      updated_at timestamp DEFAULT now()
+    );
+
+    CREATE TABLE pas_years (
+      year integer PRIMARY KEY,
+      plan_cycle text NOT NULL,
+      is_current integer NOT NULL DEFAULT 0,
+      document_url text NOT NULL DEFAULT '',
+      created_at timestamp DEFAULT now()
     );
 
     CREATE TABLE audit_log (
