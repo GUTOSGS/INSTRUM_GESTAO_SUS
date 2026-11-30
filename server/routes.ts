@@ -11,6 +11,7 @@ import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
 import { buildDashboardGoals } from "./dashboard";
+import { ensureSessionTable } from "./db";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -341,12 +342,15 @@ export async function registerRoutes(
 ): Promise<Server> {
   await seed();
 
+  await ensureSessionTable();
   const PgStore = connectPgSimple(session);
   app.use(
     session({
       store: new PgStore({
         conString: process.env.DATABASE_URL,
-        createTableIfMissing: true,
+        // A tabela é criada por ensureSessionTable(); o pacote não acha o
+        // table.sql dele dentro do build de produção.
+        createTableIfMissing: false,
       }),
       secret: getSessionSecret(),
       resave: false,
