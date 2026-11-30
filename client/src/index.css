@@ -288,3 +288,11 @@
     inset: -1px;
   }
 }
+
+/* Painel de metas: impressão / PDF em paisagem, sem cabeçalho fixo. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  header { display: none !important; }
+  .dashboard-root .shadcn-card { break-inside: avoid; box-shadow: none; }
+  .dashboard-root { max-width: none; padding: 0; }
+}
