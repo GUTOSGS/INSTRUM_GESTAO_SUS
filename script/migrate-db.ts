@@ -15,6 +15,7 @@ import { execSync } from "node:child_process";
 import { Pool } from "pg";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import * as schema from "../shared/schema";
+import { SESSION_TABLE_SQL } from "../server/db";
 
 const MIGRATIONS: string[] = [
   // Etapa 2: cada PAS vira um cadastro
@@ -26,6 +27,8 @@ const MIGRATIONS: string[] = [
      created_at timestamp DEFAULT now()
    )`,
   `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS annual_targets jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  // Sessões de login (o pacote não consegue criar a tabela no build de produção)
+  ...SESSION_TABLE_SQL,
 ];
 
 async function main() {
