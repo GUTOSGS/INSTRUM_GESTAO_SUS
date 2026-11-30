@@ -1,0 +1,6218 @@
+[
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.1",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Há responsável indicado e atuação nas melhorias do setor tecnológico, que ainda não está formalizado. A situação de formalização precisa ser conciliada com o indicador de implantação.",
+        "pendingIssues": "Resultado de implantação e informação de setor ainda não formalizado.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 16."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "Há responsável indicado e atuação nas melhorias do setor tecnológico, que ainda não está formalizado. A situação de formalização precisa ser conciliada com o indicador de implantação.",
+        "pendingIssues": "Resultado de implantação e informação de setor ainda não formalizado.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 14."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 16."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 14."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.3",
+    "periods": {
+      "Q1": {
+        "result": "60,00",
+        "justification": "A ação trata de mapa e o indicador trata de estoques. A relação entre ambos requer esclarecimento.",
+        "pendingIssues": "Ação sobre mapa e indicador sobre estoques.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 16."
+      },
+      "Q2": {
+        "result": "60,00",
+        "justification": "A ação trata de mapa e o indicador trata de estoques. A relação entre ambos requer esclarecimento.",
+        "pendingIssues": "Ação sobre mapa e indicador sobre estoques.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 14."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.4",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 16."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 14."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.5",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 16."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 15."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.6",
+    "periods": {
+      "Q1": {
+        "result": "60,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      },
+      "Q2": {
+        "result": "80,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 15."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.7",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 15."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.8",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.9",
+    "periods": {
+      "Q1": {
+        "result": "0,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      },
+      "Q2": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 15."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.11",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Foi informada a recomposição do setor de Auditoria, com nomeação de encarregado e equipe. A estruturação do setor e o número de auditorias são medidas diferentes. Há necessidade de conciliação com os registros de auditorias.",
+        "pendingIssues": "Conciliação pendente com os registros de auditorias.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "Foi informada a recomposição do setor de Auditoria, com nomeação de encarregado e equipe. A estruturação do setor e o número de auditorias são medidas diferentes. Há necessidade de conciliação com os registros de auditorias.",
+        "pendingIssues": "Conciliação pendente com os registros de auditorias.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 15."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Indicador medido em dias, em que a redução é favorável. A comparação depende do período e da população avaliados; o limite anual não é dividido por três.",
+        "pendingIssues": "Resultado zero em dias sem confirmação do período e da população avaliados.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 17."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Indicador medido em dias, em que a redução é favorável. A comparação depende do período e da população avaliados; o limite anual não é dividido por três.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.13",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.14",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.15",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.16",
+    "periods": {
+      "Q1": {
+        "result": "30,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "30,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.17",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.18",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 16."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.19",
+    "periods": {
+      "Q1": {
+        "result": "68,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "68,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.20",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 18."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.21",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.22",
+    "periods": {
+      "Q1": {
+        "result": "40,00",
+        "justification": "O indicador trata de novas UBS e a meta trata de reformas e ambiência. A compatibilidade entre ambos requer esclarecimento.",
+        "pendingIssues": "Meta de reformas e indicador de novas UBS.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "40,00",
+        "justification": "O indicador trata de novas UBS e a meta trata de reformas e ambiência. A compatibilidade entre ambos requer esclarecimento.",
+        "pendingIssues": "Meta de reformas e indicador de novas UBS.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.23",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.24",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.25",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.26",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.27",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 17."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.28",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.29",
+    "periods": {
+      "Q1": {
+        "result": "0,60",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 19."
+      },
+      "Q2": {
+        "result": "0,60",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.30",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.31",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.32",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.33",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.34",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 18."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.35",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.36",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 19."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.37",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 20."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 19."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.38",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 19."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.39",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "O indicador de custeio associado à adequação da legislação do Conselho requer esclarecimento.",
+        "pendingIssues": "Meta de legislação do Conselho e indicador de custeio.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.40",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 19."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.41",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.42",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 19."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.43",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.44",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 21."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.45",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.46",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.47",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.48",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.49",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.50",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.51",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 20."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.52",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.53",
+    "periods": {
+      "Q1": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.54",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 22."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "administracao-geral",
+    "objectiveCode": "OBJ1",
+    "code": "1.1.55",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.1",
+    "periods": {
+      "Q1": {
+        "result": "68,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "68,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.3",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A unidade da ESF Jardim Áurea está em construção. A conclusão da obra e o início do funcionamento são etapas a acompanhar.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A unidade da ESF Jardim Áurea está em construção. A conclusão da obra e o início do funcionamento são etapas a acompanhar.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.4",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 21."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.5",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.7",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.8",
+    "periods": {
+      "Q1": {
+        "result": "10,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 23."
+      },
+      "Q2": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.11",
+    "periods": {
+      "Q1": {
+        "result": "80,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.12",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Até o segundo quadrimestre, foi informada capacitação mensal da enfermagem e, para as demais categorias, conforme demanda. Houve capacitações de ACS sobre cadastro territorial, visita domiciliar e diabetes tipo 1; treinamento de técnicos de enfermagem em lesões e feridas; e capacitação da recepção em atendimento, CADSUS e acolhimento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "Até o segundo quadrimestre, foi informada capacitação mensal da enfermagem e, para as demais categorias, conforme demanda. Houve capacitações de ACS sobre cadastro territorial, visita domiciliar e diabetes tipo 1; treinamento de técnicos de enfermagem em lesões e feridas; e capacitação da recepção em atendimento, CADSUS e acolhimento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 22."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.13",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.14",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.15",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.16",
+    "periods": {
+      "Q1": {
+        "result": "38,65",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "38,65",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.17",
+    "periods": {
+      "Q1": {
+        "result": "14,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "14,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.18",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 24."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.19",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.20",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 23."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.21",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.22",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.23",
+    "periods": {
+      "Q1": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.24",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.25",
+    "periods": {
+      "Q1": {
+        "result": "43,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "41,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.26",
+    "periods": {
+      "Q1": {
+        "result": "57,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "62,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.27",
+    "periods": {
+      "Q1": {
+        "result": "63,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "62,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.28",
+    "periods": {
+      "Q1": {
+        "result": "64,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "67,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 24."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.29",
+    "periods": {
+      "Q1": {
+        "result": "48,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 25."
+      },
+      "Q2": {
+        "result": "49,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.30",
+    "periods": {
+      "Q1": {
+        "result": "44,20",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "49,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.31",
+    "periods": {
+      "Q1": {
+        "result": "65,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "82,95",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.32",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.33",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.34",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.35",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.36",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.37",
+    "periods": {
+      "Q1": {
+        "result": "57,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "63,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 25."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.38",
+    "periods": {
+      "Q1": {
+        "result": "90,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "91,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.39",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ1",
+    "code": "2.1.40",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 26."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.1",
+    "periods": {
+      "Q1": {
+        "result": "41,00",
+        "justification": "Foram nomeados profissionais pela Portaria 23.387, de 18/08/2026. A expectativa de atingir a meta no terceiro quadrimestre depende da entrada em exercício.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "42,63",
+        "justification": "Foram nomeados profissionais pela Portaria 23.387, de 18/08/2026. A expectativa de atingir a meta no terceiro quadrimestre depende da entrada em exercício.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.3",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "O veículo destinado ao transporte de pacientes com deficiência está na oficina para manutenção.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "O veículo destinado ao transporte de pacientes com deficiência está na oficina para manutenção.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.4",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Foi informado que o levantamento dos consultórios ainda não foi realizado, com previsão para o terceiro quadrimestre. Essa informação diverge dos resultados de 1,00 no RDQA 1 e 0 no RDQA 2 e requer esclarecimento.",
+        "pendingIssues": "Resultado numérico do levantamento e informação de levantamento não realizado.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Foi informado que o levantamento dos consultórios ainda não foi realizado, com previsão para o terceiro quadrimestre. Essa informação diverge dos resultados de 1,00 no RDQA 1 e 0 no RDQA 2 e requer esclarecimento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.5",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 26."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.7",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.8",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "As metas do CEO e do LRPD não foram atingidas. Foi informada a estruturação do setor para buscar a recuperação no terceiro quadrimestre.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "As metas do CEO e do LRPD não foram atingidas. Foi informada a estruturação do setor para buscar a recuperação no terceiro quadrimestre.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Há estudos sobre urgência odontológica no período noturno e nos fins de semana. A realização dos estudos não comprova a implantação do serviço.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Há estudos sobre urgência odontológica no período noturno e nos fins de semana. A realização dos estudos não comprova a implantação do serviço.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Há estudos sobre implantação de implantodontia, com necessidade de relatório de viabilidade e impacto financeiro.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Há estudos sobre implantação de implantodontia, com necessidade de relatório de viabilidade e impacto financeiro.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.11",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Há estudos sobre implantação de próteses fixas, com necessidade de relatório de viabilidade e impacto financeiro.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 27."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Há estudos sobre implantação de próteses fixas, com necessidade de relatório de viabilidade e impacto financeiro.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.13",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.14",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Há estudos sobre urgência odontológica no período noturno e nos fins de semana. A realização dos estudos não comprova a implantação do serviço.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Há estudos sobre urgência odontológica no período noturno e nos fins de semana. A realização dos estudos não comprova a implantação do serviço.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 27."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.15",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.16",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A criação de responsáveis técnicos e de cargos gerenciais está vinculada à reforma administrativa da SEMUS, ainda em curso.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A criação de responsáveis técnicos e de cargos gerenciais está vinculada à reforma administrativa da SEMUS, ainda em curso.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.17",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A criação de responsáveis técnicos e de cargos gerenciais está vinculada à reforma administrativa da SEMUS, ainda em curso.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A criação de responsáveis técnicos e de cargos gerenciais está vinculada à reforma administrativa da SEMUS, ainda em curso.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.18",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Está em andamento a adesão à ata do Ministério da Saúde para aquisição da Unidade Odontológica Móvel por emenda parlamentar. A entrega e o funcionamento dependem das etapas seguintes.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Está em andamento a adesão à ata do Ministério da Saúde para aquisição da Unidade Odontológica Móvel por emenda parlamentar. A entrega e o funcionamento dependem das etapas seguintes.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.19",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.20",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 28."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 28."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.21",
+    "periods": {
+      "Q1": {
+        "result": "10,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "20,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.22",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.23",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "10,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.24",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.25",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.26",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.27",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.28",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 29."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.29",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 30."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.30",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 29."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Para B1 a B6, foi informado cálculo pelo percentual de equipes de Saúde Bucal avaliadas como ótimo e bom pelo Ministério da Saúde. Os dados do segundo quadrimestre podem mudar conforme o processamento da produção. A compatibilidade desse cálculo com o indicador específico requer validação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 30."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.31",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Informação geral da Saúde Bucal: há revisão de protocolos assistenciais e POPs. Não há informação individual sobre a conclusão dos POPs administrativos desta meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Informação geral da Saúde Bucal: há revisão de protocolos assistenciais e POPs. Não há informação individual sobre a conclusão dos POPs administrativos desta meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 30."
+      }
+    }
+  },
+  {
+    "directiveSlug": "atencao-basica",
+    "objectiveCode": "OBJ2",
+    "code": "2.2.32",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 30."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.1",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.2",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.3",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.4",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.5",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.6",
+    "periods": {
+      "Q1": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.7",
+    "periods": {
+      "Q1": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 30."
+      },
+      "Q2": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.8",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.9",
+    "periods": {
+      "Q1": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.11",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 31."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.13",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.14",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.15",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "33,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ1",
+    "code": "3.1.16",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.1",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 31."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.2",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Foi informada ampliação do acesso a consultas especializadas e espera por nomeação de novos médicos para reduzir filas. A unidade Número e o indicador em percentual de demandas requerem esclarecimento sobre o produto medido.",
+        "pendingIssues": "Unidade Número e indicador em percentual de demandas.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "Foi informada ampliação do acesso a consultas especializadas e espera por nomeação de novos médicos para reduzir filas. A unidade Número e o indicador em percentual de demandas requerem esclarecimento sobre o produto medido.",
+        "pendingIssues": "Unidade Número e indicador em percentual de demandas.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.3",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 32."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.4",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.5",
+    "periods": {
+      "Q1": {
+        "result": "7,00",
+        "justification": "A aquisição de 200 aparelhos auditivos está em andamento. A disponibilização aos usuários depende da conclusão das etapas de aquisição.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "8,00",
+        "justification": "A aquisição de 200 aparelhos auditivos está em andamento. A disponibilização aos usuários depende da conclusão das etapas de aquisição.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.6",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A habilitação local da cirurgia bariátrica depende de pactuação. Até o registro, os prestadores do município não demonstraram interesse na oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A habilitação local da cirurgia bariátrica depende de pactuação. Até o registro, os prestadores do município não demonstraram interesse na oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.7",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Foi informado serviço pactuado em Poços de Caldas e atendimento de 9 dos 16 pacientes encaminhados. Essa informação precisa ser conciliada com o resultado 0 nos dois RDQAs, considerando o período e a definição do indicador.",
+        "pendingIssues": "Resultado zero e informação de pacientes atendidos, sem conciliação de período.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Foi informado serviço pactuado em Poços de Caldas e atendimento de 9 dos 16 pacientes encaminhados. Essa informação precisa ser conciliada com o resultado 0 nos dois RDQAs, considerando o período e a definição do indicador.",
+        "pendingIssues": "Resultado zero e informação de pacientes atendidos, sem conciliação de período.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.8",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Foi informada pactuação da ortopedia de alta complexidade em São Lourenço, pois Hospital Bom Pastor e Hospital Regional não demonstraram interesse na oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Foi informada pactuação da ortopedia de alta complexidade em São Lourenço, pois Hospital Bom Pastor e Hospital Regional não demonstraram interesse na oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.9",
+    "periods": {
+      "Q1": {
+        "result": "7,00",
+        "justification": "Foram informadas nomeações de 1 gastroenterologista, 2 cardiologistas e 2 oftalmologistas, além da implantação de telemedicina. Há expectativa de novas nomeações para ampliar a oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "8,00",
+        "justification": "Foram informadas nomeações de 1 gastroenterologista, 2 cardiologistas e 2 oftalmologistas, além da implantação de telemedicina. Há expectativa de novas nomeações para ampliar a oferta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.11",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "Foi publicado o Credenciamento 034/2025 para contratação de serviços especializados, incluindo oftalmologia, exames especializados e neurologia. A oferta depende da contratação e do início dos atendimentos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "Foi publicado o Credenciamento 034/2025 para contratação de serviços especializados, incluindo oftalmologia, exames especializados e neurologia. A oferta depende da contratação e do início dos atendimentos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ2",
+    "code": "3.2.13",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Ainda não há previsão para a criação do Centro de Referência em Cuidado Transespecíficos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 32."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Ainda não há previsão para a criação do Centro de Referência em Cuidado Transespecíficos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 33."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.1",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A Portaria 23.203, de 08/07/2026, desvinculou a auditoria do setor de Regulação. O ato ocorreu no segundo quadrimestre e não informa o número de prestadores auditados.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A Portaria 23.203, de 08/07/2026, desvinculou a auditoria do setor de Regulação. O ato ocorreu no segundo quadrimestre e não informa o número de prestadores auditados.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A Portaria 23.401, de 20/08/2026, instituiu a Comissão Municipal de Acompanhamento da Contratualização dos Serviços de Saúde. O serviço foi informado como em andamento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A Portaria 23.401, de 20/08/2026, instituiu a Comissão Municipal de Acompanhamento da Contratualização dos Serviços de Saúde. O serviço foi informado como em andamento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.3",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.4",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.5",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.7",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.8",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.9",
+    "periods": {
+      "Q1": {
+        "result": "33,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "34,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.10",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.11",
+    "periods": {
+      "Q1": {
+        "result": "30,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "40,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 34."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.12",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "Foi informado que a meta foi atingida e que o serviço é atribuição da Atenção Primária. Essa informação requer conciliação com o resultado de 50,00 em cada RDQA.",
+        "pendingIssues": "Resultado parcial e informação de meta atingida.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 33."
+      },
+      "Q2": {
+        "result": "50,00",
+        "justification": "Foi informado que a meta foi atingida e que o serviço é atribuição da Atenção Primária. Essa informação requer conciliação com o resultado de 50,00 em cada RDQA.",
+        "pendingIssues": "Resultado parcial e informação de meta atingida.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.13",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ3",
+    "code": "3.3.14",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Há proposta de retirada da meta porque o laboratório municipal é autarquia não subordinada à SEMUS. A proposta depende de apreciação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Há proposta de retirada da meta porque o laboratório municipal é autarquia não subordinada à SEMUS. A proposta depende de apreciação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.1",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.2",
+    "periods": {
+      "Q1": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.3",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.4",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.5",
+    "periods": {
+      "Q1": {
+        "result": "6,00",
+        "justification": "",
+        "pendingIssues": "Indicador de tempo de espera, com referência a relatório e unidade indefinida.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "Indicador de tempo de espera, com referência a relatório e unidade indefinida.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ4",
+    "code": "3.4.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 35."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.1",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.2",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 34."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.3",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.4",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "25,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.5",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Registro administrativo de manutenção da numeração, sem produto assistencial mensurável.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Registro administrativo de manutenção da numeração, sem produto assistencial mensurável.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.6",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "O resultado corresponde à emissão do AVCB. As adequações e a obtenção do documento são etapas a acompanhar.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "O resultado corresponde à emissão do AVCB. As adequações e a obtenção do documento são etapas a acompanhar.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.7",
+    "periods": {
+      "Q1": {
+        "result": "25,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "10,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.8",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 36."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.9",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 37."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.10",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 35."
+      },
+      "Q2": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 37."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.11",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 36."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 37."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.12",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 36."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 37."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.13",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 36."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 38."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ5",
+    "code": "3.5.14",
+    "periods": {
+      "Q1": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 36."
+      },
+      "Q2": {
+        "result": "5,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 38."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.1",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 37."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 38."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.2",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 37."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 39."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.3",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 37."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 39."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.4",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 37."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.5",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 37."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.6",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "O indicador trata de elevadores e a meta trata de imóveis. A relação entre ambos requer esclarecimento.",
+        "pendingIssues": "Meta de imóveis e indicador de elevadores.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 38."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "O indicador trata de elevadores e a meta trata de imóveis. A relação entre ambos requer esclarecimento.",
+        "pendingIssues": "Meta de imóveis e indicador de elevadores.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.7",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 38."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "media-alta-complexidade",
+    "objectiveCode": "OBJ6",
+    "code": "3.6.8",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 38."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.1",
+    "periods": {
+      "Q1": {
+        "result": "85,00",
+        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 38."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 40."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 38."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 41."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.3",
+    "periods": {
+      "Q1": {
+        "result": "30,00",
+        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 39."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 41."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.4",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 39."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 41."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.5",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 39."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 42."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
+        "pendingIssues": "Número de reuniões e unidade das informações complementares sem confirmação.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 39."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 42."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.7",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 40."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 42."
+      }
+    }
+  },
+  {
+    "directiveSlug": "assistencia-farmaceutica",
+    "objectiveCode": "OBJ1",
+    "code": "4.1.8",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 40."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 43."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.1",
+    "periods": {
+      "Q1": {
+        "result": "94,20",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 40."
+      },
+      "Q2": {
+        "result": "98,60",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 43."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.2",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 40."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 43."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.3",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 40."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 43."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.4",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.5",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.6",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.7",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.8",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.10",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.11",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 44."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.12",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 41."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.13",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.14",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.15",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.16",
+    "periods": {
+      "Q1": {
+        "result": "89,70",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.17",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.18",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.19",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.20",
+    "periods": {
+      "Q1": {
+        "result": "50,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "14,80",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.21",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Zero corresponde à proporção de abandono. Neste indicador, menor é melhor; o valor não significa ausência de produção.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "Zero corresponde à proporção de abandono. Neste indicador, menor é melhor; o valor não significa ausência de produção.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 45."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.22",
+    "periods": {
+      "Q1": {
+        "result": "76,40",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 42."
+      },
+      "Q2": {
+        "result": "73,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.23",
+    "periods": {
+      "Q1": {
+        "result": "23,50",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "13,30",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.24",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.25",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.26",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.27",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.28",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.29",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "1,80",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.30",
+    "periods": {
+      "Q1": {
+        "result": "96,50",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "95,20",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.31",
+    "periods": {
+      "Q1": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.32",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 46."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.33",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 43."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.34",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.35",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.36",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Informação geral da Vigilância Epidemiológica: NSA significa não se aplica e, na maioria dos casos, foi associado à não ocorrência do agravo. A observação não informa o motivo específico deste indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.37",
+    "periods": {
+      "Q1": {
+        "result": "75,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "75,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.38",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.39",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.40",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.41",
+    "periods": {
+      "Q1": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.42",
+    "periods": {
+      "Q1": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 47."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.43",
+    "periods": {
+      "Q1": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "3,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.44",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 44."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.45",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.46",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.47",
+    "periods": {
+      "Q1": {
+        "result": "17,60",
+        "justification": "O RDQA 2 apresenta resultado zero para as supervisões. O período e os registros das supervisões requerem esclarecimento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "O RDQA 2 apresenta resultado zero para as supervisões. O período e os registros das supervisões requerem esclarecimento.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.48",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.49",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 48."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.50",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.51",
+    "periods": {
+      "Q1": {
+        "result": "92,80",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "92,80",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.52",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 45."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ1",
+    "code": "5.1.53",
+    "periods": {
+      "Q1": {
+        "result": "32,00",
+        "justification": "O indicador prevê ações mensais. A periodicidade da meta precisa ser considerada antes da aplicação do parâmetro anual dividido por três.",
+        "pendingIssues": "Indicador mensal e periodicidade da meta sem compatibilização com o parâmetro anual.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "32,00",
+        "justification": "O indicador prevê ações mensais. A periodicidade da meta precisa ser considerada antes da aplicação do parâmetro anual dividido por três.",
+        "pendingIssues": "Indicador mensal e periodicidade da meta sem compatibilização com o parâmetro anual.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.1",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.2",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.3",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.4",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 49."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.5",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.6",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.7",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.8",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 46."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.10",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.11",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.12",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.13",
+    "periods": {
+      "Q1": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "12,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.14",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 50."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.15",
+    "periods": {
+      "Q1": {
+        "result": "90,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "90,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.16",
+    "periods": {
+      "Q1": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.17",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.18",
+    "periods": {
+      "Q1": {
+        "result": "8.000,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "8.000,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.19",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.20",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.21",
+    "periods": {
+      "Q1": {
+        "result": "2,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 47."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.22",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.23",
+    "periods": {
+      "Q1": {
+        "result": "40,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "40,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ2",
+    "code": "5.2.24",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 51."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.1",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.3",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.4",
+    "periods": {
+      "Q1": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "4,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.5",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 48."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.6",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.7",
+    "periods": {
+      "Q1": {
+        "result": "7,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "7,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 52."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.8",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.10",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.11",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.13",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 49."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.14",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ3",
+    "code": "5.3.15",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 53."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.1",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.2",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "O resultado 1,00 está registrado em indicador percentual. O significado, a unidade e o denominador requerem esclarecimento.",
+        "pendingIssues": "Resultado 1,00 em indicador percentual com significado e denominador a esclarecer.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "O resultado 1,00 está registrado em indicador percentual. O significado, a unidade e o denominador requerem esclarecimento.",
+        "pendingIssues": "Resultado 1,00 em indicador percentual com significado e denominador a esclarecer.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.3",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "O resultado 1,00 está registrado em indicador percentual. O significado, a unidade e o denominador requerem esclarecimento.",
+        "pendingIssues": "Resultado 1,00 em indicador percentual com significado e denominador a esclarecer.",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "O resultado 1,00 está registrado em indicador percentual. O significado, a unidade e o denominador requerem esclarecimento.",
+        "pendingIssues": "Resultado 1,00 em indicador percentual com significado e denominador a esclarecer.",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.4",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.5",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.6",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.7",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 50."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.8",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.9",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.10",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 54."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.11",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 55."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.12",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 55."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.13",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 55."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.14",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 55."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-saude",
+    "objectiveCode": "OBJ4",
+    "code": "5.4.15",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 55."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.1",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "Informação geral do setor: houve recomposição da força de trabalho com nomeação de agentes fiscais. Não foram informadas a quantidade e as datas das nomeações.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 51."
+      },
+      "Q2": {
+        "result": "2,00",
+        "justification": "Informação geral do setor: houve recomposição da força de trabalho com nomeação de agentes fiscais. Não foram informadas a quantidade e as datas das nomeações.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.2",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.3",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Informação geral do setor: houve capacitação dos servidores e participação em capacitações do SNVS. Não foram detalhados os denominadores de cada indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "80,00",
+        "justification": "Informação geral do setor: houve capacitação dos servidores e participação em capacitações do SNVS. Não foram detalhados os denominadores de cada indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.4",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Informação geral do setor: houve capacitação dos servidores e participação em capacitações do SNVS. Não foram detalhados os denominadores de cada indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "Informação geral do setor: houve capacitação dos servidores e participação em capacitações do SNVS. Não foram detalhados os denominadores de cada indicador.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.5",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "EducaVisa/Moodle está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "EducaVisa/Moodle está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.6",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "EducaVisa/Moodle está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "EducaVisa/Moodle está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 56."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.7",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Foi informada capacitação presencial para o setor regulado, no âmbito da educação sanitária.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "Foi informada capacitação presencial para o setor regulado, no âmbito da educação sanitária.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 57."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.8",
+    "periods": {
+      "Q1": {
+        "result": "100,00",
+        "justification": "Foi informada a manutenção do sistema eletrônico de licenciamento sanitário e peticionamento, com continuidade dos serviços.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 52."
+      },
+      "Q2": {
+        "result": "100,00",
+        "justification": "Foi informada a manutenção do sistema eletrônico de licenciamento sanitário e peticionamento, com continuidade dos serviços.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 57."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.9",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "O desenvolvimento de indicadores está em andamento e depende de etapas preparatórias e articulação entre setores. Não há informação individual de entrega dos indicadores ou relatórios.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "O desenvolvimento de indicadores está em andamento e depende de etapas preparatórias e articulação entre setores. Não há informação individual de entrega dos indicadores ou relatórios.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 57."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.10",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "O desenvolvimento de indicadores está em andamento e depende de etapas preparatórias e articulação entre setores. Não há informação individual de entrega dos indicadores ou relatórios.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "O desenvolvimento de indicadores está em andamento e depende de etapas preparatórias e articulação entre setores. Não há informação individual de entrega dos indicadores ou relatórios.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 57."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.11",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "A ampliação do Sistema de Gestão da Qualidade está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "A ampliação do Sistema de Gestão da Qualidade está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 57."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.12",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "A ampliação do Sistema de Gestão da Qualidade está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "A ampliação do Sistema de Gestão da Qualidade está em desenvolvimento, com etapas preparatórias e articulação entre setores. Foi informada execução progressiva nos próximos períodos.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.13",
+    "periods": {
+      "Q1": {
+        "result": "0",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "0",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.14",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.15",
+    "periods": {
+      "Q1": {
+        "result": "Sem Apuração",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "Sem Apuração",
+        "justification": "A atualização do Código Sanitário Municipal está em desenvolvimento e depende de etapas preparatórias e articulação entre setores. Não há informação de aprovação do projeto de lei.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.16",
+    "periods": {
+      "Q1": {
+        "result": "1,00",
+        "justification": "Informação geral do setor: foram mantidas as condições operacionais. Não há detalhamento da avaliação da frota, das substituições ou aquisições de cada meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 53."
+      },
+      "Q2": {
+        "result": "1,00",
+        "justification": "Informação geral do setor: foram mantidas as condições operacionais. Não há detalhamento da avaliação da frota, das substituições ou aquisições de cada meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  },
+  {
+    "directiveSlug": "vigilancia-sanitaria",
+    "objectiveCode": "OBJ1",
+    "code": "6.1.17",
+    "periods": {
+      "Q1": {
+        "result": "80,00",
+        "justification": "Informação geral do setor: foram mantidas as condições operacionais. Não há detalhamento da avaliação da frota, das substituições ou aquisições de cada meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 1/2026, quadro 7.1 (PAS), p. 54."
+      },
+      "Q2": {
+        "result": "80,00",
+        "justification": "Informação geral do setor: foram mantidas as condições operacionais. Não há detalhamento da avaliação da frota, das substituições ou aquisições de cada meta.",
+        "pendingIssues": "",
+        "evidence": "DigiSUS RDQA 2/2026, quadro 7.1 (PAS), p. 58."
+      }
+    }
+  }
+]

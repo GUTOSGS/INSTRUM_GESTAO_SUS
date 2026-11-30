@@ -123,6 +123,11 @@ export const goalTemplates = pgTable(
     /** Metas anuais por ano ("2026": "80%"). Substitui as colunas fixas abaixo. */
     annualTargets: jsonb("annual_targets").$type<Record<string, string>>().notNull().default({}),
     /** Colunas antigas, mantidas só para não perder dados já gravados. */
+    /** Regras de apuração da meta (vazio = regra automática pela unidade). */
+    nature: text("nature"),
+    lowerIsBetter: integer("lower_is_better"),
+    /** Motivo de "Requer validação" por período ("Q1": "motivo"). */
+    validationNotes: jsonb("validation_notes").$type<Record<string, string>>().notNull().default({}),
     annualTarget2026: text("annual_target_2026"),
     annualTarget2027: text("annual_target_2027"),
     archivedAt: timestamp("archived_at"),

@@ -1,7 +1,7 @@
 import { db, withDatabaseAdvisoryLock } from "./db";
 import { directives, objectives, accounts, permissions, goalTemplates, goalResults, auditLog, pasYears, documentLinks, planCycleFor } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { eq, and, inArray, sql } from "drizzle-orm";
+import { eq, and, inArray, isNull, sql } from "drizzle-orm";
 import { readFileSync, existsSync, readdirSync } from "fs";
 import path from "path";
 
@@ -341,6 +341,124 @@ async function seedAllPasYears() {
   const years = listPasDataYears();
   for (const year of years) await seedPas(year);
   await ensurePasYearRegistry(years);
+  for (const year of years) await importPasResults(year);
+}
+
+type ImportedPeriod = {
+  result: string;
+  justification?: string;
+  pendingIssues?: string;
+  evidence?: string;
+};
+
+/**
+ * Carrega uma única vez os resultados oficiais de um ano (RDQAs entregues no
+ * DigiSUS) a partir de data/resultados_pas_<ano>.json. Nunca sobrescreve o
+ * que já foi digitado no app: só preenche períodos sem resultado e sem
+ * justificativa. Uma marca no audit_log impede nova carga nas próximas
+ * publicações (se o gestor apagar um valor, ele não volta sozinho).
+ */
+export async function importPasResults(year: number, dataDir = path.resolve("data")) {
+  const file = path.join(dataDir, `resultados_pas_${year}.json`);
+  if (!existsSync(file)) return;
+  const marker = `IMPORT_RESULTADOS_PAS_${year}_V1`;
+  const [done] = await db
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(eq(auditLog.action, marker))
+    .limit(1);
+  if (done) return;
+
+  const source = JSON.parse(readFileSync(file, "utf-8")) as Array<{
+    directiveSlug: string;
+    objectiveCode: string;
+    code: string;
+    periods: Partial<Record<"Q1" | "Q2" | "Q3" | "RAG", ImportedPeriod>>;
+  }>;
+  const cycleDirectives = await db
+    .select()
+    .from(directives)
+    .where(eq(directives.cycle, `PAS_${year}`));
+  const cycleObjectives = cycleDirectives.length
+    ? await db
+        .select()
+        .from(objectives)
+        .where(inArray(objectives.directiveId, cycleDirectives.map((d) => d.id)))
+    : [];
+  const templates = cycleObjectives.length
+    ? await db
+        .select()
+        .from(goalTemplates)
+        .where(
+          and(
+            eq(goalTemplates.year, year),
+            isNull(goalTemplates.archivedAt),
+            inArray(goalTemplates.objectiveId, cycleObjectives.map((o) => o.id))
+          )
+        )
+    : [];
+  const existing = templates.length
+    ? await db
+        .select()
+        .from(goalResults)
+        .where(
+          and(
+            eq(goalResults.year, year),
+            inArray(goalResults.goalTemplateId, templates.map((t) => t.id))
+          )
+        )
+    : [];
+
+  let written = 0;
+  let kept = 0;
+  const missing: string[] = [];
+  for (const item of source) {
+    const directive = cycleDirectives.find((d) => d.slug === `pas-${year}-${item.directiveSlug}`);
+    const objective = directive
+      ? cycleObjectives.find((o) => o.directiveId === directive.id && o.code === item.objectiveCode)
+      : undefined;
+    const matches = objective
+      ? templates.filter((t) => t.objectiveId === objective.id && t.metaNo === item.code)
+      : [];
+    if (matches.length !== 1) {
+      missing.push(item.code);
+      continue;
+    }
+    const template = matches[0];
+    for (const [period, data] of Object.entries(item.periods) as Array<[
+      "Q1" | "Q2" | "Q3" | "RAG",
+      ImportedPeriod,
+    ]>) {
+      const current = existing.find((r) => r.goalTemplateId === template.id && r.period === period);
+      if (current && (current.resultValue.trim() || current.justification.trim())) {
+        kept++;
+        continue;
+      }
+      const values = {
+        resultValue: data.result,
+        justification: data.justification || "",
+        pendingIssues: data.pendingIssues || "",
+        evidence: data.evidence || "",
+        updatedAt: new Date(),
+      };
+      if (current) {
+        await db.update(goalResults).set(values).where(eq(goalResults.id, current.id));
+      } else {
+        await db.insert(goalResults).values({ goalTemplateId: template.id, year, period, ...values });
+      }
+      written++;
+    }
+  }
+  if (missing.length) {
+    console.warn(`Import PAS ${year}: metas não encontradas no app: ${missing.join(", ")}.`);
+  }
+  await db.insert(auditLog).values({
+    accountId: null,
+    year,
+    action: marker,
+    details: `Resultados oficiais (DigiSUS) carregados: ${written} gravados, ${kept} já preenchidos no app e mantidos, ${missing.length} metas não encontradas.`,
+  });
+  console.log(`Import PAS ${year}: ${written} resultados gravados, ${kept} mantidos.`);
 }
 
 /**
@@ -498,7 +616,10 @@ async function synchronizePas(year: number) {
       targetUnit: string;
       target2026?: string;
       target2027?: string;
-      [key: `target${number}`]: string | undefined;
+      nature?: string;
+      lowerIsBetter?: boolean;
+      validationNotes?: Record<string, string>;
+      [key: `target${number}`]: unknown;
     }>;
   }>;
 
@@ -580,10 +701,17 @@ async function synchronizePas(year: number) {
     );
     const resultTemplateMappings = new Map<number, number[]>();
     for (const template of templates.filter((item) => resultTemplateIds.has(item.id))) {
-      const matchingRowIndexes: number[] = [];
+      let matchingRowIndexes: number[] = [];
       section.rows.forEach((row, rowIndex) => {
         if (isSameMonitoringRow(template, row)) matchingRowIndexes.push(rowIndex);
       });
+      // Linhas com o mesmo texto (ex.: 2.2.5 e 2.2.6) se distinguem pelo código.
+      if (matchingRowIndexes.length > 1) {
+        const sameCode = matchingRowIndexes.filter(
+          (rowIndex) => normalized(section.rows[rowIndex].code) === normalized(template.metaNo)
+        );
+        if (sameCode.length === 1) matchingRowIndexes = sameCode;
+      }
       if (matchingRowIndexes.length !== 1) {
         ambiguousResultTemplateIds.add(template.id);
         preflightFailures.push(`${section.objective}: ${template.metaNo ?? "sem código"}`);
@@ -699,9 +827,13 @@ async function synchronizePas(year: number) {
       const candidates = existingTemplates.filter(
         (template) => !usedTemplateIds.has(template.id)
       );
-      const exactMatches = candidates.filter((template) =>
+      const textMatches = candidates.filter((template) =>
         isSameMonitoringRow(template, row)
       );
+      const sameCodeMatches = textMatches.filter(
+        (template) => normalized(template.metaNo) === normalized(row.code)
+      );
+      const exactMatches = sameCodeMatches.length > 0 ? sameCodeMatches : textMatches;
       const matchedTemplate = selectSafeTemplateMatch(
         exactMatches,
         existingResultTemplateIds,
@@ -774,6 +906,10 @@ async function synchronizePas(year: number) {
         baselineYear: row.baselineYear || null,
         baselineUnit: row.baselineUnit || null,
         annualTargets: annualTargetsFromRow(row),
+        nature: row.nature || null,
+        lowerIsBetter:
+          typeof row.lowerIsBetter === "boolean" ? (row.lowerIsBetter ? 1 : 0) : null,
+        validationNotes: row.validationNotes || {},
         annualTarget2026: row.target2026 || null,
         annualTarget2027: row.target2027 || null,
         archivedAt: null,
