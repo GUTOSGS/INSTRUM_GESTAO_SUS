@@ -11,6 +11,7 @@ import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
 import { buildDashboardGoals } from "./dashboard";
+import { registerFinanceRoutes, startSiopsScheduler } from "./financeiro";
 import { ensureSessionTable } from "./db";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
@@ -655,6 +656,15 @@ export async function registerRoutes(
         : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
     });
   });
+
+  // Situação financeira (SIOPS, Anexo 12 do RREO).
+  registerFinanceRoutes(app, {
+    requireAdminAccount,
+    audit: async (accountId, year, action, details) => {
+      await storage.createAuditLog({ accountId, year, action, details: JSON.stringify(details) });
+    },
+  });
+  startSiopsScheduler();
 
   // Painel interativo: todas as metas do ano, já classificadas por período.
   app.get("/api/pas-:year/dashboard", async (req, res) => {
