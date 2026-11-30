@@ -43,14 +43,16 @@ export type GoalNature = "CUMULATIVA" | "NAO_CUMULATIVA";
 export type ClassificationPeriod = "Q1" | "Q2" | "Q3" | "RAG";
 
 /**
- * Metas em que menor é melhor (proposta aceita pelo usuário em 29/11/2026).
+ * Metas em que menor é melhor, quando a meta não traz a regra própria
+ * (numeração do DigiSUS; 5.1.6 é a numeração antiga do abandono de TB).
+ * 2.2.23 saiu: o indicador é "% de redução do tempo", maior é melhor.
  * Chave: código da meta; valor opcional: trecho do indicador, para quando o
  * mesmo código tem mais de uma linha (5.1.6 tem contatos e abandono).
  */
 export const LOWER_IS_BETTER: Array<{ code: string; indicatorIncludes?: string }> = [
   { code: "1.1.12" },
-  { code: "2.2.23" },
   { code: "2.2.27" },
+  { code: "5.1.21", indicatorIncludes: "abandono" },
   { code: "5.1.6", indicatorIncludes: "abandono" },
 ];
 
@@ -119,6 +121,11 @@ export interface ClassifyInput {
   result: string | null | undefined;
   justification?: string | null;
   period: ClassificationPeriod;
+  /** Regras cadastradas na meta; quando vazias, valem as regras automáticas. */
+  nature?: string | null;
+  lowerIsBetter?: number | boolean | null;
+  /** Motivo de "Requer validação" no período (divergência documentada). */
+  validationNote?: string | null;
 }
 
 export interface Classification {
@@ -132,8 +139,14 @@ export interface Classification {
 }
 
 export function classifyGoal(input: ClassifyInput): Classification {
-  const nature = natureFor(input.unit, input.indicator);
-  const lowerIsBetter = isLowerBetter(input.code, input.target, input.indicator);
+  const nature: GoalNature =
+    input.nature === "CUMULATIVA" || input.nature === "NAO_CUMULATIVA"
+      ? input.nature
+      : natureFor(input.unit, input.indicator);
+  const lowerIsBetter =
+    input.lowerIsBetter === null || input.lowerIsBetter === undefined
+      ? isLowerBetter(input.code, input.target, input.indicator)
+      : Boolean(input.lowerIsBetter);
   const programmed = isProgrammed(input.target);
   const targetValue = parseNumber(input.target);
   const base = { programmed, nature, lowerIsBetter, targetValue, parameter: null, resultValue: null };
@@ -154,7 +167,7 @@ export function classifyGoal(input: ClassifyInput): Classification {
 
   const resultValue = parseNumber(result);
   if (resultValue === null) return { ...base, situation: "SEM_APURACAO" };
-  if (!isPlainNumeric(result) || targetValue === null) {
+  if (!isPlainNumeric(result) || targetValue === null || (input.validationNote || "").trim()) {
     return { ...base, resultValue, situation: "REQUER_VALIDACAO" };
   }
 

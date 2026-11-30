@@ -103,6 +103,9 @@ export function buildDashboardGoals(
         result: row?.resultValue,
         justification: row?.justification,
         period,
+        nature: template.nature,
+        lowerIsBetter: template.lowerIsBetter,
+        validationNote: template.validationNotes?.[period],
       });
       base = classification;
       periods[period] = {

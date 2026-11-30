@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+import path from "path";
 import assert from "node:assert/strict";
 import { classifyGoal, parseNumber, isProgrammed, natureFor } from "../shared/goal-classification";
 
@@ -50,5 +52,40 @@ assert.equal(s({ unit: "Número", target: "baseline", result: "12", period: "Q1"
 assert.equal(s({ unit: "Número", target: "3", result: "2 capacitações e 1 oficina em andamento", period: "Q1" }), "REQUER_VALIDACAO");
 // Não programada.
 assert.equal(s({ unit: "Número", target: "0", result: "1", period: "Q1" }), null);
+
+// Regras cadastradas na meta têm prioridade sobre as automáticas.
+assert.equal(s({ unit: "Número", target: "1", result: "1", nature: "NAO_CUMULATIVA", period: "Q1" }), "ATINGIDA");
+assert.equal(classifyGoal({ unit: "Número", target: "1", result: "1", nature: "NAO_CUMULATIVA", period: "Q1" }).parameter, 1);
+assert.equal(s({ unit: "Percentual", target: "30", result: "0", lowerIsBetter: 1, period: "Q1" }), "ATINGIDA");
+assert.equal(s({ code: "1.1.12", unit: "Número", target: "27", result: "40", lowerIsBetter: 0, period: "Q1" }), "ATINGIDA");
+assert.equal(s({ unit: "Percentual", target: "60", result: "60", validationNote: "Ação e indicador divergem", period: "Q1" }), "REQUER_VALIDACAO");
+assert.equal(s({ unit: "Percentual", target: "60", result: "Sem Apuração", validationNote: "x", period: "Q1" }), "SEM_APURACAO");
+
+// Os dados oficiais de 2026 reproduzem o resumo do Consolidado PAS 2026.
+{
+  const pas = JSON.parse(readFileSync(path.resolve("data/pas_2026.json"), "utf-8"));
+  const results = JSON.parse(readFileSync(path.resolve("data/resultados_pas_2026.json"), "utf-8"));
+  const byCode = new Map<string, any>(results.map((item: any) => [item.code, item]));
+  const totals: Record<string, Record<string, number>> = { Q1: {}, Q2: {} };
+  let rows = 0;
+  for (const section of pas) {
+    for (const row of section.rows) {
+      rows++;
+      for (const period of ["Q1", "Q2"] as const) {
+        const data = byCode.get(row.code)?.periods?.[period];
+        const c = classifyGoal({
+          code: row.code, indicator: row.indicator, unit: row.targetUnit, target: row.target2026,
+          result: data?.result, justification: data?.justification, period,
+          nature: row.nature, lowerIsBetter: row.lowerIsBetter, validationNote: row.validationNotes?.[period],
+        });
+        const key = c.programmed ? c.situation! : "NAO_PROGRAMADA";
+        totals[period][key] = (totals[period][key] || 0) + 1;
+      }
+    }
+  }
+  assert.equal(rows, 330);
+  assert.deepEqual(totals.Q1, { ATINGIDA: 130, NAO_ATINGIDA: 133, SEM_APURACAO: 15, POSSIVEL_NSA: 9, REQUER_VALIDACAO: 16, NAO_PROGRAMADA: 27 });
+  assert.deepEqual(totals.Q2, { ATINGIDA: 135, NAO_ATINGIDA: 106, SEM_APURACAO: 33, POSSIVEL_NSA: 8, SEM_RESULTADO: 9, REQUER_VALIDACAO: 12, NAO_PROGRAMADA: 27 });
+}
 
 console.log("test_goal_classification: OK");

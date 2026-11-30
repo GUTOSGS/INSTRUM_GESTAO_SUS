@@ -27,6 +27,10 @@ const MIGRATIONS: string[] = [
      created_at timestamp DEFAULT now()
    )`,
   `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS annual_targets jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  // Regras de apuração por meta (Consolidado PAS 2026)
+  `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS nature text`,
+  `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS lower_is_better integer`,
+  `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS validation_notes jsonb NOT NULL DEFAULT '{}'::jsonb`,
   // Sessões de login (o pacote não consegue criar a tabela no build de produção)
   ...SESSION_TABLE_SQL,
 ];
