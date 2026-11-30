@@ -7,8 +7,8 @@
     "dev": "NODE_ENV=development tsx server/index.ts",
     "build": "tsc && tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
-    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:seed:integration:if-available",
-    "check:build": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years",
+    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification && npm run test:seed:integration:if-available",
+    "check:build": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
@@ -19,6 +19,7 @@
     "build:checked": "npm run check:build && tsx script/build.ts",
     "test:follow-up": "tsx scripts/test_goal_follow_up.ts",
     "test:pas-years": "tsx scripts/test_pas_years.ts",
+    "test:classification": "tsx scripts/test_goal_classification.ts",
     "deploy:db": "tsx script/migrate-db.ts"
   },
   "dependencies": {

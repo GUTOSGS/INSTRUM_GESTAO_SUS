@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound } from "lucide-react";
+import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound, BarChart3 } from "lucide-react";
 import { pasYearFromPath } from "@/lib/pas-years";
 
 export function Header() {
@@ -51,6 +51,10 @@ export function Header() {
           </div>
 
           <div className="hidden sm:flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => navigate("/painel")} data-testid="link-dashboard">
+              <BarChart3 className="h-4 w-4 mr-1" />
+              Painel
+            </Button>
             {user ? (
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -98,7 +102,10 @@ export function Header() {
             )}
           </div>
 
-          <div className="sm:hidden">
+          <div className="sm:hidden flex items-center gap-1">
+            <Button variant="ghost" size="icon" className="h-10 w-10" onClick={() => navigate("/painel")} aria-label="Painel de metas" data-testid="link-dashboard-mobile">
+              <BarChart3 className="h-5 w-5" />
+            </Button>
             {user ? (
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>

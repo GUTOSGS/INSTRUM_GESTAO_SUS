@@ -8,6 +8,7 @@ import { Header } from "@/components/header";
 import Home from "@/pages/home";
 import ObjectivePage from "@/pages/objective";
 import ConferenciaPage from "@/pages/conferencia";
+import DashboardPage from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
 
 // PAS de qualquer ano cadastrado: /pas-<ano>/objective/<id>[/conferencia].
@@ -18,6 +19,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/painel" component={DashboardPage} />
       <Route path="/objective/:id" component={ObjectivePage} />
       <Route path="/objective/:id/conferencia" component={ConferenciaPage} />
       <Route path={PAS_OBJECTIVE_ROUTE} component={ObjectivePage} />

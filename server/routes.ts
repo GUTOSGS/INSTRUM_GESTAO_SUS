@@ -10,6 +10,7 @@ import { seed } from "./seed";
 import PDFDocument from "pdfkit";
 import ExcelJS from "exceljs";
 import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
+import { buildDashboardGoals } from "./dashboard";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -649,6 +650,21 @@ export async function registerRoutes(
         ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
         : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
     });
+  });
+
+  // Painel interativo: todas as metas do ano, já classificadas por período.
+  app.get("/api/pas-:year/dashboard", async (req, res) => {
+    const year = await resolvePasYear(req, res);
+    if (year === null) return;
+    const [tree, templates, results, statuses] = await Promise.all([
+      storage.getDirectivesWithObjectives(pasCycleFor(year)),
+      storage.getAllGoalTemplatesForYear(year),
+      storage.getAllGoalResultsForYear(year),
+      storage.getAllObjectiveStatuses(year),
+    ]);
+    const goals = buildDashboardGoals(tree, templates, results, statuses, year);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ year, generatedAt: new Date().toISOString(), goals });
   });
 
   app.put("/api/pas-:year/objectives/:id/goals", async (req, res) => {

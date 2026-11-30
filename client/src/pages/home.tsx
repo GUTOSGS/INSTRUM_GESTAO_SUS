@@ -54,6 +54,7 @@ import {
   ExternalLink,
   FileText,
   Archive,
+  BarChart3,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
@@ -282,6 +283,9 @@ export default function Home() {
           <p className="text-xs text-muted-foreground mt-1">
             Esta programação anual detalha as metas de {activeCycle}. Cada chefia registra os resultados por meta em Q1, Q2 e Q3.
           </p>
+          <Button size="sm" className="mt-3" onClick={() => navigate(`/painel?ano=${activeCycle}`)} data-testid="button-open-dashboard">
+            <BarChart3 className="h-4 w-4 mr-1" /> Abrir painel de metas (BI)
+          </Button>
         </Card>
       )}
       {activeCycle === "rdqa" && <Introducao />}
