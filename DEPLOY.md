@@ -61,3 +61,18 @@ Não é preciso mexer no código. Entre como administrador, vá na aba **Documen
 | `npm run check` | Verificação de tipos e testes |
 
 Os testes `test:pas` dependem de `pymupdf` (Python) e dos PDFs em `attached_assets/`.
+
+## Situação financeira (SIOPS)
+
+A tela **Financeiro** (`/financeiro`) mostra o Anexo 12 do RREO (receitas e despesas com
+ações e serviços públicos de saúde, % aplicado em ASPS pela LC 141/2012) de Varginha,
+buscado direto da consulta pública do SIOPS (`http://siops.datasus.gov.br/rel_LRF.php`).
+
+- Coleta automática: o app confere ao iniciar, a cada 6 horas enquanto está acordado e
+  sempre que alguém abre a tela; busca de novo quando a última coleta tem mais de 24 horas.
+  Não precisa de cron pago. Desligar: variável `SIOPS_AUTO_REFRESH=0`.
+- O administrador pode forçar com **Atualizar do SIOPS**.
+- Plano B, se o SIOPS recusar a conexão do Render: abrir a consulta do SIOPS no navegador,
+  gerar o demonstrativo do bimestre, salvar a página (Ctrl+S, "Página da Web, somente HTML")
+  e usar **Importar página do SIOPS**.
+- Outro município: variáveis `SIOPS_IBGE` (6 dígitos) e `SIOPS_MUNICIPIO` (nome como no SIOPS).

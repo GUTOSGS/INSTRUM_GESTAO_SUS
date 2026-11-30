@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { pgTable, text, varchar, integer, timestamp, pgEnum, unique, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { SiopsReport } from "./siops";
 
 export const statusEnum = pgEnum("entry_status", [
   "NAO_INICIADO",
@@ -177,6 +178,25 @@ export const objectiveStatuses = pgTable(
   ]
 );
 
+/** Anexo 12 do RREO (saúde) coletado do SIOPS, um registro por município, ano e bimestre. */
+export const siopsReports = pgTable(
+  "siops_reports",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    ibge: text("ibge").notNull(),
+    year: integer("year").notNull(),
+    bimester: integer("bimester").notNull(),
+    homologatedAt: text("homologated_at"),
+    /** "SIOPS" (coleta automática) ou "ARQUIVO" (página do SIOPS importada pelo administrador). */
+    source: text("source").notNull().default("SIOPS"),
+    data: jsonb("data").$type<SiopsReport>().notNull(),
+    fetchedAt: timestamp("fetched_at").notNull().defaultNow(),
+  },
+  (table) => [
+    unique("siops_report_unique").on(table.ibge, table.year, table.bimester),
+  ]
+);
+
 export const upsertEntrySchema = z.object({
   status: z.enum(["NAO_INICIADO", "EM_ANDAMENTO", "CONCLUIDO"]),
   resultado: z.string().default(""),
@@ -322,5 +342,6 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type DocumentLinksInput = z.infer<typeof documentLinksSchema>;
 export type DocumentLink = typeof documentLinks.$inferSelect;
 export type PasYear = typeof pasYears.$inferSelect;
+export type SiopsReportRow = typeof siopsReports.$inferSelect;
 export type CreatePasYearInput = z.infer<typeof createPasYearSchema>;
 export type UpdatePasYearInput = z.infer<typeof updatePasYearSchema>;

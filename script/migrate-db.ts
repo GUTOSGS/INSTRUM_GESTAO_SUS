@@ -31,6 +31,18 @@ const MIGRATIONS: string[] = [
   `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS nature text`,
   `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS lower_is_better integer`,
   `ALTER TABLE goal_templates ADD COLUMN IF NOT EXISTS validation_notes jsonb NOT NULL DEFAULT '{}'::jsonb`,
+  // Situação financeira: Anexo 12 do RREO coletado do SIOPS
+  `CREATE TABLE IF NOT EXISTS siops_reports (
+     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+     ibge text NOT NULL,
+     year integer NOT NULL,
+     bimester integer NOT NULL,
+     homologated_at text,
+     source text NOT NULL DEFAULT 'SIOPS',
+     data jsonb NOT NULL,
+     fetched_at timestamp NOT NULL DEFAULT now(),
+     CONSTRAINT siops_report_unique UNIQUE (ibge, year, bimester)
+   )`,
   // Sessões de login (o pacote não consegue criar a tabela no build de produção)
   ...SESSION_TABLE_SQL,
 ];
