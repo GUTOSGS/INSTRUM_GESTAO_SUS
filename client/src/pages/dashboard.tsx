@@ -18,6 +18,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -107,6 +108,19 @@ function readFiltersFromUrl(): Partial<Filters> & { year?: number } {
     situation: situation && ([...SITUATIONS, "NAO_PROGRAMADA"] as string[]).includes(situation) ? situation : null,
     search: params.get("busca") ?? "",
   };
+}
+
+const SHOW_SITUATION_KEY = "painel:mostrar-situacao";
+
+/** O link manda; sem indicação nele, vale a última escolha feita neste navegador. */
+function readShowSituation(): boolean {
+  const fromUrl = new URLSearchParams(window.location.search).get("mostrar_situacao");
+  if (fromUrl !== null) return fromUrl !== "0";
+  try {
+    return window.localStorage.getItem(SHOW_SITUATION_KEY) !== "0";
+  } catch {
+    return true;
+  }
 }
 
 function countSituations(goals: DashboardGoal[], period: Period) {
@@ -218,14 +232,17 @@ export default function DashboardPage() {
   const { data: pasYears, isLoading: yearsLoading } = usePasYears();
   const [year, setYear] = useState<number | null>(initial.year ?? null);
   const activeYear = year ?? currentPasYear(pasYears);
+  const [showSituation, setShowSituation] = useState(readShowSituation);
   const [filters, setFilters] = useState<Filters>({
     period: initial.period ?? "Q1",
     directive: initial.directive ?? null,
     objective: initial.objective ?? null,
     sector: initial.sector ?? null,
-    situation: initial.situation ?? null,
+    // Com a situação oculta, só o recorte "Não programadas" continua valendo.
+    situation: showSituation || initial.situation === "NAO_PROGRAMADA" ? initial.situation ?? null : null,
     search: initial.search ?? "",
   });
+  const [sortKey, setSortKey] = useState<"code" | "situation">("code");
   const [periodChosen, setPeriodChosen] = useState(Boolean(initial.period));
 
   const { data, isLoading, error } = useQuery<DashboardData>({
@@ -255,8 +272,9 @@ export default function DashboardPage() {
     if (filters.sector) params.set("setor", filters.sector);
     if (filters.situation) params.set("situacao", filters.situation);
     if (filters.search) params.set("busca", filters.search);
+    params.set("mostrar_situacao", showSituation ? "1" : "0");
     window.history.replaceState(null, "", `/painel?${params.toString()}`);
-  }, [filters, activeYear]);
+  }, [filters, activeYear, showSituation]);
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const toggle = <K extends keyof Filters>(key: K, value: Filters[K]) =>
@@ -265,6 +283,19 @@ export default function DashboardPage() {
       if (key === "directive" && next.directive !== f.directive) next.objective = null;
       return next;
     });
+  const changeShowSituation = (show: boolean) => {
+    setShowSituation(show);
+    try {
+      window.localStorage.setItem(SHOW_SITUATION_KEY, show ? "1" : "0");
+    } catch {
+      // Navegador sem armazenamento: a escolha vale só para esta visita.
+    }
+    if (!show) {
+      // Filtro e ordenação por situação revelariam o que foi ocultado.
+      setSortKey("code");
+      setFilters((f) => (f.situation && f.situation !== "NAO_PROGRAMADA" ? { ...f, situation: null } : f));
+    }
+  };
   const setPeriod = (period: Period) => { setPeriodChosen(true); set({ period }); };
 
   const directives = useMemo(() => {
@@ -298,6 +329,7 @@ export default function DashboardPage() {
   const filtered = useMemo(() => applyFilters(), [goals, filters]);
   const forKpis = useMemo(() => applyFilters(["situation"]), [goals, filters]);
   const kpi = countSituations(forKpis, filters.period);
+  const kpiFilled = kpi.programmed - kpi.counts.SEM_RESULTADO;
 
   const periodRows = useMemo(() => {
     const base = applyFilters(["situation"]);
@@ -354,14 +386,19 @@ export default function DashboardPage() {
   const exportCsv = () => {
     const header = [
       "Diretriz", "Objetivo", "Código", "Meta", "Indicador", "Unidade", `Meta ${activeYear}`, "Natureza", "Menor é melhor",
-      ...PERIODS.flatMap((p) => [`${PERIOD_SHORT[p]} resultado`, `${PERIOD_SHORT[p]} parâmetro`, `${PERIOD_SHORT[p]} situação`, `${PERIOD_SHORT[p]} justificativa`]),
+      ...PERIODS.flatMap((p) => [
+        `${PERIOD_SHORT[p]} resultado`, `${PERIOD_SHORT[p]} parâmetro`,
+        ...(showSituation ? [`${PERIOD_SHORT[p]} situação`] : []),
+        `${PERIOD_SHORT[p]} justificativa`,
+      ]),
     ];
     const lines = filtered.map((g) => [
       `${g.directiveLabel} · ${g.directiveName}`, `${g.objectiveLabel} ${g.objectiveName}`, g.code, g.description, g.indicator, g.unit,
       g.target, g.nature === "CUMULATIVA" ? "Cumulativa" : "Não cumulativa", g.lowerIsBetter ? "Sim" : "Não",
       ...PERIODS.flatMap((p) => {
         const cell = g.periods[p];
-        return [cell.result, fmtNum(cell.parameter), g.programmed ? (cell.situation ? SITUATION_LABELS[cell.situation] : cell.hidden ? "Em preenchimento" : "") : "Não programada", cell.justification];
+        const situation = g.programmed ? (cell.situation ? SITUATION_LABELS[cell.situation] : cell.hidden ? "Em preenchimento" : "") : "Não programada";
+        return [cell.result, fmtNum(cell.parameter), ...(showSituation ? [situation] : []), cell.justification];
       }),
     ]);
     const csv = "﻿" + [header, ...lines].map((row) => row.map(csvEscape).join(";")).join("\r\n");
@@ -374,7 +411,6 @@ export default function DashboardPage() {
     URL.revokeObjectURL(url);
   };
 
-  const [sortKey, setSortKey] = useState<"code" | "situation">("code");
   const [showAll, setShowAll] = useState(false);
   const tableRows = useMemo(() => {
     const rows = [...filtered];
@@ -423,7 +459,9 @@ export default function DashboardPage() {
           </Button>
           <h2 className="text-xl font-semibold sm:text-2xl">Painel de metas da PAS {activeYear}</h2>
           <p className="text-sm text-muted-foreground">
-            Situação das metas por quadrimestre (RDQA) e no RAG, com os critérios do Consolidado PAS/RDQA.
+            {showSituation
+              ? "Situação das metas por quadrimestre (RDQA) e no RAG, com os critérios do Consolidado PAS/RDQA."
+              : "Resultados das metas por quadrimestre (RDQA) e no RAG."}
             {data?.generatedAt && <> Dados de {new Date(data.generatedAt).toLocaleString("pt-BR")}.</>}
           </p>
         </div>
@@ -468,14 +506,16 @@ export default function DashboardPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={filters.situation ?? "all"} onValueChange={(v) => set({ situation: v === "all" ? null : (v as Filters["situation"]) })}>
-            <SelectTrigger data-testid="filter-situation"><SelectValue placeholder="Situação" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as situações</SelectItem>
-              {SITUATIONS.map((s) => <SelectItem key={s} value={s}>{SITUATION_LABELS[s]}</SelectItem>)}
-              <SelectItem value="NAO_PROGRAMADA">Não programadas</SelectItem>
-            </SelectContent>
-          </Select>
+          {showSituation && (
+            <Select value={filters.situation ?? "all"} onValueChange={(v) => set({ situation: v === "all" ? null : (v as Filters["situation"]) })}>
+              <SelectTrigger data-testid="filter-situation"><SelectValue placeholder="Situação" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as situações</SelectItem>
+                {SITUATIONS.map((s) => <SelectItem key={s} value={s}>{SITUATION_LABELS[s]}</SelectItem>)}
+                <SelectItem value="NAO_PROGRAMADA">Não programadas</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           {sectors.length > 0 ? (
             <Select value={filters.sector ?? "all"} onValueChange={(v) => set({ sector: v === "all" ? null : v })}>
               <SelectTrigger data-testid="filter-sector"><SelectValue placeholder="Setor" /></SelectTrigger>
@@ -491,27 +531,32 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
-        {(hasFilters || sectors.length > 0) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {sectors.length > 0 && (
-              <div className="relative w-56">
-                <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder="Buscar meta…" className="h-8 pl-8" />
-              </div>
-            )}
-            {chips.map((chip) => (
-              <Badge key={chip.label} variant="secondary" className="gap-1 pr-1">
-                {chip.label}
-                <button type="button" onClick={chip.clear} aria-label={`Remover filtro ${chip.label}`} className="rounded hover:bg-background"><X className="h-3 w-3" /></button>
-              </Badge>
-            ))}
-            {hasFilters && (
-              <Button variant="ghost" size="sm" className="h-7" onClick={() => set({ directive: null, objective: null, sector: null, situation: null, search: "" })} data-testid="button-clear-filters">
-                <FilterX className="mr-1 h-3.5 w-3.5" /> Limpar filtros
-              </Button>
-            )}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <label
+            className="flex cursor-pointer items-center gap-2 py-1 pr-2 text-sm font-medium print:hidden"
+            title="Desmarque para esconder se a meta foi atingida, não atingida, requer validação etc. Vale para a tela, a impressão/PDF e a planilha."
+          >
+            <Checkbox checked={showSituation} onCheckedChange={(v) => changeShowSituation(v === true)} data-testid="checkbox-show-situation" />
+            Mostrar situação das metas
+          </label>
+          {sectors.length > 0 && (
+            <div className="relative w-56">
+              <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder="Buscar meta…" className="h-8 pl-8" />
+            </div>
+          )}
+          {chips.map((chip) => (
+            <Badge key={chip.label} variant="secondary" className="gap-1 pr-1">
+              {chip.label}
+              <button type="button" onClick={chip.clear} aria-label={`Remover filtro ${chip.label}`} className="rounded hover:bg-background"><X className="h-3 w-3" /></button>
+            </Badge>
+          ))}
+          {hasFilters && (
+            <Button variant="ghost" size="sm" className="h-7" onClick={() => set({ directive: null, objective: null, sector: null, situation: null, search: "" })} data-testid="button-clear-filters">
+              <FilterX className="mr-1 h-3.5 w-3.5" /> Limpar filtros
+            </Button>
+          )}
+        </div>
       </Card>
 
       {hiddenGoals > 0 && (
@@ -525,13 +570,16 @@ export default function DashboardPage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+      <div className={`grid grid-cols-2 gap-3 ${showSituation ? "sm:grid-cols-4 lg:grid-cols-8" : "sm:grid-cols-3"}`}>
         <KpiTile testId="kpi-total" label="Metas" value={String(kpi.total)} sub={`${kpi.planned} programadas (${fmtPct(pct(kpi.planned, kpi.total))})`} />
         <KpiTile
           testId="kpi-nao-programadas" label="Não programadas" value={String(kpi.notProgrammed)} sub={fmtPct(pct(kpi.notProgrammed, kpi.total))}
           active={filters.situation === "NAO_PROGRAMADA"} onClick={() => toggle("situation", "NAO_PROGRAMADA")}
         />
-        {SITUATIONS.map((s) => (
+        {!showSituation && (
+          <KpiTile testId="kpi-preenchidas" label="Com resultado preenchido" value={fmtPct(pct(kpiFilled, kpi.programmed))} sub={`${kpiFilled} de ${kpi.programmed}`} />
+        )}
+        {showSituation && SITUATIONS.map((s) => (
           <KpiTile
             key={s} testId={`kpi-${s}`} label={SITUATION_LABELS[s]} color={SITUATION_COLORS[s]}
             value={fmtPct(pct(kpi.counts[s], kpi.programmed))} sub={`${kpi.counts[s]} de ${kpi.programmed}`}
@@ -540,43 +588,45 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className={`grid gap-4 ${showSituation ? "lg:grid-cols-2" : ""}`}>
         {/* Situação por período */}
-        <Card className="p-4">
-          <h3 className="font-semibold">Situação das programadas por período</h3>
-          <p className="mb-2 text-xs text-muted-foreground">Clique em um período para analisá-lo; clique em uma cor para filtrar a situação.</p>
-          <ResponsiveContainer width="100%" height={230}>
-            <BarChart data={periodRows} layout="vertical" margin={{ left: 8, right: 16 }} barCategoryGap={10}>
-              <CartesianGrid horizontal={false} stroke="#eceff1" />
-              <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" width={64} tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip content={<StackTooltip />} cursor={{ fill: "rgba(0,69,82,0.06)" }} />
-              {SITUATIONS.map((s) => (
-                <Bar
-                  key={s} dataKey={s} stackId="a" fill={SITUATION_COLORS[s]} stroke="#fff" strokeWidth={2} isAnimationActive={false}
-                  onClick={(row: any) => { setPeriod(row.period); toggle("situation", s); }} className="cursor-pointer"
-                >
-                  {periodRows.map((row) => (
-                    <Cell
-                      key={String(row.period)}
-                      fillOpacity={(row.period === filters.period ? 1 : 0.45) * (filters.situation && filters.situation !== s ? 0.35 : 1)}
-                    />
-                  ))}
-                  <LabelList dataKey={s} position="center" formatter={(v: number) => (v >= 9 ? fmtPct(v) : "")} style={{ fill: "#fff", fontSize: 11, fontWeight: 600 }} />
+        {showSituation && (
+          <Card className="p-4">
+            <h3 className="font-semibold">Situação das programadas por período</h3>
+            <p className="mb-2 text-xs text-muted-foreground">Clique em um período para analisá-lo; clique em uma cor para filtrar a situação.</p>
+            <ResponsiveContainer width="100%" height={230}>
+              <BarChart data={periodRows} layout="vertical" margin={{ left: 8, right: 16 }} barCategoryGap={10}>
+                <CartesianGrid horizontal={false} stroke="#eceff1" />
+                <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" width={64} tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+                <Tooltip content={<StackTooltip />} cursor={{ fill: "rgba(0,69,82,0.06)" }} />
+                {SITUATIONS.map((s) => (
+                  <Bar
+                    key={s} dataKey={s} stackId="a" fill={SITUATION_COLORS[s]} stroke="#fff" strokeWidth={2} isAnimationActive={false}
+                    onClick={(row: any) => { setPeriod(row.period); toggle("situation", s); }} className="cursor-pointer"
+                  >
+                    {periodRows.map((row) => (
+                      <Cell
+                        key={String(row.period)}
+                        fillOpacity={(row.period === filters.period ? 1 : 0.45) * (filters.situation && filters.situation !== s ? 0.35 : 1)}
+                      />
+                    ))}
+                    <LabelList dataKey={s} position="center" formatter={(v: number) => (v >= 9 ? fmtPct(v) : "")} style={{ fill: "#fff", fontSize: 11, fontWeight: 600 }} />
+                  </Bar>
+                ))}
+                <Bar dataKey="vazio" stackId="a" fill={MUTED} isAnimationActive={false} onClick={(row: any) => setPeriod(row.period)} className="cursor-pointer">
+                  <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? (anyHidden ? "Ainda sem resultados publicados" : "Ainda sem resultados lançados") : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
                 </Bar>
-              ))}
-              <Bar dataKey="vazio" stackId="a" fill={MUTED} isAnimationActive={false} onClick={(row: any) => setPeriod(row.period)} className="cursor-pointer">
-                <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? (anyHidden ? "Ainda sem resultados publicados" : "Ainda sem resultados lançados") : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-          <SituationLegend selected={filters.situation === "NAO_PROGRAMADA" ? null : filters.situation} onSelect={(s) => toggle("situation", s)} />
-        </Card>
+              </BarChart>
+            </ResponsiveContainer>
+            <SituationLegend selected={filters.situation === "NAO_PROGRAMADA" ? null : filters.situation} onSelect={(s) => toggle("situation", s)} />
+          </Card>
+        )}
 
         {/* Evolução */}
         <Card className="p-4">
           <h3 className="font-semibold">Evolução ao longo do ano</h3>
-          <p className="mb-2 text-xs text-muted-foreground">Percentual de metas programadas atingidas e com resultado preenchido em cada período.</p>
+          <p className="mb-2 text-xs text-muted-foreground">{showSituation ? "Percentual de metas programadas atingidas e com resultado preenchido em cada período." : "Percentual de metas programadas com resultado preenchido em cada período."}</p>
           <ResponsiveContainer width="100%" height={230}>
             <LineChart data={evolutionRows} margin={{ left: 8, right: 32, top: 20 }}>
               <CartesianGrid vertical={false} stroke="#eceff1" />
@@ -584,78 +634,86 @@ export default function DashboardPage() {
               <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
               <Tooltip formatter={(v: any, name: string) => [v === null || v === undefined ? "sem resultados" : fmtPct(Number(v)), name]} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Line type="linear" dataKey="atingidas" name="Atingidas" stroke={SITUATION_COLORS.ATINGIDA} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} activeDot={{ r: 6 }} isAnimationActive={false}>
-                <LabelList dataKey="atingidas" position="top" formatter={(v: number | null) => (v ? fmtPct(v) : "")} style={{ fontSize: 11 }} />
+              {showSituation && (
+                <Line type="linear" dataKey="atingidas" name="Atingidas" stroke={SITUATION_COLORS.ATINGIDA} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} activeDot={{ r: 6 }} isAnimationActive={false}>
+                  <LabelList dataKey="atingidas" position="top" formatter={(v: number | null) => (v ? fmtPct(v) : "")} style={{ fontSize: 11 }} />
+                </Line>
+              )}
+              <Line type="linear" dataKey="preenchidas" name="Com resultado preenchido" stroke="#5b6670" strokeDasharray="4 3" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} isAnimationActive={false}>
+                {!showSituation && <LabelList dataKey="preenchidas" position="top" formatter={(v: number | null) => (v ? fmtPct(v) : "")} style={{ fontSize: 11 }} />}
               </Line>
-              <Line type="linear" dataKey="preenchidas" name="Com resultado preenchido" stroke="#5b6670" strokeDasharray="4 3" strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </Card>
 
         {/* Por diretriz */}
-        <Card className="p-4">
-          <h3 className="font-semibold">Situação por diretriz · {periodLabel}</h3>
-          <p className="mb-2 text-xs text-muted-foreground">Percentuais sobre as programadas de cada diretriz. Clique em uma barra para filtrar a diretriz.</p>
-          <ResponsiveContainer width="100%" height={Math.max(200, directiveRows.length * 40 + 30)}>
-            <BarChart data={directiveRows} layout="vertical" margin={{ left: 8, right: 16 }} barCategoryGap={8}>
-              <CartesianGrid horizontal={false} stroke="#eceff1" />
-              <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" width={96} tick={{ fontSize: 12 }} tickFormatter={(v, i) => `${v} (n=${directiveRows[i]?.n ?? 0})`} axisLine={false} tickLine={false} />
-              <Tooltip content={<StackTooltip />} cursor={{ fill: "rgba(0,69,82,0.06)" }} />
-              {SITUATIONS.map((s) => (
-                <Bar key={s} dataKey={s} stackId="a" fill={SITUATION_COLORS[s]} stroke="#fff" strokeWidth={2} isAnimationActive={false}
-                  onClick={(row: any) => toggle("directive", row.id)} className="cursor-pointer">
-                  {directiveRows.map((row) => (
-                    <Cell key={String(row.id)} fillOpacity={(filters.directive && filters.directive !== row.id ? 0.3 : 1) * (filters.situation && filters.situation !== s ? 0.35 : 1)} />
-                  ))}
-                  <LabelList dataKey={s} position="center" formatter={(v: number) => (v >= 10 ? fmtPct(v) : "")} style={{ fill: "#fff", fontSize: 11, fontWeight: 600 }} />
-                </Bar>
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-          <SituationLegend selected={filters.situation === "NAO_PROGRAMADA" ? null : filters.situation} onSelect={(s) => toggle("situation", s)} />
-        </Card>
+        {showSituation && (
+          <Card className="p-4">
+            <h3 className="font-semibold">Situação por diretriz · {periodLabel}</h3>
+            <p className="mb-2 text-xs text-muted-foreground">Percentuais sobre as programadas de cada diretriz. Clique em uma barra para filtrar a diretriz.</p>
+            <ResponsiveContainer width="100%" height={Math.max(200, directiveRows.length * 40 + 30)}>
+              <BarChart data={directiveRows} layout="vertical" margin={{ left: 8, right: 16 }} barCategoryGap={8}>
+                <CartesianGrid horizontal={false} stroke="#eceff1" />
+                <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" width={96} tick={{ fontSize: 12 }} tickFormatter={(v, i) => `${v} (n=${directiveRows[i]?.n ?? 0})`} axisLine={false} tickLine={false} />
+                <Tooltip content={<StackTooltip />} cursor={{ fill: "rgba(0,69,82,0.06)" }} />
+                {SITUATIONS.map((s) => (
+                  <Bar key={s} dataKey={s} stackId="a" fill={SITUATION_COLORS[s]} stroke="#fff" strokeWidth={2} isAnimationActive={false}
+                    onClick={(row: any) => toggle("directive", row.id)} className="cursor-pointer">
+                    {directiveRows.map((row) => (
+                      <Cell key={String(row.id)} fillOpacity={(filters.directive && filters.directive !== row.id ? 0.3 : 1) * (filters.situation && filters.situation !== s ? 0.35 : 1)} />
+                    ))}
+                    <LabelList dataKey={s} position="center" formatter={(v: number) => (v >= 10 ? fmtPct(v) : "")} style={{ fill: "#fff", fontSize: 11, fontWeight: 600 }} />
+                  </Bar>
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
+            <SituationLegend selected={filters.situation === "NAO_PROGRAMADA" ? null : filters.situation} onSelect={(s) => toggle("situation", s)} />
+          </Card>
+        )}
 
         {/* Alcance por objetivo */}
-        <Card className="p-4">
-          <h3 className="font-semibold">Metas atingidas por objetivo</h3>
-          <p className="mb-2 text-xs text-muted-foreground">Percentual de programadas atingidas em cada RDQA. Clique em um objetivo para filtrar.</p>
-          <ResponsiveContainer width="100%" height={Math.max(220, objectiveRows.length * 34 + 60)}>
-            <BarChart data={objectiveRows} layout="vertical" margin={{ left: 8, right: 40 }} barCategoryGap={6} barGap={2}>
-              <CartesianGrid horizontal={false} stroke="#eceff1" />
-              <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11 }} tickFormatter={(v: string) => (v.length > 24 ? `${v.slice(0, 23)}…` : v)} axisLine={false} tickLine={false} />
-              <Tooltip
-                cursor={{ fill: "rgba(0,69,82,0.06)" }}
-                content={({ active, payload }: any) => {
-                  if (!active || !payload?.length) return null;
-                  const row = payload[0].payload;
-                  return (
-                    <div className="rounded-md border bg-background p-2 text-xs shadow-md">
-                      <p className="mb-1 font-semibold">{row.fullName} <span className="font-normal text-muted-foreground">(n={row.n})</span></p>
-                      {PERIODS.filter((p) => periodsWithData.has(p)).map((p) => (
-                        <div key={p} className="flex items-center gap-2">
-                          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: PERIOD_COLORS[p] }} />
-                          <span className="flex-1">{PERIOD_SHORT[p]}</span>
-                          <span className="tabular-nums">{row[`${p}_n`]} ({fmtPct(row[p])})</span>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              {PERIODS.filter((p) => periodsWithData.has(p)).map((p) => (
-                <Bar key={p} dataKey={p} name={PERIOD_SHORT[p]} fill={PERIOD_COLORS[p]} radius={[0, 4, 4, 0]} isAnimationActive={false}
-                  onClick={(row: any) => toggle("objective", row.id)} className="cursor-pointer">
-                  {objectiveRows.map((row) => (
-                    <Cell key={String(row.id)} fillOpacity={filters.objective && filters.objective !== row.id ? 0.3 : 1} />
-                  ))}
-                </Bar>
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-        </Card>
+        {showSituation && (
+          <Card className="p-4">
+            <h3 className="font-semibold">Metas atingidas por objetivo</h3>
+            <p className="mb-2 text-xs text-muted-foreground">Percentual de programadas atingidas em cada RDQA. Clique em um objetivo para filtrar.</p>
+            <ResponsiveContainer width="100%" height={Math.max(220, objectiveRows.length * 34 + 60)}>
+              <BarChart data={objectiveRows} layout="vertical" margin={{ left: 8, right: 40 }} barCategoryGap={6} barGap={2}>
+                <CartesianGrid horizontal={false} stroke="#eceff1" />
+                <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11 }} tickFormatter={(v: string) => (v.length > 24 ? `${v.slice(0, 23)}…` : v)} axisLine={false} tickLine={false} />
+                <Tooltip
+                  cursor={{ fill: "rgba(0,69,82,0.06)" }}
+                  content={({ active, payload }: any) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0].payload;
+                    return (
+                      <div className="rounded-md border bg-background p-2 text-xs shadow-md">
+                        <p className="mb-1 font-semibold">{row.fullName} <span className="font-normal text-muted-foreground">(n={row.n})</span></p>
+                        {PERIODS.filter((p) => periodsWithData.has(p)).map((p) => (
+                          <div key={p} className="flex items-center gap-2">
+                            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: PERIOD_COLORS[p] }} />
+                            <span className="flex-1">{PERIOD_SHORT[p]}</span>
+                            <span className="tabular-nums">{row[`${p}_n`]} ({fmtPct(row[p])})</span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                {PERIODS.filter((p) => periodsWithData.has(p)).map((p) => (
+                  <Bar key={p} dataKey={p} name={PERIOD_SHORT[p]} fill={PERIOD_COLORS[p]} radius={[0, 4, 4, 0]} isAnimationActive={false}
+                    onClick={(row: any) => toggle("objective", row.id)} className="cursor-pointer">
+                    {objectiveRows.map((row) => (
+                      <Cell key={String(row.id)} fillOpacity={filters.objective && filters.objective !== row.id ? 0.3 : 1} />
+                    ))}
+                  </Bar>
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
+          </Card>
+        )}
       </div>
 
       {/* Tabela */}
@@ -665,11 +723,13 @@ export default function DashboardPage() {
             <h3 className="font-semibold">Metas · {periodLabel}</h3>
             <p className="text-xs text-muted-foreground">{filtered.length} meta(s) no recorte atual. Clique no código para abrir o objetivo.</p>
           </div>
-          <div className="flex items-center gap-2 print:hidden">
-            <span className="text-xs text-muted-foreground">Ordenar por</span>
-            <Button size="sm" variant={sortKey === "code" ? "default" : "secondary"} className="h-7" onClick={() => setSortKey("code")}>Código</Button>
-            <Button size="sm" variant={sortKey === "situation" ? "default" : "secondary"} className="h-7" onClick={() => setSortKey("situation")}>Situação</Button>
-          </div>
+          {showSituation && (
+            <div className="flex items-center gap-2 print:hidden">
+              <span className="text-xs text-muted-foreground">Ordenar por</span>
+              <Button size="sm" variant={sortKey === "code" ? "default" : "secondary"} className="h-7" onClick={() => setSortKey("code")}>Código</Button>
+              <Button size="sm" variant={sortKey === "situation" ? "default" : "secondary"} className="h-7" onClick={() => setSortKey("situation")}>Situação</Button>
+            </div>
+          )}
         </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm" data-testid="table-goals">
@@ -680,7 +740,7 @@ export default function DashboardPage() {
                 <th className="py-2 pr-2">Meta {activeYear}</th>
                 <th className="py-2 pr-2">Parâmetro</th>
                 <th className="py-2 pr-2">Resultado</th>
-                <th className="py-2 pr-2">Situação</th>
+                {showSituation && <th className="py-2 pr-2">Situação</th>}
                 <th className="py-2">Justificativa</th>
               </tr>
             </thead>
@@ -705,8 +765,8 @@ export default function DashboardPage() {
                       </div>
                     </td>
                     <td className="py-2 pr-2 tabular-nums">{fmtNum(cell.parameter) || "—"}</td>
-                    <td className="py-2 pr-2">{cell.result || <span className="text-muted-foreground">—</span>}</td>
-                    <td className="py-2 pr-2"><SituationBadge situation={cell.situation} programmed={g.programmed} hidden={cell.hidden} /></td>
+                    <td className="py-2 pr-2">{cell.result || <span className="text-muted-foreground">{!showSituation && g.programmed && cell.hidden ? "Em preenchimento" : "—"}</span>}</td>
+                    {showSituation && <td className="py-2 pr-2"><SituationBadge situation={cell.situation} programmed={g.programmed} hidden={cell.hidden} /></td>}
                     <td className="max-w-xs py-2 text-xs text-muted-foreground"><p className="line-clamp-3">{cell.justification}</p></td>
                   </tr>
                 );
@@ -723,14 +783,16 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      <Card className="flex gap-2 p-4 text-xs text-muted-foreground">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <div className="space-y-1">
-          <p><b>Como a situação é calculada.</b> Metas não cumulativas (percentuais, coberturas, razões, situação 0/1) comparam o resultado direto com a meta anual. Metas cumulativas (contagens) usam a meta anual ÷ 3 em cada RDQA e a meta anual no RAG. Nas metas em que menor é melhor, atinge quem fica igual ou abaixo do parâmetro.</p>
-          <p>Campo vazio = Sem resultado. "Sem apuração" e "NSA" são situações distintas de zero. Resultado com texto misturado ou meta sem número comparável aparece como Requer validação. Meta anual vazia ou 0 = Não programada, fora do cálculo de alcance.</p>
-          <p>A classificação é automática e apoia a análise; ela não substitui a conferência das entregas.</p>
-        </div>
-      </Card>
+      {showSituation && (
+        <Card className="flex gap-2 p-4 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="space-y-1">
+            <p><b>Como a situação é calculada.</b> Metas não cumulativas (percentuais, coberturas, razões, situação 0/1) comparam o resultado direto com a meta anual. Metas cumulativas (contagens) usam a meta anual ÷ 3 em cada RDQA e a meta anual no RAG. Nas metas em que menor é melhor, atinge quem fica igual ou abaixo do parâmetro.</p>
+            <p>Campo vazio = Sem resultado. "Sem apuração" e "NSA" são situações distintas de zero. Resultado com texto misturado ou meta sem número comparável aparece como Requer validação. Meta anual vazia ou 0 = Não programada, fora do cálculo de alcance.</p>
+            <p>A classificação é automática e apoia a análise; ela não substitui a conferência das entregas.</p>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
