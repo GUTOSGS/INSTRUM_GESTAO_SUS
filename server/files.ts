@@ -17,7 +17,7 @@ import {
   type Account, type ResultPeriod,
 } from "@shared/schema";
 import {
-  ATTACHMENT_PERIODS, FILE_TYPES, MAX_FILES_PER_PERIOD, MAX_FILE_BYTES, MAX_FILE_MB, MAX_LARGE_FILE_MB, fileExtension,
+  ATTACHMENT_PERIODS, FILE_TYPES, MAX_FILES_PER_PERIOD, MAX_FILE_BYTES, MAX_FILE_MB, fileExtension,
   type AttachmentInfo, type AttachmentLimits,
 } from "@shared/files";
 import { db } from "./db";
@@ -269,7 +269,7 @@ export function registerFileRoutes(app: Express, deps: {
 
   app.get("/api/anexos-limites", (_req, res) => {
     const direct = objectStorage() !== null;
-    const limits: AttachmentLimits = { direct, maxFileMb: direct ? MAX_LARGE_FILE_MB : MAX_FILE_MB };
+    const limits: AttachmentLimits = { direct, maxFileMb: MAX_FILE_MB };
     return res.json(limits);
   });
 
@@ -298,7 +298,7 @@ export function registerFileRoutes(app: Express, deps: {
       const store = objectStorage();
       if (!store) throw new FileError("O armazenamento de anexos não está configurado.", 503);
       const sizeBytes = Number(req.query.sizeBytes);
-      const info = checkFileInfo(req.query.fileName, sizeBytes, MAX_LARGE_FILE_MB);
+      const info = checkFileInfo(req.query.fileName, sizeBytes);
       await checkFileCount(db, target);
       const expired = await db.select({ id: storedFiles.id }).from(storedFiles).where(and(
         eq(storedFiles.storage, "S3_PENDING"), lt(storedFiles.createdAt, new Date(Date.now() - PENDING_MS))));

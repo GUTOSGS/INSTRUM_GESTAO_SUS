@@ -1,7 +1,7 @@
 /**
  * Armazenamento de arquivos grandes compatível com S3 (Neon Object Storage ou
  * Cloudflare R2). O navegador envia e baixa direto de lá por links assinados e
- * temporários: um arquivo de 100 MB não passa pela memória do site.
+ * temporários: o arquivo não passa pela memória do site.
  * Sem as variáveis abaixo, os anexos ficam no banco, com limite menor.
  */
 import { createHash } from "node:crypto";

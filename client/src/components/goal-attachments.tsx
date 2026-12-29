@@ -25,13 +25,15 @@ export function useGoalAttachments(year: number | null, objectiveId: number, tem
   return (data ?? []).filter((item) => item.goalTemplateId === templateId);
 }
 
-export function GoalAttachments({ year, objectiveId, templateId, period, periodLabel, attachments, disabled }: {
+export function GoalAttachments({ year, objectiveId, templateId, period, periodLabel, attachments, linkFieldId, disabled }: {
   year: number;
   objectiveId: number;
   templateId: number;
   period: ResultPeriod;
   periodLabel: string;
   attachments: AttachmentInfo[];
+  /** Campo "Evidências / links" do mesmo período. */
+  linkFieldId: string;
   disabled: boolean;
 }) {
   const { toast } = useToast();
@@ -117,6 +119,23 @@ export function GoalAttachments({ year, objectiveId, templateId, period, periodL
           </>
         )}
       </div>
+      {!disabled && (
+        <div className="rounded-md border border-primary/40 bg-background p-3" data-testid={`notice-attachments-${templateId}`}>
+          <p className="text-base font-bold uppercase text-primary">Anexar apenas o essencial</p>
+          <p className="text-sm">
+            <strong>Dê preferência a enviar o link</strong> do documento (Drive, SEI, portal).{" "}
+            <button type="button" className="font-semibold text-primary underline underline-offset-2" data-testid={`button-paste-link-${templateId}`}
+              onClick={() => document.getElementById(linkFieldId)?.focus()}>
+              Colar link no campo "Evidências / links"
+            </button>
+          </p>
+          <p className="mt-2 text-sm">
+            <strong>Confira se o link abre para outras pessoas</strong>, principalmente os do Google Drive: abra-o em uma janela anônima.
+            Se pedir acesso, no Drive use <strong>Compartilhar</strong> e, em <strong>Acesso geral</strong>, escolha{" "}
+            <strong>Qualquer pessoa com o link</strong>, como <strong>Leitor</strong>.
+          </p>
+        </div>
+      )}
       {items.length === 0 && <p className="text-sm font-medium">Nenhum anexo neste período.</p>}
       {items.length > 0 && (
         <ul className="space-y-1">
@@ -151,7 +170,7 @@ export function GoalAttachments({ year, objectiveId, templateId, period, periodL
           </p>
           <p className="flex items-start gap-2 rounded-md border border-amber-400 bg-amber-50 p-2 font-semibold text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            Não envie nada que identifique pacientes (nome, CPF, cartão SUS, rosto, prontuário).
+            Não envie arquivo nem link que identifique pacientes (nome, CPF, cartão SUS, rosto, prontuário).
           </p>
         </div>
       )}
