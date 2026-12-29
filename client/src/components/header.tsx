@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LoginModal } from "./login-modal";
 import { ChangePasswordModal } from "./change-password-modal";
+import { FillGuide } from "./fill-guide";
 import {
   Sheet,
   SheetContent,
@@ -12,7 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound, BarChart3, Landmark } from "lucide-react";
+import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound, BarChart3, CircleHelp, Landmark } from "lucide-react";
 import { pasYearFromPath } from "@/lib/pas-years";
 
 export function Header() {
@@ -20,6 +21,8 @@ export function Header() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const showGuide = Boolean(user) && user?.role !== "VIEWER";
   const [, navigate] = useLocation();
   const pasYear = pasYearFromPath(window.location.pathname);
 
@@ -74,6 +77,12 @@ export function Header() {
                     </Badge>
                   )}
                 </div>
+                {showGuide && (
+                  <Button variant="ghost" size="sm" onClick={() => setGuideOpen(true)} data-testid="button-help">
+                    <CircleHelp className="h-4 w-4 mr-1" />
+                    Ajuda
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -145,6 +154,17 @@ export function Header() {
                         <ShieldCheck className="h-3 w-3" /> Admin
                       </Badge>
                     )}
+                    {showGuide && (
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start h-11"
+                        onClick={() => { setMenuOpen(false); setGuideOpen(true); }}
+                        data-testid="button-help-mobile"
+                      >
+                        <CircleHelp className="h-4 w-4 mr-2" />
+                        Ajuda
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       className="w-full justify-start h-11"
@@ -185,6 +205,7 @@ export function Header() {
         </div>
       </header>
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
+      <FillGuide open={guideOpen} onOpenChange={setGuideOpen} />
       <ChangePasswordModal
         open={changePasswordOpen || (Boolean(user) && mustChangePassword)}
         onOpenChange={setChangePasswordOpen}
