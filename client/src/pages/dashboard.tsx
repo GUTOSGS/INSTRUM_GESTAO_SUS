@@ -236,6 +236,7 @@ export default function DashboardPage() {
   });
   const goals = data?.goals ?? [];
   const hiddenGoals = goals.filter((g) => g.periods[filters.period].hidden).length;
+  const anyHidden = goals.some((g) => PERIODS.some((p) => g.periods[p].hidden));
 
   // Abre no último período com algum resultado preenchido.
   useEffect(() => {
@@ -565,7 +566,7 @@ export default function DashboardPage() {
                 </Bar>
               ))}
               <Bar dataKey="vazio" stackId="a" fill={MUTED} isAnimationActive={false} onClick={(row: any) => setPeriod(row.period)} className="cursor-pointer">
-                <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? (hiddenGoals ? "Ainda sem resultados publicados" : "Ainda sem resultados lançados") : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
+                <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? (anyHidden ? "Ainda sem resultados publicados" : "Ainda sem resultados lançados") : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
