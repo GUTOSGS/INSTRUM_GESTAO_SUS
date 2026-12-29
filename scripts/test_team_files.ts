@@ -3,7 +3,7 @@ import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "..
 import { objectStorage } from "../server/object-storage";
 import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
-import { createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
+import { canSeeHistory, createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
 import { deliveredResults, publicObjectiveView } from "../server/public-view";
 import { fileExtension } from "../shared/files";
 import { contentSecurityPolicy, createAttemptLimiter, isGuessablePassword } from "../server/security";
@@ -59,7 +59,7 @@ assert.match(contentSecurityPolicy({ AWS_ENDPOINT_URL_S3: "https://s3.exemplo.co
 const view = {
   templates: [{ validationNotes: { Q1: "motivo" } }] as unknown as GoalTemplate[],
   results: [{ resultValue: "10" }] as unknown as GoalResult[],
-  objectiveStatus: { status: "DRAFT", notes: "interno" as string | null },
+  objectiveStatus: { status: "DRAFT", notes: "interno" as string | null, ragStatus: "DRAFT", ragNotes: "interno RAG" as string | null },
 };
 const none = { periods: new Set<"Q1">(), byCode: new Map() };
 const hiddenView = publicObjectiveView(false, view, none);
@@ -67,8 +67,20 @@ assert.deepEqual([hiddenView.results, hiddenView.objectiveStatus.notes, hiddenVi
 assert.deepEqual(hiddenView.templates[0].validationNotes, {});
 assert.equal(publicObjectiveView(true, view, none).results.length, 1);
 for (const status of ["FINALIZED", "REVIEWED"]) {
-  assert.equal(publicObjectiveView(false, { ...view, objectiveStatus: { status, notes: "ok" } }, none).results.length, 1);
+  assert.equal(publicObjectiveView(false, { ...view, objectiveStatus: { ...view.objectiveStatus, status, notes: "ok" } }, none).results.length, 1);
 }
+
+// RDQAs e RAG aparecem ao público em separado, cada um depois de finalizado
+const both = { ...view, results: [{ period: "Q3", resultValue: "3" }, { period: "RAG", resultValue: "9" }] as unknown as GoalResult[] };
+const publicPeriods = (status: string, ragStatus: string) => {
+  const seen = publicObjectiveView(false, { ...both, objectiveStatus: { ...view.objectiveStatus, status, ragStatus } }, none);
+  return [seen.results.map((item) => item.period).join(), seen.objectiveStatus.notes, seen.objectiveStatus.ragNotes];
+};
+assert.deepEqual(publicPeriods("DRAFT", "DRAFT"), ["", null, null]);
+assert.deepEqual(publicPeriods("FINALIZED", "DRAFT"), ["Q3", "interno", null]);
+assert.deepEqual(publicPeriods("DRAFT", "FINALIZED"), ["RAG", null, "interno RAG"]);
+assert.deepEqual(publicPeriods("REVIEWED", "REVIEWED"), ["Q3,RAG", "interno", "interno RAG"]);
+assert.deepEqual(["ADMIN", "VIEWER", "EDITOR", null].map((role) => canSeeHistory(role as "ADMIN")), [true, true, false, false]);
 
 // RDQA já entregue continua público, com o valor entregue e sem os textos do banco
 const official = deliveredResults(2026);

@@ -37,6 +37,7 @@ interface AdminSummary {
     code: string;
     name: string;
     status: string;
+    ragStatus: string;
     notes: string | null;
   }[];
 }
@@ -149,6 +150,13 @@ export default function AdminExportPanel({ year }: { year: number }) {
           </p>
         </Card>
       </div>
+
+      {year >= 2026 && (
+        <p className="text-sm text-muted-foreground" data-testid="text-rag-count">
+          RAG {year}: {data.objectives.filter((o) => o.ragStatus !== "DRAFT").length} de {data.objectives.length} objetivos finalizados ou conferidos.
+          Sem marcar a inclusão de rascunhos, o RAG não finalizado sai em branco.
+        </p>
+      )}
 
       {draftObjs.length > 0 && (
         <Card className="p-3 sm:p-4">

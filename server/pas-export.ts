@@ -23,6 +23,8 @@ export interface PasExportSection {
   objective: string;
   status: keyof typeof STATUS_LABELS;
   notes: string;
+  ragStatus: keyof typeof STATUS_LABELS;
+  ragNotes: string;
   goals: Array<{ template: GoalTemplate; results: GoalResult[]; attachments: AttachmentInfo[] }>;
 }
 export interface PasExportData {
@@ -57,6 +59,7 @@ export function buildPasWorkbook(data: PasExportData) {
     ["Diretriz", 26], ["Objetivo", 30], ["Situação", 13], ["Nº", 9], ["Meta", 52], ["Indicador", 40],
     ["Meta do plano", 14], [`Meta ${data.year}`, 14], ["Unidade", 14],
     ...PERIODS.map((period): [string, number] => [PERIOD_LABELS[period], 14]), ["Observações do objetivo", 50],
+    ["Situação do RAG", 13], ["Observações do RAG", 50],
   ]);
   const followUp = addSheet(workbook, "Justificativas", [
     ["Objetivo", 30], ["Nº", 9], ["Meta", 46], ["Período", 10], ["Resultado", 14],
@@ -74,7 +77,7 @@ export function buildPasWorkbook(data: PasExportData) {
         section.directive, section.objective, STATUS_LABELS[section.status], metaNo, template.metaDescription,
         template.monitoringIndicator, template.planTarget, annualTargetFor(template, data.year), template.unitOfMeasure,
         ...PERIODS.map((period) => goalResults.find((result) => result.period === period)?.resultValue || ""),
-        section.notes,
+        section.notes, STATUS_LABELS[section.ragStatus], section.ragNotes,
       ]);
       for (const period of PERIODS) {
         const result = goalResults.find((item) => item.period === period);
@@ -119,8 +122,9 @@ export function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData) {
     if (index > 0) doc.addPage(); else doc.moveDown(1);
     doc.font("Helvetica").fontSize(9).fillColor("#555").text(section.directive, left, doc.y, { width });
     doc.font("Helvetica-Bold").fontSize(13).fillColor("#004552").text(section.objective, { width });
-    doc.font("Helvetica").fontSize(9).fillColor("#555").text(`Situação: ${STATUS_LABELS[section.status]}`, { width });
+    doc.font("Helvetica").fontSize(9).fillColor("#555").text(`Situação dos RDQAs: ${STATUS_LABELS[section.status]}. Situação do RAG: ${STATUS_LABELS[section.ragStatus]}.`, { width });
     if (section.notes.trim()) doc.fillColor("#333").text(`Observações: ${section.notes.trim()}`, { width });
+    if (section.ragNotes.trim()) doc.fillColor("#333").text(`Observações do RAG: ${section.ragNotes.trim()}`, { width });
 
     for (const { template, results, attachments } of section.goals) {
       const title = `${template.metaNo ? `${template.metaNo}  ` : ""}${template.metaDescription}`;
@@ -170,6 +174,7 @@ async function collect(year: number, site: string, include: (objectiveId: number
       return {
         directive: directive.name, objective: objective.name,
         status: status?.status ?? "DRAFT", notes: status?.notes ?? "",
+        ragStatus: status?.ragStatus ?? "DRAFT", ragNotes: status?.ragNotes ?? "",
         goals: included.filter((template) => template.objectiveId === objective.id).map((template) => ({
           template,
           results: results.filter((result) => result.goalTemplateId === template.id),

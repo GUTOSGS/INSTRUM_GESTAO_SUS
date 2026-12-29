@@ -46,7 +46,7 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 | Perfil | O que faz |
 | --- | --- |
 | Preenchimento | Preenche, justifica, anexa e exporta os objetivos marcados para ele |
-| Consulta | Vê e exporta tudo, sem editar (Secretário de Saúde e Auditoria) |
+| Consulta | Vê e exporta tudo, sem editar, inclusive o ciclo 2021–2025 e o histórico arquivado (Secretário de Saúde e Auditoria) |
 | Administrador | Faz tudo, inclusive criar usuários e trocar perfis |
 
 ## Anexos e documentos oficiais

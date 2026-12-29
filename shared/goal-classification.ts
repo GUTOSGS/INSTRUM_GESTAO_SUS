@@ -79,7 +79,7 @@ export function parseNumber(value: string | null | undefined): number | null {
 }
 
 /** Resultado "só número": aceita sinais, %, unidades curtas e texto entre parênteses. */
-function isPlainNumeric(value: string) {
+export function isPlainNumeric(value: string) {
   const text = normalize(value).replace(/\(.*?\)/g, "").trim();
   return /^[<>≥≤~±=]*\s*-?\d+(?:[.,]\d+)*\s*(%|por cento|dias?|un\.?|unidades?|n[ºo°]?)?\.?$/.test(text);
 }

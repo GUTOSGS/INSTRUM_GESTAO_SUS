@@ -21,6 +21,8 @@ interface UseAutosaveOptions {
   enabled: boolean;
   apiPrefix?: string;
   cycleKey?: string;
+  /** Campo das observações: o RAG tem as suas. */
+  notesField?: "notes" | "ragNotes";
 }
 
 const DEBOUNCE_MS = 900;
@@ -46,7 +48,7 @@ export function clearBackup(objectiveId: number, cycleKey = "RDQA_2025") {
   localStorage.removeItem(getBackupKey(objectiveId, cycleKey));
 }
 
-export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey = "RDQA_2025" }: UseAutosaveOptions) {
+export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey = "RDQA_2025", notesField = "notes" }: UseAutosaveOptions) {
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   const dirtyResultsRef = useRef<Record<string, Record<string, string>>>({});
@@ -135,7 +137,7 @@ export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey
 
     const payload: any = { updates };
     if (notesSnapshot.dirty) {
-      payload.notes = notesSnapshot.value;
+      payload[notesField] = notesSnapshot.value;
     }
 
     try {
@@ -183,7 +185,7 @@ export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey
         }, 50);
       }
     }
-  }, [objectiveId, enabled, apiPrefix, cycleKey, hasDirtyData, saveToLocalBackup]);
+  }, [objectiveId, enabled, apiPrefix, cycleKey, notesField, hasDirtyData, saveToLocalBackup]);
 
   const scheduleFlush = useCallback(() => {
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
