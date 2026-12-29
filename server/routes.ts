@@ -17,7 +17,7 @@ import { ensureSessionTable } from "./db";
 import { registerFileRoutes } from "./files";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
-import { hidesDraft, publicObjectiveView } from "./public-view";
+import { deliveredResults, hidesDraft, publicObjectiveView } from "./public-view";
 import { createAttemptLimiter, endSessions, isGuessablePassword } from "./security";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
@@ -704,7 +704,7 @@ export async function registerRoutes(
         objectiveStatus: objectiveStatus
           ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
           : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
-      }),
+      }, deliveredResults(year)),
     });
   });
 
@@ -793,7 +793,7 @@ export async function registerRoutes(
           reviewedAt: objStatus.reviewedAt,
           notes: objStatus.notes,
         } : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
-      }),
+      }, deliveredResults(REPORT_YEAR)),
     });
   });
 

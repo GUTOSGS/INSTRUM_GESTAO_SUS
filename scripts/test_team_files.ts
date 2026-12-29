@@ -4,7 +4,7 @@ import { objectStorage } from "../server/object-storage";
 import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
 import { createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
-import { publicObjectiveView } from "../server/public-view";
+import { deliveredResults, publicObjectiveView } from "../server/public-view";
 import { fileExtension } from "../shared/files";
 import { contentSecurityPolicy, createAttemptLimiter, isGuessablePassword } from "../server/security";
 
@@ -61,13 +61,21 @@ const view = {
   results: [{ resultValue: "10" }] as unknown as GoalResult[],
   objectiveStatus: { status: "DRAFT", notes: "interno" as string | null },
 };
-const hiddenView = publicObjectiveView(false, view);
+const none = { periods: new Set<"Q1">(), byCode: new Map() };
+const hiddenView = publicObjectiveView(false, view, none);
 assert.deepEqual([hiddenView.results, hiddenView.objectiveStatus.notes, hiddenView.resultsHidden], [[], null, true]);
 assert.deepEqual(hiddenView.templates[0].validationNotes, {});
-assert.equal(publicObjectiveView(true, view).results.length, 1);
+assert.equal(publicObjectiveView(true, view, none).results.length, 1);
 for (const status of ["FINALIZED", "REVIEWED"]) {
-  assert.equal(publicObjectiveView(false, { ...view, objectiveStatus: { status, notes: "ok" } }).results.length, 1);
+  assert.equal(publicObjectiveView(false, { ...view, objectiveStatus: { status, notes: "ok" } }, none).results.length, 1);
 }
+
+// RDQA já entregue continua público, com o valor entregue e sem os textos do banco
+const official = deliveredResults(2026);
+assert.deepEqual([Array.from(official.periods).sort(), official.byCode.size, deliveredResults(2099).byCode.size], [["Q1", "Q2"], 330, 0]);
+const deliveredView = publicObjectiveView(false, { ...view, templates: [{ id: 7, metaNo: "1.1.1" }] as unknown as GoalTemplate[] }, official);
+assert.deepEqual(deliveredView.results.map((item) => [item.period, item.resultValue]), [["Q1", "1,00"], ["Q2", "1,00"]]);
+assert.equal(deliveredView.results.some((item) => "justification" in item), false);
 
 console.log("test_team_files: OK");
 process.exit(0);

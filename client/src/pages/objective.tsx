@@ -796,7 +796,9 @@ export default function ObjectivePage() {
           <div className="mb-4 flex flex-col gap-3 rounded-lg border bg-muted/50 p-3 text-sm sm:flex-row sm:items-center" data-testid="banner-draft-hidden">
             <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="flex-1">
-              Este objetivo ainda está em preenchimento. Os resultados e as justificativas aparecem ao público quando ele for finalizado.
+              {goalsData?.results.length
+                ? "Este objetivo ainda está em preenchimento. Aparecem aqui os resultados já prestados nos RDQAs; o restante e as justificativas ficam públicos quando ele for finalizado."
+                : "Este objetivo ainda está em preenchimento. Os resultados e as justificativas aparecem ao público quando ele for finalizado."}
             </span>
             <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)}>Sou da equipe: entrar</Button>
           </div>

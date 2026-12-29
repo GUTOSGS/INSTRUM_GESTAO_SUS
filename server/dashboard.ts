@@ -1,5 +1,5 @@
 import { annualTargetFor, type Directive, type GoalResult, type GoalTemplate, type Objective } from "@shared/schema";
-import { hidesDraft } from "./public-view";
+import { deliveredResults, hidesDraft } from "./public-view";
 import { classifyGoal, type Situation, type GoalNature } from "@shared/goal-classification";
 
 export const DASHBOARD_PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
@@ -11,6 +11,8 @@ export interface DashboardPeriodCell {
   parameter: number | null;
   justification: string;
   updatedAt: string | null;
+  /** Período em rascunho visto sem login: o resultado não é enviado. */
+  hidden: boolean;
 }
 
 export interface DashboardGoal {
@@ -33,8 +35,6 @@ export interface DashboardGoal {
   objectiveName: string;
   objectiveCode: string;
   objectiveStatus: string;
-  /** Objetivo em rascunho visto sem login: resultados não enviados. */
-  resultsHidden: boolean;
   periods: Record<DashboardPeriod, DashboardPeriodCell>;
 }
 
@@ -95,12 +95,18 @@ export function buildDashboardGoals(
     const oNumber = objectiveNumber.get(objective.id) ?? objective.code;
     const target = annualTargetFor(template, year);
     const objectiveStatus = statuses.find((status) => status.objectiveId === objective.id)?.status ?? "DRAFT";
-    const resultsHidden = hidesDraft(loggedIn, objectiveStatus);
-    const own = resultsHidden ? [] : resultsByTemplate.get(template.id) ?? [];
+    // Rascunho sem login: só o que já foi entregue no DigiSUS.
+    const delivered = hidesDraft(loggedIn, objectiveStatus) ? deliveredResults(year) : null;
+    const own = resultsByTemplate.get(template.id) ?? [];
     const periods = {} as Record<DashboardPeriod, DashboardPeriodCell>;
     let base: ReturnType<typeof classifyGoal> | null = null;
     for (const period of DASHBOARD_PERIODS) {
-      const row = own.find((result) => result.period === period);
+      const saved = own.find((result) => result.period === period);
+      const official = delivered?.byCode.get(template.metaNo ?? "")?.[period];
+      const row = delivered
+        ? official && { resultValue: official.result, justification: official.justification ?? "", updatedAt: null }
+        : saved;
+      const hidden = delivered !== null && !delivered.periods.has(period);
       const classification = classifyGoal({
         code: template.metaNo,
         indicator: template.monitoringIndicator,
@@ -117,10 +123,11 @@ export function buildDashboardGoals(
       periods[period] = {
         result: row?.resultValue ?? "",
         // "Sem resultado" seria falso: o resultado pode existir e estar em rascunho.
-        situation: resultsHidden ? null : classification.situation,
+        situation: hidden ? null : classification.situation,
         parameter: classification.parameter,
-        justification: row?.justification ?? "",
+        justification: delivered ? "" : row?.justification ?? "",
         updatedAt: row?.updatedAt ? new Date(row.updatedAt).toISOString() : null,
+        hidden,
       };
     }
     goals.push({
@@ -143,7 +150,6 @@ export function buildDashboardGoals(
       objectiveLabel: String(oNumber),
       objectiveName: objective.name,
       objectiveStatus,
-      resultsHidden,
       periods,
     });
   }
