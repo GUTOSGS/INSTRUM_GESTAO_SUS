@@ -5,6 +5,7 @@ import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
 import { createAccountSchema, documentLinksSchema } from "../shared/schema";
 import { fileExtension } from "../shared/files";
+import { contentSecurityPolicy, createAttemptLimiter, isGuessablePassword } from "../server/security";
 
 const pdf = Buffer.from("%PDF-1.7 teste");
 assert.deepEqual(checkFile("Relatório ação.PDF", pdf), { fileName: "Relatório ação.pdf", mimeType: "application/pdf" });
@@ -42,5 +43,16 @@ assert.deepEqual(splitLinks("Ata: https://a.br/x?y=1, e www.b.br."), [
   { text: "www.b.br", href: "https://www.b.br" }, { text: "." },
 ]);
 assert.deepEqual(splitLinks("javascript:alert(1) SEI 12"), [{ text: "javascript:alert(1) SEI 12" }]);
+// Proteções de acesso
+let clock = 0;
+const limiter = createAttemptLimiter(3, () => clock);
+assert.deepEqual([1, 2, 3, 4].map(() => limiter.take("a")), [true, true, true, false]);
+assert.equal(limiter.take("b"), true);
+clock += 15 * 60 * 1000;
+assert.equal(limiter.take("a"), true);
+assert.equal(isGuessablePassword("semus_vs3", " SEMUS_VS3 "), true);
+assert.equal(isGuessablePassword("semus_vs3", "outra-senha"), false);
+assert.match(contentSecurityPolicy({ AWS_ENDPOINT_URL_S3: "https://s3.exemplo.com/x" } as NodeJS.ProcessEnv), /connect-src 'self' https:\/\/s3\.exemplo\.com;/);
+
 console.log("test_team_files: OK");
 process.exit(0);

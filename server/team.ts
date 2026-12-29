@@ -13,6 +13,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { storage } from "./storage";
+import { endSessions, isGuessablePassword } from "./security";
 
 const PASSWORD_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 export function temporaryPassword(length = 10) {
@@ -119,6 +120,9 @@ export function registerTeamRoutes(app: Express, deps: {
     const parsed = createAccountSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: parsed.error.issues[0]?.message || "Dados inválidos." });
     const { username, password, displayName, role, objectiveIds } = parsed.data;
+    if (isGuessablePassword(username, password)) {
+      return res.status(400).json({ message: "A senha não pode ser igual ao nome de usuário." });
+    }
     if (await storage.getAccountByUsername(username)) {
       return res.status(409).json({ message: `O usuário ${username} já existe.` });
     }
@@ -159,6 +163,7 @@ export function registerTeamRoutes(app: Express, deps: {
       }).where(eq(accounts.id, id));
       if (objectiveIds) await setPasPermissions(tx, id, all, objectiveIds);
     });
+    if (active === false) await endSessions(id);
     await storage.createAuditLog({
       accountId: admin.id, action: "ADMIN_UPDATE_ACCOUNT",
       details: JSON.stringify({ id, username: target.username, ...parsed.data }),

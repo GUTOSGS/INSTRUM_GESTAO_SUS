@@ -1,7 +1,9 @@
 import { db, withDatabaseAdvisoryLock } from "./db";
+import { endSessions } from "./security";
 import { directives, objectives, accounts, permissions, goalTemplates, goalResults, auditLog, pasYears, documentLinks, planCycleFor } from "@shared/schema";
 import bcrypt from "bcrypt";
-import { eq, and, inArray, isNull, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { eq, and, desc, inArray, isNull, sql } from "drizzle-orm";
 import { readFileSync, existsSync, readdirSync } from "fs";
 import path from "path";
 
@@ -112,7 +114,7 @@ const ACCOUNTS: PermissionMapping[] = [
   { username: "semus_adm1", directiveSlug: "administracao-geral", objectiveCodes: ["OBJ1"] },
 ];
 
-const USERNAME_PASSWORD_MIGRATION = "MIGRATE_USERNAME_PASSWORDS_V1";
+const ADMIN_PASSWORD_MARKER = "ADMIN_PASSWORD_FROM_ENV";
 
 export function selectSafeTemplateMatch<T extends { id: number }>(
   exactMatches: T[],
@@ -204,7 +206,7 @@ async function runSeed() {
     const existingAccounts = await db.select().from(accounts);
     if (existingAccounts.length === 0) {
       console.log("Seed: no accounts found, creating accounts...");
-      const adminPasswordHash = await bcrypt.hash("semus_admin", 10);
+      const adminPasswordHash = await unusablePasswordHash();
       await db
         .insert(accounts)
         .values({ username: "semus_admin", passwordHash: adminPasswordHash, role: "ADMIN", mustChangePassword: 1 });
@@ -213,7 +215,7 @@ async function runSeed() {
       const allDirs = await db.select().from(directives);
 
       for (const acc of ACCOUNTS) {
-        const passwordHash = await bcrypt.hash(acc.username, 10);
+        const passwordHash = await unusablePasswordHash();
         const [insertedAccount] = await db
           .insert(accounts)
           .values({ username: acc.username, passwordHash, role: "EDITOR", mustChangePassword: 1 })
@@ -233,27 +235,15 @@ async function runSeed() {
       const adminExists = existingAccounts.find((a) => a.username === "semus_admin");
       if (!adminExists) {
         console.log("Seed: admin account missing, creating...");
-        const passwordHash = await bcrypt.hash("semus_admin", 10);
+        const passwordHash = await unusablePasswordHash();
         await db
           .insert(accounts)
           .values({ username: "semus_admin", passwordHash, role: "ADMIN", mustChangePassword: 1 });
         console.log("Seed: admin account created.");
       }
-
-      const resetNeeded = process.env.RESET_PASSWORDS === "1";
-      if (resetNeeded) {
-        console.log("Seed: RESET_PASSWORDS=1, resetting all passwords to their usernames...");
-        for (const account of existingAccounts) {
-          const passwordHash = await bcrypt.hash(account.username, 10);
-          await db.update(accounts)
-            .set({ passwordHash, mustChangePassword: 1 })
-            .where(eq(accounts.id, account.id));
-        }
-        console.log("Seed: passwords reset.");
-      }
     }
 
-    await migratePasswordsToUsernames();
+    await applyAdminPassword();
     await seedGoalTemplates();
     await seedAllPasYears();
     await seedOfficialDocuments();
@@ -286,7 +276,7 @@ async function runSeed() {
   }
 
   console.log("Seed: inserting accounts...");
-  const adminPasswordHash = await bcrypt.hash("semus_admin", 10);
+  const adminPasswordHash = await unusablePasswordHash();
   const [adminAccount] = await db
     .insert(accounts)
     .values({ username: "semus_admin", passwordHash: adminPasswordHash, role: "ADMIN", mustChangePassword: 1 })
@@ -294,7 +284,7 @@ async function runSeed() {
   console.log(`Seed: admin account created (id=${adminAccount.id}).`);
 
   for (const acc of ACCOUNTS) {
-    const passwordHash = await bcrypt.hash(acc.username, 10);
+    const passwordHash = await unusablePasswordHash();
     const [insertedAccount] = await db
       .insert(accounts)
       .values({ username: acc.username, passwordHash, role: "EDITOR", mustChangePassword: 1 })
@@ -313,7 +303,7 @@ async function runSeed() {
 
   console.log("Seed: complete.");
 
-  await migratePasswordsToUsernames();
+  await applyAdminPassword();
   await seedGoalTemplates();
   await seedAllPasYears();
   await seedOfficialDocuments();
@@ -514,27 +504,33 @@ async function seedOfficialDocuments() {
   await db.insert(auditLog).values({ accountId: null, action: OFFICIAL_DOCUMENTS_MARKER });
 }
 
-async function migratePasswordsToUsernames() {
-  const [migration] = await db
-    .select({ id: auditLog.id })
-    .from(auditLog)
-    .where(eq(auditLog.action, USERNAME_PASSWORD_MIGRATION))
-    .limit(1);
-  if (migration) return;
+/** Conta criada sem senha conhecida: só entra depois que o administrador definir uma. */
+function unusablePasswordHash() {
+  return bcrypt.hash(randomUUID(), 10);
+}
 
-  const allAccounts = await db.select({ id: accounts.id, username: accounts.username }).from(accounts);
-  for (const account of allAccounts) {
-    const passwordHash = await bcrypt.hash(account.username, 10);
-    await db.update(accounts)
-      .set({ passwordHash, mustChangePassword: 1 })
-      .where(eq(accounts.id, account.id));
+/**
+ * Primeira senha do administrador, ou recuperação se ela for perdida: definir
+ * ADMIN_INITIAL_PASSWORD na hospedagem. Cada valor vale uma vez só, para o
+ * reinício do site não desfazer a senha que o administrador escolher depois.
+ */
+async function applyAdminPassword(password = process.env.ADMIN_INITIAL_PASSWORD?.trim()) {
+  if (!password) return;
+  if (password.length < 12) {
+    console.warn("ADMIN_INITIAL_PASSWORD ignorada: use pelo menos 12 caracteres.");
+    return;
   }
-  await db.insert(auditLog).values({
-    accountId: null,
-    action: USERNAME_PASSWORD_MIGRATION,
-    details: "Initial passwords set to usernames; password change required at first access.",
-  });
-  console.log(`Seed: migrated ${allAccounts.length} account passwords to usernames; first-access change required.`);
+  const [last] = await db.select({ hash: auditLog.details }).from(auditLog)
+    .where(eq(auditLog.action, ADMIN_PASSWORD_MARKER)).orderBy(desc(auditLog.id)).limit(1);
+  if (last?.hash && await bcrypt.compare(password, last.hash)) return;
+  const passwordHash = await bcrypt.hash(password, 10);
+  const [admin] = await db.update(accounts)
+    .set({ passwordHash, mustChangePassword: 1, active: 1, updatedAt: new Date() })
+    .where(eq(accounts.username, "semus_admin")).returning({ id: accounts.id });
+  if (!admin) return;
+  await endSessions(admin.id);
+  await db.insert(auditLog).values({ accountId: admin.id, action: ADMIN_PASSWORD_MARKER, details: passwordHash });
+  console.log("Senha do semus_admin definida por ADMIN_INITIAL_PASSWORD; troca obrigatória no primeiro acesso.");
 }
 
 async function seedGoalTemplates() {

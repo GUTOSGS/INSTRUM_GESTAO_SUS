@@ -4,6 +4,7 @@ import { storage, PasYearError } from "./storage";
 import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
+import { randomUUID } from "node:crypto";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import { seed } from "./seed";
@@ -16,6 +17,7 @@ import { ensureSessionTable } from "./db";
 import { registerFileRoutes } from "./files";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
+import { createAttemptLimiter, endSessions, isGuessablePassword } from "./security";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -345,9 +347,9 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  await ensureSessionTable();
   await seed();
 
-  await ensureSessionTable();
   const PgStore = connectPgSimple(session);
   app.use(
     session({
@@ -390,26 +392,47 @@ export async function registerRoutes(
     return next();
   });
 
+  // Por usuário e endereço, para quem erra a senha não travar o acesso dos outros;
+  // e um teto por usuário, contra tentativas vindas de muitos endereços.
+  const loginByAddress = createAttemptLimiter(10);
+  const loginByUser = createAttemptLimiter(100);
+  const passwordChecks = createAttemptLimiter(10);
+  const TOO_MANY = "Muitas tentativas. Aguarde 15 minutos e tente de novo.";
+  // Conferido quando o usuário não existe, para o tempo de resposta não revelar isso.
+  const unknownUserHash = await bcrypt.hash(randomUUID(), 10);
+
   app.post("/api/auth/login", async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ message: "Usuário e senha são obrigatórios." });
     }
 
-    const account = await storage.getAccountByUsername(parsed.data.username);
-    if (!account) {
-      return res.status(401).json({ message: "Credenciais inválidas." });
+    const userKey = parsed.data.username.toLowerCase();
+    const addressKey = `${userKey}|${req.ip}`;
+    if (!loginByAddress.take(addressKey) || !loginByUser.take(userKey)) {
+      console.warn(`Login bloqueado por excesso de tentativas: ${JSON.stringify(userKey)} de ${req.ip}`);
+      return res.status(429).json({ message: TOO_MANY });
     }
 
-    const valid = await bcrypt.compare(parsed.data.password, account.passwordHash);
-    if (!valid) {
+    const account = await storage.getAccountByUsername(parsed.data.username);
+    const valid = await bcrypt.compare(parsed.data.password, account?.passwordHash ?? unknownUserHash);
+    if (!account || !valid) {
       return res.status(401).json({ message: "Credenciais inválidas." });
     }
     if (account.active !== 1) {
       return res.status(403).json({ message: "Este usuário foi desativado. Fale com o administrador." });
     }
 
+    if (isGuessablePassword(account.username, parsed.data.password)) {
+      return res.status(403).json({ message: "A senha inicial igual ao nome de usuário não vale mais. Peça ao administrador para resetar a sua senha." });
+    }
+
+    loginByAddress.clear(addressKey);
+    loginByUser.clear(userKey);
+    // Sessão nova a cada entrada: um identificador antigo não herda o acesso.
+    await new Promise<void>((resolve, reject) => req.session.regenerate((error) => error ? reject(error) : resolve()));
     req.session.accountId = account.id;
+    await storage.createAuditLog({ accountId: account.id, action: "LOGIN" });
     const perms = await storage.getPermissionsByAccountId(account.id);
     return res.json({
       id: account.id,
@@ -464,9 +487,16 @@ export async function registerRoutes(
       return res.status(401).json({ message: "Conta não encontrada." });
     }
 
+    const checkKey = String(account.id);
+    if (!passwordChecks.take(checkKey)) return res.status(429).json({ message: TOO_MANY });
     const validCurrent = await bcrypt.compare(parsed.data.currentPassword, account.passwordHash);
     if (!validCurrent) {
       return res.status(400).json({ message: "Senha atual incorreta." });
+    }
+
+    passwordChecks.clear(checkKey);
+    if (isGuessablePassword(account.username, parsed.data.newPassword)) {
+      return res.status(400).json({ message: "A senha não pode ser igual ao nome de usuário." });
     }
 
     const sameAsCurrent = await bcrypt.compare(parsed.data.newPassword, account.passwordHash);
@@ -476,6 +506,8 @@ export async function registerRoutes(
 
     const newHash = await bcrypt.hash(parsed.data.newPassword, 10);
     await storage.updateAccountPassword(account.id, newHash);
+    // Quem estava com a senha antiga em outro aparelho precisa entrar de novo.
+    await endSessions(account.id, req.sessionID);
 
     await storage.createAuditLog({
       accountId: account.id,
@@ -507,8 +539,13 @@ export async function registerRoutes(
       return res.status(404).json({ message: "Conta não encontrada." });
     }
 
+    if (isGuessablePassword(target.username, newPassword)) {
+      return res.status(400).json({ message: "A senha não pode ser igual ao nome de usuário." });
+    }
+
     const hash = await bcrypt.hash(newPassword, 10);
     await storage.resetAccountPassword(accountId, hash);
+    await endSessions(accountId, accountId === adminAccount.id ? req.sessionID : "");
 
     await storage.createAuditLog({
       accountId: adminAccount.id,

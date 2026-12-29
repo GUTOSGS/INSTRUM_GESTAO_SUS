@@ -36,7 +36,9 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
       setShowPassword(false);
       onOpenChange(false);
     } catch (err: any) {
-      setError(err.message?.includes("401") ? "Credenciais inválidas." : "Erro ao fazer login.");
+      let message = "Erro ao fazer login.";
+      try { message = JSON.parse(String(err.message).replace(/^\d+:\s*/, "")).message || message; } catch { /* resposta sem JSON */ }
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -62,7 +64,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
               data-testid="input-username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="semus_ab13"
+              placeholder="Seu usuário"
               autoComplete="username"
               autoFocus
             />
