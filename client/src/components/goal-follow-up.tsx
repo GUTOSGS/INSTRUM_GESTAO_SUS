@@ -73,6 +73,7 @@ export function GoalFollowUp({
   onBlur,
   onSave,
   saveStatus,
+  reference,
 }: {
   /** Ano da PAS; null no ciclo histórico, que não tem anexos. */
   year: number | null;
@@ -86,6 +87,8 @@ export function GoalFollowUp({
   /** Salva tudo e espera; false se algo não foi salvo. */
   onSave: () => Promise<boolean>;
   saveStatus: ReactNode;
+  /** Textos de outros períodos, para consulta ao escrever (no RAG, os dos RDQAs). */
+  reference?: ReactNode;
 }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -174,6 +177,8 @@ export function GoalFollowUp({
             </p>
           )}
 
+          {reference}
+
           {GOAL_FOLLOW_UP_FIELD_NAMES.map((field) => {
             const key = followUpKey(period, field);
             const { label, maxLength } = GOAL_FOLLOW_UP_FIELDS[field];
@@ -203,7 +208,7 @@ export function GoalFollowUp({
                   data-testid={`input-${id}`}
                 />
                 <p className="flex justify-between gap-2 text-[11px] text-muted-foreground">
-                  <span>{FIELD_HINTS[field]}</span>
+                  <span>{period === "RAG" && field === "proximasEtapas" ? "O que será feito no próximo ano." : FIELD_HINTS[field]}</span>
                   <span className="shrink-0 tabular-nums">{value.length}/{maxLength}</span>
                 </p>
                 {field === "evidencias" && <EvidenceLinks value={value} id={id} />}
@@ -239,6 +244,28 @@ export function GoalFollowUp({
         </div>
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+/** O que foi escrito nos três RDQAs, para apoiar o texto do RAG. */
+export function QuarterTexts({ values }: { values: Record<string, string> }) {
+  const quarters = (["Q1", "Q2", "Q3"] as const).filter((period) =>
+    GOAL_FOLLOW_UP_FIELD_NAMES.some((field) => (values[followUpKey(period, field)] || "").trim()));
+  if (quarters.length === 0) return null;
+  return (
+    <details className="rounded-md border bg-background p-3">
+      <summary className="cursor-pointer text-sm font-medium">Ver o que foi escrito nos RDQAs</summary>
+      <div className="mt-2 space-y-3">
+        {quarters.map((period) => (
+          <FollowUpSummary
+            key={period}
+            period={period}
+            result={Object.fromEntries(GOAL_FOLLOW_UP_FIELD_NAMES.map((field) =>
+              [GOAL_FOLLOW_UP_FIELDS[field].column, values[followUpKey(period, field)] || ""]))}
+          />
+        ))}
+      </div>
+    </details>
   );
 }
 

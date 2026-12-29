@@ -13,9 +13,13 @@ export function pasYearFromPath(pathname: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
-export function pasObjectivePath(year: number, objectiveId: number) {
-  return `/pas-${year}/objective/${objectiveId}`;
+/** Página do objetivo. A aba do RAG fica no endereço ("?aba=rag"), para o link e o Voltar funcionarem. */
+export function pasObjectivePath(year: number, objectiveId: number, rag = false) {
+  return `/pas-${year}/objective/${objectiveId}${rag ? RAG_TAB : ""}`;
 }
+
+export const RAG_TAB = "?aba=rag";
+export const isRagTab = (search: string) => new URLSearchParams(search).get("aba") === "rag";
 
 /** Anos da PAS cadastrados, do mais antigo para o mais novo. */
 export function usePasYears() {

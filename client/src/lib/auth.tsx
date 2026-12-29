@@ -2,6 +2,7 @@ import { createContext, useContext, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "./queryClient";
 import { getQueryFn } from "./queryClient";
+import { canSeeHistory } from "@shared/schema";
 
 interface AuthUser {
   id: number;
@@ -19,6 +20,8 @@ interface AuthContextType {
   logout: () => Promise<void>;
   canEdit: (objectiveId: number) => boolean;
   isAdmin: boolean;
+  /** Vê o ciclo 2021–2025 e o histórico arquivado. */
+  seesHistory: boolean;
   mustChangePassword: boolean;
 }
 
@@ -29,6 +32,7 @@ const AuthContext = createContext<AuthContextType>({
   logout: async () => {},
   canEdit: () => false,
   isAdmin: false,
+  seesHistory: false,
   mustChangePassword: false,
 });
 
@@ -95,7 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user: user ?? null, isLoading, login, logout, canEdit, isAdmin, mustChangePassword }}
+      value={{ user: user ?? null, isLoading, login, logout, canEdit, isAdmin, seesHistory: canSeeHistory(user?.role), mustChangePassword }}
     >
       {children}
     </AuthContext.Provider>

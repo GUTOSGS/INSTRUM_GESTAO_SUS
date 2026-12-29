@@ -69,6 +69,13 @@ const MIGRATIONS: string[] = [
      file_id integer NOT NULL REFERENCES stored_files(id)
    )`,
   `CREATE INDEX IF NOT EXISTS goal_attachments_goal_idx ON goal_attachments (goal_template_id, year)`,
+  // RAG com situação e observações próprias
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_status objective_status NOT NULL DEFAULT 'DRAFT'`,
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_finalized_at timestamp`,
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_finalized_by_account_id integer REFERENCES accounts(id)`,
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_reviewed_at timestamp`,
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_reviewed_by_account_id integer REFERENCES accounts(id)`,
+  `ALTER TABLE objective_statuses ADD COLUMN IF NOT EXISTS rag_notes text`,
   // Sessões de login (o pacote não consegue criar a tabela no build de produção)
   ...SESSION_TABLE_SQL,
 ];

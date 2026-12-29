@@ -181,6 +181,17 @@ export const objectiveStatuses = pgTable(
     reviewedAt: timestamp("reviewed_at"),
     reviewedByAccountId: integer("reviewed_by_account_id").references(() => accounts.id),
     notes: text("notes"),
+    /**
+     * O RAG da PAS tem situação própria: é preenchido depois do RDQA 3, sem
+     * reabrir (nem tirar do público) os quadrimestres já finalizados.
+     * O ciclo 2021–2025 não usa: lá a situação acima vale também para o RAG.
+     */
+    ragStatus: objectiveStatusEnum("rag_status").notNull().default("DRAFT"),
+    ragFinalizedAt: timestamp("rag_finalized_at"),
+    ragFinalizedByAccountId: integer("rag_finalized_by_account_id").references(() => accounts.id),
+    ragReviewedAt: timestamp("rag_reviewed_at"),
+    ragReviewedByAccountId: integer("rag_reviewed_by_account_id").references(() => accounts.id),
+    ragNotes: text("rag_notes"),
   },
   (table) => [
     unique("objective_status_unique").on(table.objectiveId, table.year),
@@ -370,6 +381,7 @@ export const goalResultUpdateSchema = z.object({
     }),
   })),
   notes: z.string().max(MAX_OBJECTIVE_NOTES_LENGTH, "As observações devem ter no máximo 10.000 caracteres.").nullable().optional(),
+  ragNotes: z.string().max(MAX_OBJECTIVE_NOTES_LENGTH, "As observações devem ter no máximo 10.000 caracteres.").nullable().optional(),
 });
 
 export const changePasswordSchema = z.object({
@@ -390,6 +402,16 @@ export type AuditLogEntry = typeof auditLog.$inferSelect;
 export type GoalTemplate = typeof goalTemplates.$inferSelect;
 export type GoalResult = typeof goalResults.$inferSelect;
 export type ObjectiveStatus = typeof objectiveStatuses.$inferSelect;
+
+/** Situação que vale para um período da PAS: o RAG tem a sua; os RDQAs dividem a do objetivo. */
+export function periodStatus(
+  status: Partial<Pick<ObjectiveStatus, "status" | "ragStatus">> | null | undefined,
+  period: ResultPeriod
+) {
+  return (period === "RAG" ? status?.ragStatus : status?.status) ?? "DRAFT";
+}
+/** Quem consulta o ciclo 2021–2025 e o histórico arquivado: administração, Secretário e Auditoria. */
+export const canSeeHistory = (role: AccountRole | null | undefined) => role === "ADMIN" || role === "VIEWER";
 export type InsertEntry = Omit<typeof entries.$inferInsert, "id" | "updatedAt">;
 export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState, useEffect } from "react";
 import { FollowUpSummary } from "@/components/goal-follow-up";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, useSearch } from "wouter";
 import { getQueryFn } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,8 @@ import {
   Target,
 } from "lucide-react";
 import type { GoalTemplate, GoalResult } from "@shared/schema";
-import { pasYearFromPath } from "@/lib/pas-years";
+import { useAuth } from "@/lib/auth";
+import { isRagTab, pasObjectivePath, pasYearFromPath } from "@/lib/pas-years";
 
 interface DirectiveTree {
   id: number;
@@ -32,10 +33,15 @@ interface GoalsData {
   results: GoalResult[];
   objectiveStatus: {
     status: string;
+    ragStatus?: string;
   };
 }
 
 const PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
+const QUARTERS = ["Q1", "Q2", "Q3"] as const;
+type Period = typeof PERIODS[number];
+/** O Tailwind só inclui classes escritas por extenso. */
+const GRID = { 3: "grid-cols-3", 4: "grid-cols-4" } as Record<number, string>;
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -55,7 +61,13 @@ export default function ConferenciaPage() {
   const pasYear = pasYearFromPath(window.location.pathname);
   const isPas = pasYear !== null;
   const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
-  const objectivePath = isPas ? `/pas-${pasYear}/objective/${objectiveId}` : `/objective/${objectiveId}`;
+  const { seesHistory } = useAuth();
+  const search = useSearch();
+  const isRag = isPas && isRagTab(search);
+  // Na PAS, os RDQAs e o RAG são conferidos em separado; no RAG, os RDQAs aparecem para comparar.
+  const periods: readonly Period[] = isPas && !isRag ? QUARTERS : PERIODS;
+  const required: readonly Period[] = isRag ? ["RAG"] : periods;
+  const objectivePath = isPas ? pasObjectivePath(pasYear, objectiveId, isRag) : `/objective/${objectiveId}`;
   const isMobile = useIsMobile();
 
   const { data: tree } = useQuery<DirectiveTree[]>({
@@ -65,6 +77,8 @@ export default function ConferenciaPage() {
   const { data: goalsData, isLoading } = useQuery<GoalsData>({
     queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: isPas || seesHistory,
+    gcTime: 0,
   });
 
   const objective = tree
@@ -82,13 +96,13 @@ export default function ConferenciaPage() {
 
     for (const tmpl of goalsData.templates) {
       const missing: string[] = [];
-      for (const p of PERIODS) {
+      for (const p of periods) {
         const result = goalsData.results?.find(
           (r) => r.goalTemplateId === tmpl.id && r.period === p
         );
         if (result?.resultValue && result.resultValue.trim() !== "") {
           counts[p]++;
-        } else {
+        } else if (required.includes(p)) {
           missing.push(p);
         }
       }
@@ -101,7 +115,7 @@ export default function ConferenciaPage() {
     }
 
     return { totalRows, counts, pendencias };
-  }, [goalsData]);
+  }, [goalsData, isPas, isRag]);
 
   const handleExport = (format: "txt" | "pdf") => {
     if (isPas) return;
@@ -112,7 +126,7 @@ export default function ConferenciaPage() {
   };
 
   const isDraft =
-    goalsData?.objectiveStatus?.status === "DRAFT" || !goalsData?.objectiveStatus;
+    ((isRag ? goalsData?.objectiveStatus?.ragStatus : goalsData?.objectiveStatus?.status) ?? "DRAFT") === "DRAFT";
 
   if (isLoading) {
     return (
@@ -129,10 +143,10 @@ export default function ConferenciaPage() {
       <div className="mx-auto max-w-4xl px-3 sm:px-4 py-16 text-center">
         <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
         <h2 className="text-xl font-bold mb-2">
-          Objetivo ainda não finalizado
+          {isRag ? "RAG ainda não finalizado" : "Objetivo ainda não finalizado"}
         </h2>
         <p className="text-muted-foreground mb-4">
-          Finalize o objetivo para acessar a página de conferência.
+          Finalize {isRag ? "o RAG" : "o objetivo"} para acessar a página de conferência.
         </p>
         <Button
           variant="secondary"
@@ -166,8 +180,8 @@ export default function ConferenciaPage() {
               <p className="text-xs text-foreground">{tmpl.actions}</p>
             )}
         </div>
-        <div className="grid grid-cols-4 gap-1.5 mt-2">
-          {PERIODS.map((p) => {
+        <div className={`grid ${GRID[periods.length]} gap-1.5 mt-2`}>
+          {periods.map((p) => {
             const val = getVal(p);
             return (
               <div
@@ -183,7 +197,7 @@ export default function ConferenciaPage() {
           })}
         </div>
         <div className="mt-2 space-y-2">
-          {PERIODS.map((p) => (
+          {periods.map((p) => (
             <FollowUpSummary
               key={p}
               period={p}
@@ -216,7 +230,7 @@ export default function ConferenciaPage() {
             className="text-base sm:text-xl font-bold mb-2 leading-tight"
             data-testid="text-conferencia-title"
           >
-            Conferência — {objective.name}
+            Conferência{isRag && ` do RAG ${pasYear}`} — {objective.name}
           </h2>
         </div>
       )}
@@ -234,8 +248,8 @@ export default function ConferenciaPage() {
                   {stats.totalRows}
                 </span>
               </p>
-              <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                {PERIODS.map((p) => (
+              <div className={`grid ${GRID[periods.length]} gap-1.5 sm:gap-2`}>
+                {periods.map((p) => (
                   <div
                     key={p}
                     className="text-center p-1.5 sm:p-2 rounded bg-muted/50"
@@ -292,7 +306,7 @@ export default function ConferenciaPage() {
               </div>
             ) : (
               <p className="text-sm text-emerald-600">
-                Todos os períodos estão preenchidos.
+                {isRag ? "Todas as metas têm resultado no RAG." : "Todos os períodos estão preenchidos."}
               </p>
             )}
           </Card>
@@ -340,18 +354,9 @@ export default function ConferenciaPage() {
                 </th>
                 <th className="text-left px-3 py-2 font-medium w-20">Meta</th>
                 <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
-                <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-                  Q1
-                </th>
-                <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-                  Q2
-                </th>
-                <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-                  Q3
-                </th>
-                <th className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-                  RAG
-                </th>
+                {periods.map((p) => (
+                  <th key={p} className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">{p}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -391,7 +396,7 @@ export default function ConferenciaPage() {
                     <td className="px-3 py-2 text-xs text-muted-foreground">
                       {tmpl.unitOfMeasure}
                     </td>
-                    {PERIODS.map((p) => {
+                    {periods.map((p) => {
                       const val = getVal(p);
                       return (
                         <td
@@ -405,11 +410,11 @@ export default function ConferenciaPage() {
                       );
                     })}
                   </tr>
-                  {PERIODS.some((p) => goalsData.results?.some((gr) => gr.goalTemplateId === tmpl.id && gr.period === p && (gr.justification || gr.actionsDone || gr.pendingIssues || gr.nextSteps || gr.evidence))) && (
+                  {periods.some((p) => goalsData.results?.some((gr) => gr.goalTemplateId === tmpl.id && gr.period === p && (gr.justification || gr.actionsDone || gr.pendingIssues || gr.nextSteps || gr.evidence))) && (
                     <tr className="border-b" data-testid={`row-conf-follow-up-${tmpl.id}`}>
-                      <td colSpan={5 + PERIODS.length} className="px-3 pb-3 pt-0">
+                      <td colSpan={5 + periods.length} className="px-3 pb-3 pt-0">
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-md bg-muted/30 p-2">
-                          {PERIODS.map((p) => (
+                          {periods.map((p) => (
                             <FollowUpSummary
                               key={p}
                               period={p}

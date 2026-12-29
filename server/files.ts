@@ -15,6 +15,7 @@ import { and, asc, eq, inArray, like, lt, sql } from "drizzle-orm";
 import {
   accounts, documentLinks, goalAttachments, goalTemplates, pasYears, storedFiles,
   type Account, type ResultPeriod,
+  periodStatus,
 } from "@shared/schema";
 import {
   ATTACHMENT_PERIODS, FILE_TYPES, MAX_FILES_PER_PERIOD, MAX_FILE_BYTES, MAX_FILE_MB, fileExtension,
@@ -213,11 +214,11 @@ export function registerFileRoutes(app: Express, deps: {
     res.status(401).json({ message: "Faça login para ver os anexos." });
     return null;
   };
-  /** Mesma regra dos resultados: quem edita o objetivo, enquanto não está finalizado. */
-  const checkEditable = async (accountId: number, objectiveId: number, year: number) => {
+  /** Mesma regra dos resultados: quem edita o objetivo, enquanto o período não está finalizado. */
+  const checkEditable = async (accountId: number, objectiveId: number, year: number, period: ResultPeriod) => {
     if (!await deps.canEdit(accountId, objectiveId)) throw new FileError("Sem permissão para editar este objetivo.", 403);
     const status = await storage.getObjectiveStatus(objectiveId, year);
-    if (status && status.status !== "DRAFT") {
+    if (periodStatus(status, period) !== "DRAFT") {
       throw new FileError("Objetivo finalizado/conferido. Desfaça a finalização para editar.", 423);
     }
   };
@@ -239,8 +240,8 @@ export function registerFileRoutes(app: Express, deps: {
     const goalTemplateId = Number(req.query.goalTemplateId);
     const period = String(req.query.period) as ResultPeriod;
     if (!await deps.objectiveExists(year, objectiveId)) throw new FileError("Objetivo não encontrado.", 404);
-    await checkEditable(accountId, objectiveId, year);
     if (!ATTACHMENT_PERIODS.includes(period)) throw new FileError("Período inválido.");
+    await checkEditable(accountId, objectiveId, year, period);
     const templates = await storage.getGoalTemplatesByObjective(objectiveId, year);
     if (!templates.some((template) => template.id === goalTemplateId)) throw new FileError("Meta não encontrada neste objetivo.", 404);
     return { year, accountId, objectiveId, goalTemplateId, period };
@@ -383,7 +384,7 @@ export function registerFileRoutes(app: Express, deps: {
     if (!found) return res.status(404).json({ message: "Anexo não encontrado." });
     const { attachment, objectiveId, fileName } = found;
     try {
-      await checkEditable(accountId, objectiveId, attachment.year);
+      await checkEditable(accountId, objectiveId, attachment.year, attachment.period);
     } catch (error) {
       return replyFileError(res, error);
     }

@@ -55,6 +55,7 @@ Cada chefia deve registrar o resultado apurado para as metas sob sua responsabil
 | **Q1** | 1º quadrimestre |
 | **Q2** | 2º quadrimestre |
 | **Q3** | 3º quadrimestre |
+| **RAG** | Ano: consolidado dos três quadrimestres |
 
 Os registros permitem o monitoramento contínuo das metas, apoiam a tomada de decisão e mantêm o histórico necessário para a prestação de contas e o controle social.
 `;

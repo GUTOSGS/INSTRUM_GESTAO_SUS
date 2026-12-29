@@ -38,23 +38,39 @@ export function hidesDraft(loggedIn: boolean, status: string | null | undefined)
   return !loggedIn && (status ?? "DRAFT") === "DRAFT";
 }
 
-/** Retira de um objetivo em rascunho tudo o que o público não deve ver. */
-export function publicObjectiveView<S extends { status: string; notes: string | null }>(
+/**
+ * Retira de um objetivo o que o público não deve ver. Os RDQAs e o RAG são
+ * tratados em separado: cada um aparece quando for finalizado.
+ */
+export function publicObjectiveView<S extends { status: string; notes: string | null; ragStatus: string; ragNotes: string | null }>(
   loggedIn: boolean,
   view: { templates: GoalTemplate[]; results: GoalResult[]; objectiveStatus: S },
   delivered: DeliveredResults
 ) {
-  if (!hidesDraft(loggedIn, view.objectiveStatus.status)) return { ...view, resultsHidden: false };
+  const resultsHidden = hidesDraft(loggedIn, view.objectiveStatus.status);
+  const ragHidden = hidesDraft(loggedIn, view.objectiveStatus.ragStatus);
+  if (!resultsHidden && !ragHidden) return { ...view, resultsHidden, ragHidden };
+  const hides = (period: string) => period === "RAG" ? ragHidden : resultsHidden;
   return {
-    templates: view.templates.map((template) => ({ ...template, validationNotes: {} })),
-    results: view.templates.flatMap((template) =>
-      Object.entries(delivered.byCode.get(template.metaNo ?? "") ?? {}).map(([period, item]) => ({
-        goalTemplateId: template.id,
-        period,
-        resultValue: item.result,
-        evidence: item.evidence ?? "",
-      }))),
-    objectiveStatus: { ...view.objectiveStatus, notes: null },
-    resultsHidden: true,
+    templates: resultsHidden ? view.templates.map((template) => ({ ...template, validationNotes: {} })) : view.templates,
+    results: [
+      ...view.results.filter((result) => !hides(result.period)),
+      ...view.templates.flatMap((template) =>
+        Object.entries(delivered.byCode.get(template.metaNo ?? "") ?? {})
+          .filter(([period]) => hides(period))
+          .map(([period, item]) => ({
+            goalTemplateId: template.id,
+            period,
+            resultValue: item.result,
+            evidence: item.evidence ?? "",
+          }))),
+    ],
+    objectiveStatus: {
+      ...view.objectiveStatus,
+      notes: resultsHidden ? null : view.objectiveStatus.notes,
+      ragNotes: ragHidden ? null : view.objectiveStatus.ragNotes,
+    },
+    resultsHidden,
+    ragHidden,
   };
 }

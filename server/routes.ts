@@ -1,7 +1,7 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, RequestHandler, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage, PasYearError } from "./storage";
-import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, type GoalResult } from "@shared/schema";
+import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, canSeeHistory, periodStatus, type GoalResult, type ObjectiveStatus } from "@shared/schema";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import { randomUUID } from "node:crypto";
@@ -17,7 +17,7 @@ import { ensureSessionTable } from "./db";
 import { registerFileRoutes } from "./files";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
-import { deliveredResults, hidesDraft, publicObjectiveView } from "./public-view";
+import { deliveredResults, publicObjectiveView } from "./public-view";
 import { createAttemptLimiter, endSessions, isGuessablePassword } from "./security";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
@@ -89,15 +89,22 @@ export function createPasGoalUpdateHandler(
     if (!await dependencies.objectiveExists(objectiveId)) {
       return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
     }
-    const status = await dependencies.storage.getObjectiveStatus(objectiveId, year);
-    if (status && status.status !== "DRAFT") {
-      return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
-    }
     if (!await dependencies.canEdit(accountId, objectiveId)) {
       return res.status(403).json({ message: "Sem permissão para editar este objetivo." });
     }
     const parsed = goalResultUpdateSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ message: "Dados inválidos." });
+    // RDQAs e RAG são finalizados em separado: só trava o que o pedido altera.
+    const keys = parsed.data.updates.flatMap((update) => Object.keys(update.results));
+    const changesRag = parsed.data.ragNotes !== undefined || keys.some((key) => parseResultKey(key)?.period === "RAG");
+    const changesRdqa = parsed.data.notes !== undefined || keys.some((key) => parseResultKey(key)?.period !== "RAG");
+    const status = await dependencies.storage.getObjectiveStatus(objectiveId, year);
+    if ((changesRdqa || !changesRag) && periodStatus(status, "Q1") !== "DRAFT") {
+      return res.status(423).json({ message: "Objetivo finalizado/conferido. Desfaça a finalização para editar." });
+    }
+    if (changesRag && periodStatus(status, "RAG") !== "DRAFT") {
+      return res.status(423).json({ message: "RAG finalizado/conferido. Desfaça a finalização do RAG para editar." });
+    }
     const activeTemplateIds = new Set(
       (await dependencies.storage.getGoalTemplatesByObjective(objectiveId, year))
         .map((template) => template.id)
@@ -106,13 +113,14 @@ export function createPasGoalUpdateHandler(
       return res.status(423).json({ message: "Metas arquivadas não podem receber novos preenchimentos." });
     }
     await applyGoalResultUpdates(dependencies.storage, parsed.data.updates, year, accountId);
-    if (parsed.data.notes !== undefined) {
+    if (parsed.data.notes !== undefined || parsed.data.ragNotes !== undefined) {
       await dependencies.storage.upsertObjectiveStatus(objectiveId, year, {
-        notes: parsed.data.notes ?? null,
+        ...(parsed.data.notes !== undefined && { notes: parsed.data.notes }),
+        ...(parsed.data.ragNotes !== undefined && { ragNotes: parsed.data.ragNotes }),
       });
     }
     await dependencies.storage.createAuditLog({
-      accountId, objectiveId, period: "Q1", year,
+      accountId, objectiveId, period: changesRag && !changesRdqa ? "RAG" : "Q1", year,
       action: `UPSERT_PAS_${year}_RESULTS`,
     });
     return res.json({ ok: true, savedAt: new Date().toISOString() });
@@ -332,6 +340,31 @@ async function getAdminReportYear(value: unknown): Promise<number> {
 
 function getCycleForReportYear(year: number): string | undefined {
   return year === REPORT_YEAR ? undefined : pasCycleFor(year);
+}
+
+/**
+ * Dados da exportação administrativa. Na PAS, o RAG segue a situação dele: sem
+ * "incluir rascunhos", RAG não finalizado sai em branco; exportando só o RAG, a
+ * situação e as observações são as do RAG.
+ */
+async function loadAdminExport(year: number, includeDraft: boolean, period?: string) {
+  const [tree, statuses, allTemplates, results] = await Promise.all([
+    storage.getDirectivesWithObjectives(getCycleForReportYear(year)),
+    storage.getAllObjectiveStatuses(year),
+    storage.getAllGoalTemplatesForYear(year),
+    storage.getAllGoalResultsForYear(year),
+  ]);
+  if (year === REPORT_YEAR) return { tree, allStatuses: statuses, allTemplates, allResults: results };
+  const ragDone = new Set(statuses.filter((item) => item.ragStatus !== "DRAFT").map((item) => item.objectiveId));
+  const ragTemplates = new Set(allTemplates.filter((item) => ragDone.has(item.objectiveId)).map((item) => item.id));
+  return {
+    tree,
+    allTemplates,
+    allStatuses: period === "RAG"
+      ? statuses.map((item) => ({ ...item, status: item.ragStatus, notes: item.ragNotes }))
+      : statuses,
+    allResults: includeDraft ? results : results.filter((item) => item.period !== "RAG" || ragTemplates.has(item.goalTemplateId)),
+  };
 }
 
 /** Lê o ano de "/api/pas-<ano>/..." e confere se a PAS está cadastrada. */
@@ -581,6 +614,15 @@ export async function registerRoutes(
     return res.json({ pmsUrl: links.pmsUrl });
   });
 
+  // Ciclo 2021–2025 (rotas sem ano): só administração, Secretário e Auditoria.
+  const historyOnly: RequestHandler = async (req, res, next) => {
+    const account = await getAuthAccount(req);
+    if (!account) return res.status(401).json({ message: "Não autenticado." });
+    if (!canSeeHistory(account.role)) return res.status(403).json({ message: "O ciclo 2021–2025 é restrito à administração, ao Secretário de Saúde e à Auditoria." });
+    return next();
+  };
+  app.use(["/api/directives", "/api/objectives", "/api/admin/archived-goals", "/api/admin/export/archived"], historyOnly);
+
   app.get("/api/directives", async (req, res) => {
     const tree = await storage.getDirectivesWithObjectives();
     let editableObjectiveIds: number[] = [];
@@ -702,8 +744,8 @@ export async function registerRoutes(
       ...publicObjectiveView(Boolean(req.session.accountId), {
         templates, results,
         objectiveStatus: objectiveStatus
-          ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
-          : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+          ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes, ragStatus: objectiveStatus.ragStatus, ragNotes: objectiveStatus.ragNotes }
+          : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null, ragStatus: "DRAFT", ragNotes: null },
       }, deliveredResults(year)),
     });
   });
@@ -743,26 +785,38 @@ export async function registerRoutes(
     })(req, res);
   });
 
-  for (const [action, status, route] of [["finalize", "FINALIZED", "finalize"], ["unfinalize", "DRAFT", "unfinalize"], ["review", "REVIEWED", "review"]] as const) {
-    app.post(`/api/pas-:year/objectives/:id/${route}`, async (req, res) => {
-      const year = await resolvePasYear(req, res);
-      if (year === null) return;
-      const accountId = await requireAuth(req);
-      if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-      const objectiveId = parseInt(req.params.id, 10);
-      if (!await getPasObjective(year, objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
-      if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão." });
-      const existing = await storage.getObjectiveStatus(objectiveId, year);
-      if (action === "review" && (!existing || existing.status !== "FINALIZED")) return res.status(400).json({ message: "O objetivo precisa estar finalizado para ser conferido." });
-      const update = status === "DRAFT"
-        ? { status, finalizedAt: null, finalizedByAccountId: null, reviewedAt: null, reviewedByAccountId: null }
-        : status === "FINALIZED"
-          ? { status, finalizedAt: new Date(), finalizedByAccountId: accountId, reviewedAt: null, reviewedByAccountId: null }
-          : { status, reviewedAt: new Date(), reviewedByAccountId: accountId };
-      const saved = await storage.upsertObjectiveStatus(objectiveId, year, update);
-      await storage.createAuditLog({ accountId, objectiveId, period: "Q1", year, action: `PAS_${year}_${action.toUpperCase()}_OBJECTIVE` });
-      return res.json({ status: saved.status });
-    });
+  // Finalizar, desfazer e conferir: os RDQAs em ".../finalize", o RAG em ".../rag/finalize".
+  for (const scope of ["", "rag/"] as const) {
+    for (const [action, status] of [["finalize", "FINALIZED"], ["unfinalize", "DRAFT"], ["review", "REVIEWED"]] as const) {
+      app.post(`/api/pas-:year/objectives/:id/${scope}${action}`, async (req, res) => {
+        const year = await resolvePasYear(req, res);
+        if (year === null) return;
+        const accountId = await requireAuth(req);
+        if (!accountId) return res.status(401).json({ message: "Não autenticado." });
+        const objectiveId = parseInt(String(req.params.id), 10);
+        if (!await getPasObjective(year, objectiveId)) return res.status(404).json({ message: `Objetivo da PAS ${year} não encontrado.` });
+        if (!await canEditObjective(accountId, objectiveId)) return res.status(403).json({ message: "Sem permissão." });
+        const period = scope ? "RAG" : "Q1";
+        const existing = await storage.getObjectiveStatus(objectiveId, year);
+        if (action === "review" && periodStatus(existing, period) !== "FINALIZED") {
+          return res.status(400).json({ message: `O ${scope ? "RAG" : "objetivo"} precisa estar finalizado para ser conferido.` });
+        }
+        const finalized = status === "FINALIZED" ? { at: new Date(), by: accountId } : { at: null, by: null };
+        const reviewed = status === "REVIEWED" ? { at: new Date(), by: accountId } : { at: null, by: null };
+        const update: Partial<ObjectiveStatus> = scope
+          ? {
+              ragStatus: status, ragReviewedAt: reviewed.at, ragReviewedByAccountId: reviewed.by,
+              ...(status !== "REVIEWED" && { ragFinalizedAt: finalized.at, ragFinalizedByAccountId: finalized.by }),
+            }
+          : {
+              status, reviewedAt: reviewed.at, reviewedByAccountId: reviewed.by,
+              ...(status !== "REVIEWED" && { finalizedAt: finalized.at, finalizedByAccountId: finalized.by }),
+            };
+        const saved = await storage.upsertObjectiveStatus(objectiveId, year, update);
+        await storage.createAuditLog({ accountId, objectiveId, period, year, action: `PAS_${year}_${action.toUpperCase()}_${scope ? "RAG" : "OBJECTIVE"}` });
+        return res.json({ status: periodStatus(saved, period) });
+      });
+    }
   }
 
   app.get("/api/objectives/:id/goals", async (req, res) => {
@@ -784,16 +838,14 @@ export async function registerRoutes(
 
     return res.json({
       canEdit,
-      ...publicObjectiveView(Boolean(req.session.accountId), {
-        templates,
-        results,
-        objectiveStatus: objStatus ? {
-          status: objStatus.status,
-          finalizedAt: objStatus.finalizedAt,
-          reviewedAt: objStatus.reviewedAt,
-          notes: objStatus.notes,
-        } : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
-      }, deliveredResults(REPORT_YEAR)),
+      templates,
+      results,
+      objectiveStatus: {
+        status: objStatus?.status ?? "DRAFT",
+        finalizedAt: objStatus?.finalizedAt ?? null,
+        reviewedAt: objStatus?.reviewedAt ?? null,
+        notes: objStatus?.notes ?? null,
+      },
     });
   });
 
@@ -882,7 +934,7 @@ export async function registerRoutes(
       status: objStatus.status,
       finalizedAt: objStatus.finalizedAt,
       reviewedAt: objStatus.reviewedAt,
-      notes: hidesDraft(Boolean(req.session.accountId), objStatus.status) ? null : objStatus.notes,
+      notes: objStatus.notes,
     } : {
       year: REPORT_YEAR,
       status: "DRAFT",
@@ -1149,6 +1201,7 @@ export async function registerRoutes(
           code: o.code,
           name: o.name,
           status: st?.status || "DRAFT",
+          ragStatus: st?.ragStatus || "DRAFT",
           notes: st?.notes || null,
         };
       })
@@ -1165,10 +1218,6 @@ export async function registerRoutes(
   app.get("/api/admin/archived-goals", async (req, res) => {
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-    const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
-    }
 
     const reportYear = req.query.year && req.query.year !== "all"
       ? await getAdminReportYear(req.query.year)
@@ -1189,10 +1238,6 @@ export async function registerRoutes(
   app.get("/api/admin/export/archived/txt", async (req, res) => {
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-    const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
-    }
 
     const reportYear = req.query.year && req.query.year !== "all"
       ? await getAdminReportYear(req.query.year)
@@ -1216,10 +1261,6 @@ export async function registerRoutes(
   app.get("/api/admin/export/archived/xlsx", async (req, res) => {
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-    const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
-    }
 
     const reportYear = req.query.year && req.query.year !== "all"
       ? await getAdminReportYear(req.query.year)
@@ -1245,10 +1286,6 @@ export async function registerRoutes(
   app.get("/api/admin/export/archived/pdf", async (req, res) => {
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
-    const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
-    }
 
     const reportYear = req.query.year && req.query.year !== "all"
       ? await getAdminReportYear(req.query.year)
@@ -1347,10 +1384,7 @@ export async function registerRoutes(
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
-    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
-    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
-    const allResults = await storage.getAllGoalResultsForYear(reportYear);
+    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
 
     const lines: string[] = [];
     lines.push(`RELATÓRIOS DE GESTÃO — ${reportYear} (EXPORTAÇÃO ADMIN)`);
@@ -1423,10 +1457,7 @@ export async function registerRoutes(
       return res.status(400).json({ message: "Período inválido para exportação." });
     }
 
-    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
-    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
-    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
-    const allResults = await storage.getAllGoalResultsForYear(reportYear);
+    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
     const periodCols = mode === "period"
       ? [periodFilter as string]
       : validPeriods;
@@ -1514,10 +1545,7 @@ export async function registerRoutes(
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
-    const allStatuses = await storage.getAllObjectiveStatuses(reportYear);
-    const allTemplates = await storage.getAllGoalTemplatesForYear(reportYear);
-    const allResults = await storage.getAllGoalResultsForYear(reportYear);
+    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
 
     const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 30 });
     res.setHeader("Content-Type", "application/pdf");

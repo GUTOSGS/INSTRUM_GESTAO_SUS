@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { LoginModal } from "@/components/login-modal";
@@ -50,8 +50,10 @@ import {
 } from "@/components/ui/tooltip";
 import type { GoalTemplate, GoalResult } from "@shared/schema";
 import { GOAL_FOLLOW_UP_FIELDS, GOAL_FOLLOW_UP_FIELD_NAMES, followUpKey, annualTargetFor } from "@shared/schema";
-import { GoalFollowUp } from "@/components/goal-follow-up";
-import { pasYearFromPath } from "@/lib/pas-years";
+import { GoalFollowUp, QuarterTexts } from "@/components/goal-follow-up";
+import { RagProposalHint } from "@/components/rag-proposal";
+import { proposeRag } from "@shared/rag";
+import { isRagTab, pasObjectivePath, pasYearFromPath, RAG_TAB } from "@/lib/pas-years";
 
 interface DirectiveTree {
   id: number;
@@ -75,11 +77,14 @@ interface GoalsData {
   canEdit: boolean;
   /** Rascunho visto sem login: o servidor não envia resultados nem textos. */
   resultsHidden?: boolean;
+  ragHidden?: boolean;
   objectiveStatus: {
     status: "DRAFT" | "FINALIZED" | "REVIEWED";
     finalizedAt: string | null;
     reviewedAt: string | null;
     notes: string | null;
+    ragStatus?: "DRAFT" | "FINALIZED" | "REVIEWED";
+    ragNotes?: string | null;
   };
 }
 
@@ -182,33 +187,44 @@ export default function ObjectivePage() {
   const params = useParams<{ id: string }>();
   const objectiveId = parseInt(params.id, 10);
   const [, navigate] = useLocation();
-  const { user, canEdit: userCanEdit } = useAuth();
+  const { user, canEdit: userCanEdit, seesHistory, isLoading: authLoading } = useAuth();
   const pasYear = pasYearFromPath(window.location.pathname);
   const isPas = pasYear !== null;
   const apiPrefix = isPas ? `/api/pas-${pasYear}` : "/api";
-  const cycleKey = isPas ? `PAS_${pasYear}` : "RDQA_2025";
+  // Na PAS, o RAG é uma aba à parte, com situação, observações e finalização próprias.
+  const search = useSearch();
+  const isRag = isPas && isRagTab(search);
+  const cycleKey = isPas ? `PAS_${pasYear}${isRag ? "_RAG" : ""}` : "RDQA_2025";
+  const statusPath = `${apiPrefix}/objectives/${objectiveId}${isRag ? "/rag" : ""}`;
   const reportYear = pasYear ?? 2025;
   const visiblePeriods = isPas ? (["Q1", "Q2", "Q3"] as const) : PERIODS;
+  const followUpPeriods = isRag ? (["RAG"] as const) : visiblePeriods;
+  const restricted = !isPas && !seesHistory;
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
   const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [goalFormData, setGoalFormData] = useState<
     Record<string, Record<string, string>>
   >({});
-  const [notes, setNotes] = useState<string>("");
+  const [allNotes, setAllNotes] = useState({ rdqa: "", rag: "" });
+  const notes = isRag ? allNotes.rag : allNotes.rdqa;
+  const setNotes = (value: string) => setAllNotes((prev) => ({ ...prev, [isRag ? "rag" : "rdqa"]: value }));
   const [showRestoreBanner, setShowRestoreBanner] = useState(false);
-  const initialDataRef = useRef<string>("");
   const isMobile = useIsMobile();
   const dataLoadedRef = useRef(false);
-  const loadedHiddenRef = useRef(false);
+  const loadedHiddenRef = useRef("");
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: [`${apiPrefix}/directives`],
+    enabled: !restricted,
   });
 
   const { data: goalsData, isLoading: goalsLoading } = useQuery<GoalsData>({
     queryKey: [apiPrefix, "objectives", objectiveId, "goals"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    enabled: !restricted,
+    // O salvamento automático não atualiza a cópia em memória: ao voltar à página, lê de novo.
+    gcTime: 0,
   });
 
   const objective = tree
@@ -218,9 +234,10 @@ export default function ObjectivePage() {
     .find((o) => o.id === objectiveId);
 
   const canEditPermission = user ? userCanEdit(objectiveId) : false;
-  const objStatus = goalsData?.objectiveStatus?.status || "DRAFT";
+  const objStatus = (isRag ? goalsData?.objectiveStatus?.ragStatus : goalsData?.objectiveStatus?.status) || "DRAFT";
   const isLocked = objStatus !== "DRAFT";
-  const resultsHidden = goalsData?.resultsHidden === true;
+  const resultsHidden = (isRag ? goalsData?.ragHidden : goalsData?.resultsHidden) === true;
+  const hiddenKey = `${goalsData?.resultsHidden === true}/${goalsData?.ragHidden === true}`;
   const canEdit = canEditPermission && !isLocked && !resultsHidden;
   const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
@@ -229,13 +246,14 @@ export default function ObjectivePage() {
     enabled: canEdit,
     apiPrefix,
     cycleKey,
+    notesField: isRag ? "ragNotes" : "notes",
   });
 
   useEffect(() => {
     // Ao entrar ou sair com a página aberta, o formulário é montado de novo.
-    if (goalsData?.templates && (!dataLoadedRef.current || loadedHiddenRef.current !== resultsHidden)) {
+    if (goalsData?.templates && (!dataLoadedRef.current || loadedHiddenRef.current !== hiddenKey)) {
       dataLoadedRef.current = true;
-      loadedHiddenRef.current = resultsHidden;
+      loadedHiddenRef.current = hiddenKey;
       const map: Record<string, Record<string, string>> = {};
       for (const tmpl of goalsData.templates) {
         const key = tmpl.id.toString();
@@ -252,18 +270,16 @@ export default function ObjectivePage() {
         }
       }
       setGoalFormData(map);
-      const notesVal = goalsData.objectiveStatus?.notes || "";
-      setNotes(notesVal);
-      initialDataRef.current = JSON.stringify({ map, notes: notesVal });
-
-      if (canEdit) {
-          const backup = loadBackup(objectiveId, cycleKey);
-        if (backup && (Object.keys(backup.dirtyResults).length > 0 || backup.notesDirty)) {
-          setShowRestoreBanner(true);
-        }
-      }
+      setAllNotes({ rdqa: goalsData.objectiveStatus?.notes || "", rag: goalsData.objectiveStatus?.ragNotes || "" });
     }
-  }, [goalsData, canEdit, resultsHidden, objectiveId, cycleKey]);
+  }, [goalsData, hiddenKey]);
+
+  // Cópia local que não chegou a ser salva: cada aba (RDQAs e RAG) tem a sua.
+  const goalsLoaded = Boolean(goalsData);
+  useEffect(() => {
+    const backup = goalsLoaded && canEdit ? loadBackup(objectiveId, cycleKey) : null;
+    setShowRestoreBanner(Boolean(backup && (Object.keys(backup.dirtyResults).length > 0 || backup.notesDirty)));
+  }, [goalsLoaded, canEdit, objectiveId, cycleKey]);
 
   useEffect(() => {
     dataLoadedRef.current = false;
@@ -304,7 +320,7 @@ export default function ObjectivePage() {
       if (!await saveAll()) throw new Error("Há alterações que ainda não foram salvas. Confira sua conexão e tente de novo.");
       const res = await apiRequest(
         "POST",
-          `${apiPrefix}/objectives/${objectiveId}/finalize`
+          `${statusPath}/finalize`
       );
       return res.json();
     },
@@ -317,7 +333,7 @@ export default function ObjectivePage() {
       });
       clearBackup(objectiveId, cycleKey);
       toast({
-        title: "Objetivo finalizado e enviado",
+        title: isRag ? "RAG finalizado e enviado" : "Objetivo finalizado e enviado",
         description: "Ele aparece como finalizado para a conferência. Para mudar algo, use Desfazer finalização.",
       });
     },
@@ -334,7 +350,7 @@ export default function ObjectivePage() {
     mutationFn: async () => {
       const res = await apiRequest(
         "POST",
-          `${apiPrefix}/objectives/${objectiveId}/unfinalize`
+          `${statusPath}/unfinalize`
       );
       return res.json();
     },
@@ -364,7 +380,7 @@ export default function ObjectivePage() {
     mutationFn: async () => {
       const res = await apiRequest(
         "POST",
-          `${apiPrefix}/objectives/${objectiveId}/review`
+          `${statusPath}/review`
       );
       return res.json();
     },
@@ -376,7 +392,7 @@ export default function ObjectivePage() {
         queryKey: [`/api/admin/summary?year=${reportYear}`],
       });
       toast({
-        title: "Objetivo conferido",
+        title: isRag ? "RAG conferido" : "Objetivo conferido",
         description: "Marcado como conferido.",
       });
     },
@@ -422,6 +438,39 @@ export default function ObjectivePage() {
 
   const templates = goalsData?.templates ?? [];
 
+  const changeTab = async (rag: boolean) => {
+    if (rag === isRag || pasYear === null) return;
+    if (!await saveAll()) {
+      toast({ title: "Ainda não foi salvo", description: "Confira sua conexão antes de mudar de aba.", variant: "destructive" });
+      return;
+    }
+    navigate(pasObjectivePath(pasYear, objectiveId, rag), { replace: true });
+  };
+
+  const valuesOf = (tmpl: GoalTemplate) => goalFormData[tmpl.id.toString()] || {};
+  const ragProposal = (tmpl: GoalTemplate) => proposeRag(tmpl, valuesOf(tmpl), reportYear);
+  const emptyRag = isRag ? templates.filter((tmpl) => !(valuesOf(tmpl).RAG || "").trim()) : [];
+  const clearRag = emptyRag.filter((tmpl) => ragProposal(tmpl).clear);
+  const fillClearRag = () => {
+    for (const tmpl of clearRag) updateGoalField(tmpl.id, "RAG", ragProposal(tmpl).options[0].value);
+    toast({ title: `${clearRag.length} ${clearRag.length === 1 ? "meta preenchida" : "metas preenchidas"}`, description: "Confira os valores. Você pode alterar qualquer um." });
+  };
+
+  if (restricted) {
+    if (authLoading) return null;
+    return (
+      <div className="mx-auto max-w-4xl px-3 sm:px-4 py-16 text-center" data-testid="history-restricted">
+        <Lock className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+        <p>O ciclo 2021–2025 é restrito à administração, ao Secretário de Saúde e à Auditoria.</p>
+        <div className="mt-4 flex justify-center gap-2">
+          {!user && <Button className="h-11" onClick={() => setLoginOpen(true)}>Entrar</Button>}
+          <Button variant="secondary" className="h-11" onClick={() => navigate("/")}>Voltar</Button>
+        </div>
+        <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
+      </div>
+    );
+  }
+
   if (!objective && !goalsLoading) {
     return (
       <div className="mx-auto max-w-4xl px-3 sm:px-4 py-16 text-center">
@@ -448,9 +497,35 @@ export default function ObjectivePage() {
       data-testid={testId}
     >
       {finalizeMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <LockKeyhole className="h-4 w-4 mr-1" />}
-      Finalizar e enviar objetivo
+      {isRag ? "Finalizar e enviar RAG" : "Finalizar e enviar objetivo"}
     </Button>
   );
+
+  const ragCell = (tmpl: GoalTemplate) => {
+    const value = valuesOf(tmpl).RAG || "";
+    return (
+      <>
+        <Label htmlFor={`rag-${tmpl.id}`} className="mb-1 block text-xs font-medium md:sr-only">RAG {reportYear}</Label>
+        <Input
+          id={`rag-${tmpl.id}`}
+          value={value}
+          onChange={(e) => updateGoalField(tmpl.id, "RAG", e.target.value)}
+          onBlur={() => flushNow()}
+          disabled={!canEdit}
+          className="h-10 text-center text-sm font-semibold"
+          placeholder="—"
+          data-testid={`input-goal-${tmpl.id}-RAG`}
+        />
+        <RagProposalHint
+          proposal={ragProposal(tmpl)}
+          current={value}
+          disabled={!canEdit}
+          templateId={tmpl.id}
+          onUse={(next) => updateGoalField(tmpl.id, "RAG", next)}
+        />
+      </>
+    );
+  };
 
   const mobileGoalCard = (tmpl: GoalTemplate) => {
     const vals = goalFormData[tmpl.id.toString()] || {};
@@ -544,13 +619,13 @@ export default function ObjectivePage() {
           {visiblePeriods.map((p) => (
             <div key={p}>
               <Label className="text-xs text-muted-foreground mb-1 block">
-                {p}
+                {isRag ? `RDQA ${p.slice(1)}` : p}
               </Label>
               <Input
                 value={vals[p] || ""}
                 onChange={(e) => updateGoalField(tmpl.id, p, e.target.value)}
                 onBlur={() => flushNow()}
-                disabled={!canEdit}
+                disabled={!canEdit || isRag}
                 className="h-10 text-sm"
                 placeholder="—"
                 data-testid={`input-goal-${tmpl.id}-${p}`}
@@ -558,12 +633,15 @@ export default function ObjectivePage() {
             </div>
           ))}
         </div>
+        {isRag && <div className="mt-3">{ragCell(tmpl)}</div>}
         <div className="mt-3 border-t pt-2">
           <GoalFollowUp
             year={pasYear}
             objectiveId={objectiveId}
             templateId={tmpl.id}
-            periods={visiblePeriods}
+            key={isRag ? "rag" : "rdqa"}
+            periods={followUpPeriods}
+            reference={isRag ? <QuarterTexts values={vals} /> : undefined}
             values={vals}
             disabled={!canEdit}
             onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
@@ -594,9 +672,10 @@ export default function ObjectivePage() {
             <th className="text-left px-3 py-2 font-medium w-16">Unid.</th>
             {visiblePeriods.map((period) => (
               <th key={period} className="text-center px-3 py-2 font-medium w-20 bg-blue-50 dark:bg-blue-950">
-                {period}
+                {isRag ? `RDQA ${period.slice(1)}` : period}
               </th>
             ))}
+            {isRag && <th className="min-w-[190px] bg-primary/10 px-3 py-2 text-center font-medium">RAG {reportYear}</th>}
           </tr>
         </thead>
         <tbody>
@@ -675,21 +754,24 @@ export default function ObjectivePage() {
                             updateGoalField(tmpl.id, p, e.target.value)
                           }
                           onBlur={() => flushNow()}
-                          disabled={!canEdit}
+                          disabled={!canEdit || isRag}
                           className="h-8 text-xs text-center"
                           placeholder="—"
                           data-testid={`input-goal-${tmpl.id}-${p}`}
                         />
                       </td>
                     ))}
+                    {isRag && <td className="bg-primary/5 px-2 py-1 align-top">{ragCell(tmpl)}</td>}
                   </tr>
                   <tr className="border-b" data-testid={`row-follow-up-${tmpl.id}`}>
-                    <td colSpan={5 + visiblePeriods.length} className="px-3 pb-2 pt-0">
+                    <td colSpan={5 + visiblePeriods.length + (isRag ? 1 : 0)} className="px-3 pb-2 pt-0">
                       <GoalFollowUp
                         year={pasYear}
                         objectiveId={objectiveId}
                         templateId={tmpl.id}
-                        periods={visiblePeriods}
+                        key={isRag ? "rag" : "rdqa"}
+            periods={followUpPeriods}
+            reference={isRag ? <QuarterTexts values={vals} /> : undefined}
                         values={vals}
                         disabled={!canEdit}
                         onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
@@ -713,7 +795,7 @@ export default function ObjectivePage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate("/")}
+          onClick={() => navigate(isRag ? `/${RAG_TAB}` : "/")}
           className="mb-3 sm:mb-4 h-10"
           data-testid="button-back"
         >
@@ -760,6 +842,25 @@ export default function ObjectivePage() {
           </div>
         )}
 
+        {isPas && (
+          <div className="mb-4 grid max-w-xl grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Relatório">
+            {[false, true].map((rag) => (
+              <Button
+                key={String(rag)}
+                role="tab"
+                aria-selected={rag === isRag}
+                variant={rag === isRag ? "default" : "ghost"}
+                className="h-auto min-h-11 flex-col gap-0 whitespace-normal py-1.5"
+                onClick={() => void changeTab(rag)}
+                data-testid={rag ? "tab-objective-rag" : "tab-objective-rdqa"}
+              >
+                <span>{rag ? `RAG ${pasYear}` : "RDQA 1, 2 e 3"}</span>
+                <span className="text-xs font-normal opacity-80">{rag ? "Consolidado do ano" : "Quadrimestres"}</span>
+              </Button>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center gap-2 mb-3 sm:mb-4">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
           <Badge variant="secondary" data-testid="badge-year">
@@ -796,7 +897,9 @@ export default function ObjectivePage() {
           <div className="mb-4 flex flex-col gap-3 rounded-lg border bg-muted/50 p-3 text-sm sm:flex-row sm:items-center" data-testid="banner-draft-hidden">
             <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="flex-1">
-              {goalsData?.results.length
+              {isRag
+                ? `O RAG ${reportYear} deste objetivo ainda está em preenchimento. O consolidado aparece ao público quando ele for finalizado.`
+                : goalsData?.results.length
                 ? "Este objetivo ainda está em preenchimento. Aparecem aqui os resultados já prestados nos RDQAs; o restante e as justificativas ficam públicos quando ele for finalizado."
                 : "Este objetivo ainda está em preenchimento. Os resultados e as justificativas aparecem ao público quando ele for finalizado."}
             </span>
@@ -842,7 +945,7 @@ export default function ObjectivePage() {
                 </Button>
                 <Button
                   onClick={() =>
-                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
+                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia${isRag ? RAG_TAB : ""}` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -899,7 +1002,7 @@ export default function ObjectivePage() {
               <>
                 <Button
                   onClick={() =>
-                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia` : `/objective/${objectiveId}/conferencia`)
+                    navigate(isPas ? `/pas-${pasYear}/objective/${objectiveId}/conferencia${isRag ? RAG_TAB : ""}` : `/objective/${objectiveId}/conferencia`)
                   }
                   variant="outline"
                   size="sm"
@@ -962,12 +1065,27 @@ export default function ObjectivePage() {
           </div>
         )}
 
+        {isRag && canEdit && hasGoals && (
+          <Card className="mb-4 flex flex-col gap-3 border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="rag-intro">
+            <div className="space-y-1 text-sm">
+              <p className="font-semibold">Resultado do ano: consolidado dos três RDQAs</p>
+              <p>O app propõe o valor de cada meta a partir dos RDQAs. Clique em Usar para aceitar ou digite outro. Os RDQAs são alterados na aba ao lado.</p>
+              <p className="text-muted-foreground" data-testid="rag-progress">{templates.length - emptyRag.length} de {templates.length} metas com RAG preenchido.</p>
+            </div>
+            {clearRag.length > 0 && (
+              <Button variant="outline" className="h-auto min-h-11 shrink-0 whitespace-normal bg-background sm:max-w-[240px]" onClick={fillClearRag} data-testid="button-fill-clear-rag">
+                Preencher {clearRag.length} {clearRag.length === 1 ? "meta" : "metas"} em que a conta não deixa dúvida
+              </Button>
+            )}
+          </Card>
+        )}
+
         {hasGoals && (
           <div className="mb-6 sm:mb-8">
             <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <Target className="h-5 w-5 text-primary" />
               <h3 className="text-base sm:text-lg font-semibold">
-                {isPas ? `Metas da PAS ${pasYear} e Resultados` : "Metas e Resultados"}
+                {isRag ? `Metas da PAS ${pasYear} e RAG` : isPas ? `Metas da PAS ${pasYear} e Resultados` : "Metas e Resultados"}
               </h3>
               {isLocked && canEditPermission && (
                 <p className="ml-auto text-xs text-muted-foreground flex items-center gap-1">
@@ -989,7 +1107,7 @@ export default function ObjectivePage() {
         <Card className="p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="space-y-3">
             <Label htmlFor="notes-field" className="text-sm font-medium">
-              Observações (opcional)
+              {isRag ? "Observações do RAG (opcional)" : "Observações (opcional)"}
             </Label>
             <Textarea
               id="notes-field"
@@ -1015,7 +1133,7 @@ export default function ObjectivePage() {
         {canEdit && (
           <div className="mb-8 flex flex-col items-stretch justify-between gap-3 rounded-lg border-2 border-primary/50 bg-primary/10 p-4 sm:flex-row sm:items-center" data-testid="finalize-bar">
             <div className="space-y-1">
-              <p className="font-bold text-primary">Terminou de preencher este objetivo?</p>
+              <p className="font-bold text-primary">{isRag ? `Terminou o RAG ${reportYear} deste objetivo?` : "Terminou de preencher este objetivo?"}</p>
               <p className="text-sm">Tudo é salvo automaticamente. Finalize só quando todas as metas estiverem prontas.</p>
               <SaveStatusIndicator status={saveStatus} />
             </div>
@@ -1025,7 +1143,7 @@ export default function ObjectivePage() {
 
         {isLocked && canEditPermission && (
           <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
-            <Lock className="h-4 w-4 shrink-0" /> Objetivo finalizado/conferido.
+            <Lock className="h-4 w-4 shrink-0" /> {isRag ? "RAG finalizado/conferido." : "Objetivo finalizado/conferido."}{" "}
             Desfaça a finalização para editar.
           </div>
         )}
@@ -1064,11 +1182,21 @@ export default function ObjectivePage() {
       <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Finalizar e enviar este objetivo?</AlertDialogTitle>
+            <AlertDialogTitle>{isRag ? `Finalizar e enviar o RAG ${reportYear}?` : "Finalizar e enviar este objetivo?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              Todas as metas de {objective?.name} em {reportYear}, de todos os quadrimestres, ficam travadas para edição e o objetivo
-              aparece como finalizado para a conferência. Se precisar corrigir algo ou preencher o próximo quadrimestre,
-              use o botão Desfazer finalização.
+              {isRag ? (
+                <>
+                  {emptyRag.length > 0 && <b className="block pb-2">{emptyRag.length} de {templates.length} metas ainda estão sem resultado no RAG.</b>}
+                  O RAG de {objective?.name} fica travado para edição e aparece ao público. Os RDQAs não mudam.
+                  Se precisar corrigir algo, use o botão Desfazer finalização.
+                </>
+              ) : (
+                <>
+                  Todas as metas de {objective?.name} em {reportYear}, de todos os quadrimestres, ficam travadas para edição e o objetivo
+                  aparece como finalizado para a conferência.{isPas && ` O RAG ${reportYear} continua aberto na aba dele.`} Se precisar corrigir algo
+                  ou preencher o próximo quadrimestre, use o botão Desfazer finalização.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

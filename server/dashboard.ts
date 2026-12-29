@@ -1,4 +1,4 @@
-import { annualTargetFor, type Directive, type GoalResult, type GoalTemplate, type Objective } from "@shared/schema";
+import { annualTargetFor, periodStatus, type Directive, type GoalResult, type GoalTemplate, type Objective, type ObjectiveStatus } from "@shared/schema";
 import { deliveredResults, hidesDraft } from "./public-view";
 import { classifyGoal, type Situation, type GoalNature } from "@shared/goal-classification";
 
@@ -60,7 +60,7 @@ export function buildDashboardGoals(
   tree: Tree,
   templates: GoalTemplate[],
   results: GoalResult[],
-  statuses: Array<{ objectiveId: number; status: string }>,
+  statuses: Array<Pick<ObjectiveStatus, "objectiveId" | "status" | "ragStatus">>,
   year: number,
   loggedIn: boolean
 ): DashboardGoal[] {
@@ -94,13 +94,14 @@ export function buildDashboardGoals(
     const dNumber = directiveNumber.get(directive.id) ?? directiveIndex + 1;
     const oNumber = objectiveNumber.get(objective.id) ?? objective.code;
     const target = annualTargetFor(template, year);
-    const objectiveStatus = statuses.find((status) => status.objectiveId === objective.id)?.status ?? "DRAFT";
-    // Rascunho sem login: só o que já foi entregue no DigiSUS.
-    const delivered = hidesDraft(loggedIn, objectiveStatus) ? deliveredResults(year) : null;
+    const status = statuses.find((item) => item.objectiveId === objective.id);
+    const objectiveStatus = status?.status ?? "DRAFT";
     const own = resultsByTemplate.get(template.id) ?? [];
     const periods = {} as Record<DashboardPeriod, DashboardPeriodCell>;
     let base: ReturnType<typeof classifyGoal> | null = null;
     for (const period of DASHBOARD_PERIODS) {
+      // Rascunho sem login: só o que já foi entregue no DigiSUS.
+      const delivered = hidesDraft(loggedIn, periodStatus(status, period)) ? deliveredResults(year) : null;
       const saved = own.find((result) => result.period === period);
       const official = delivered?.byCode.get(template.metaNo ?? "")?.[period];
       const row = delivered

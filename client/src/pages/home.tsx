@@ -64,7 +64,7 @@ import { Introducao } from "@/components/introducao";
 import prefeituraLogoPath from "@assets/PREF_VARGINHA_1787275606725.jpeg";
 import cuidaMaisLogoPath from "@assets/CUIDA_MAIS_VARG_1787275606725.png";
 import semusOfficialLogoPath from "@assets/LOGO-OFICIAL-COLORIDA-004455FF_1787275790014.png";
-import { usePasYears, currentPasYear, pasObjectivePath } from "@/lib/pas-years";
+import { usePasYears, currentPasYear, isRagTab, pasObjectivePath } from "@/lib/pas-years";
 
 interface ObjectiveWithPerm {
   id: number;
@@ -120,19 +120,23 @@ const objectiveIcons = [
 ];
 
 export default function Home() {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, seesHistory } = useAuth();
   const [, navigate] = useLocation();
   const [loginOpen, setLoginOpen] = useState(false);
   const [pendingObjectiveId, setPendingObjectiveId] = useState<number | null>(
     null
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState("objetivos");
+  const [selectedTab, setActiveTab] = useState("objetivos");
+  const activeTab = isAdmin || selectedTab === "arquivadas" ? selectedTab : "objetivos";
   const { data: pasYears, isLoading: pasYearsLoading } = usePasYears();
   const focusYear = currentPasYear(pasYears);
   // "rdqa" = ciclo histórico 2021–2025; número = ano da PAS aberta.
-  const [chosenCycle, setActiveCycle] = useState<"rdqa" | number | null>(null);
-  const activeCycle: "rdqa" | number | null = chosenCycle ?? focusYear ?? (pasYearsLoading ? null : "rdqa");
+  // Só administração, Secretário e Auditoria veem o histórico; o servidor aplica a mesma regra.
+  const [selectedCycle, setActiveCycle] = useState<"rdqa" | number | null>(null);
+  const chosenCycle = selectedCycle === "rdqa" && !seesHistory ? null : selectedCycle;
+  const activeCycle: "rdqa" | number | null = chosenCycle ?? focusYear ?? (pasYearsLoading || !seesHistory ? null : "rdqa");
+  const [showRag, setShowRag] = useState(() => isRagTab(window.location.search));
   const activePas = typeof activeCycle === "number" ? pasYears?.find((item) => item.year === activeCycle) : undefined;
   const planCycles = useMemo(
     () => Array.from(new Set((pasYears ?? []).map((item) => item.planCycle))),
@@ -144,6 +148,7 @@ export default function Home() {
 
   const { data: tree, isLoading } = useQuery<DirectiveWithObjectives[]>({
     queryKey: ["/api/directives"],
+    enabled: seesHistory,
   });
   const { data: pasTree, isLoading: pasLoading } = useQuery<DirectiveWithObjectives[]>({
     queryKey: [`/api/pas-${activeCycle}/directives`],
@@ -179,13 +184,13 @@ export default function Home() {
       setLoginOpen(true);
       return;
     }
-    navigate(typeof activeCycle === "number" ? pasObjectivePath(activeCycle, obj.id) : `/objective/${obj.id}`);
+    navigate(typeof activeCycle === "number" ? pasObjectivePath(activeCycle, obj.id, showRag) : `/objective/${obj.id}`);
   };
 
   const handleLoginSuccess = (open: boolean) => {
     setLoginOpen(open);
     if (!open && pendingObjectiveId) {
-      navigate(typeof activeCycle === "number" ? pasObjectivePath(activeCycle, pendingObjectiveId) : `/objective/${pendingObjectiveId}`);
+      navigate(typeof activeCycle === "number" ? pasObjectivePath(activeCycle, pendingObjectiveId, showRag) : `/objective/${pendingObjectiveId}`);
       setPendingObjectiveId(null);
     }
   };
@@ -220,14 +225,14 @@ export default function Home() {
       >
         <TabsList
           className="grid w-full max-w-2xl h-auto p-1"
-          style={{ gridTemplateColumns: `repeat(${planCycles.length + 1}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${planCycles.length + (seesHistory ? 1 : 0)}, minmax(0, 1fr))` }}
         >
-          <TabsTrigger value="2021-2025" className="min-h-12 text-left whitespace-normal" data-testid="tab-cycle-2021-2025">
+          {seesHistory && <TabsTrigger value="2021-2025" className="min-h-12 text-left whitespace-normal" data-testid="tab-cycle-2021-2025">
             <span>
               <span className="block font-medium">Ciclo 2021–2025</span>
               <span className="block text-[10px] text-muted-foreground">Histórico de planejamento</span>
             </span>
-          </TabsTrigger>
+          </TabsTrigger>}
           {planCycles.map((cycle) => {
             const hasFocus = (pasYears ?? []).some((item) => item.planCycle === cycle && item.year === focusYear);
             return (
@@ -270,6 +275,22 @@ export default function Home() {
                 ))}
               </TabsList>
             </div>
+            <div className="mt-2 grid max-w-xl grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Relatório">
+              {[false, true].map((rag) => (
+                <Button
+                  key={String(rag)}
+                  role="tab"
+                  aria-selected={rag === showRag}
+                  variant={rag === showRag ? "default" : "ghost"}
+                  className="h-auto min-h-11 flex-col gap-0 whitespace-normal py-1.5"
+                  onClick={() => setShowRag(rag)}
+                  data-testid={rag ? "tab-home-rag" : "tab-home-rdqa"}
+                >
+                  <span>{rag ? `RAG ${activeCycle}` : "RDQA 1, 2 e 3"}</span>
+                  <span className="text-xs font-normal opacity-80">{rag ? "Consolidado do ano" : "Quadrimestres"}</span>
+                </Button>
+              ))}
+            </div>
           </Tabs>
         )}
       </Tabs>
@@ -281,9 +302,11 @@ export default function Home() {
               : `PAS ${activeCycle} — Plano de Saúde ${planningCycle.replace("-", "–")}`}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Esta programação anual detalha as metas de {activeCycle}. Cada chefia registra os resultados por meta em Q1, Q2 e Q3.
+            {showRag
+              ? `Relatório Anual de Gestão ${activeCycle}: o resultado do ano em cada meta, consolidado dos três RDQAs. Escolha um objetivo para preencher.`
+              : `Esta programação anual detalha as metas de ${activeCycle}. Cada chefia registra os resultados por meta em Q1, Q2 e Q3.`}
           </p>
-          <Button size="sm" className="mt-3" onClick={() => navigate(`/painel?ano=${activeCycle}`)} data-testid="button-open-dashboard">
+          <Button size="sm" className="mt-3" onClick={() => navigate(`/painel?ano=${activeCycle}${showRag ? "&periodo=RAG" : ""}`)} data-testid="button-open-dashboard">
             <BarChart3 className="h-4 w-4 mr-1" /> Abrir painel de metas (BI)
           </Button>
           {user && (
@@ -468,13 +491,13 @@ export default function Home() {
           </div>
           <p className="text-muted-foreground text-xs sm:text-sm max-w-2xl">
             {activeCycle !== "rdqa"
-              ? `Acesse uma diretriz para acompanhar a meta anual de ${activeCycle} e registrar resultados por período (Q1, Q2 e Q3).`
+              ? `Acesse uma diretriz para acompanhar a meta anual de ${activeCycle} e registrar resultados por quadrimestre (RDQA 1, 2 e 3) e no ano (RAG).`
               : "Consulte o histórico do ciclo anterior por meio dos relatórios RDQAs e RAG."}
             {!user && " Faça login para editar os resultados."}
           </p>
         </div>
 
-        {isAdmin ? (
+        {seesHistory ? (
           <>
             <div className="sm:hidden mb-4">
               <Select value={activeTab} onValueChange={setActiveTab}>
@@ -485,18 +508,12 @@ export default function Home() {
                   <SelectItem value="objetivos">
                     Objetivos
                   </SelectItem>
-                  <SelectItem value="exportacoes">
-                    Exportações
-                  </SelectItem>
+                  {isAdmin && <SelectItem value="exportacoes">Exportações</SelectItem>}
                   <SelectItem value="arquivadas">
                     Histórico arquivado
                   </SelectItem>
-                  <SelectItem value="usuarios">
-                    Usuários
-                  </SelectItem>
-                  <SelectItem value="documentos">
-                    Documentos
-                  </SelectItem>
+                  {isAdmin && <SelectItem value="usuarios">Usuários</SelectItem>}
+                  {isAdmin && <SelectItem value="documentos">Documentos</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
@@ -507,31 +524,31 @@ export default function Home() {
                   <TabsTrigger value="objetivos" data-testid="tab-objetivos">
                     <ClipboardList className="h-4 w-4 mr-1" /> Objetivos
                   </TabsTrigger>
-                  <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
+                  {isAdmin && <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
                     <FileDown className="h-4 w-4 mr-1" /> Exportações
-                  </TabsTrigger>
+                  </TabsTrigger>}
                   <TabsTrigger value="arquivadas" data-testid="tab-arquivadas">
                     <Archive className="h-4 w-4 mr-1" /> Histórico arquivado
                   </TabsTrigger>
-                  <TabsTrigger value="usuarios" data-testid="tab-usuarios">
+                  {isAdmin && <TabsTrigger value="usuarios" data-testid="tab-usuarios">
                     <Users className="h-4 w-4 mr-1" /> Usuários
-                  </TabsTrigger>
-                  <TabsTrigger value="documentos" data-testid="tab-documentos">
+                  </TabsTrigger>}
+                  {isAdmin && <TabsTrigger value="documentos" data-testid="tab-documentos">
                     <FileText className="h-4 w-4 mr-1" /> Documentos
-                  </TabsTrigger>
+                  </TabsTrigger>}
                 </TabsList>
               </Tabs>
             </div>
 
             {activeTab === "objetivos" && objectivesContent}
-            {activeTab === "exportacoes" && (
+            {isAdmin && activeTab === "exportacoes" && (
               <AdminExportPanel
                 year={typeof activeCycle === "number" ? activeCycle : 2025}
               />
             )}
             {activeTab === "arquivadas" && <AdminArchivedGoalsPanel />}
-            {activeTab === "usuarios" && <AdminUsersPanel />}
-            {activeTab === "documentos" && <AdminDocumentLinksPanel />}
+            {isAdmin && activeTab === "usuarios" && <AdminUsersPanel />}
+            {isAdmin && activeTab === "documentos" && <AdminDocumentLinksPanel />}
           </>
         ) : (
           objectivesContent
