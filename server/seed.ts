@@ -334,6 +334,7 @@ async function seedAllPasYears() {
   for (const year of years) await seedPas(year);
   await ensurePasYearRegistry(years);
   for (const year of years) await importPasResults(year);
+  for (const year of years) await importHospitalReportJustifications(year);
 }
 
 type ImportedPeriod = {
@@ -451,6 +452,90 @@ export async function importPasResults(year: number, dataDir = path.resolve("dat
     details: `Resultados oficiais (DigiSUS) carregados: ${written} gravados, ${kept} já preenchidos no app e mantidos, ${missing.length} metas não encontradas.`,
   });
   console.log(`Import PAS ${year}: ${written} resultados gravados, ${kept} mantidos.`);
+}
+
+/**
+ * Leva ao app, uma única vez, as justificativas tiradas do relatório de metas
+ * do Hospital Bom Pastor ao Conselho (data/justificativas_hbp_pas_<ano>.json).
+ * Nunca sobrescreve texto da equipe: grava só onde a justificativa do período
+ * está vazia ou ainda é a que veio da carga oficial do DigiSUS (nesse caso o
+ * relatório entra depois dela). Resultados não são alterados.
+ */
+export async function importHospitalReportJustifications(year: number, dataDir = path.resolve("data")) {
+  const file = path.join(dataDir, `justificativas_hbp_pas_${year}.json`);
+  if (!existsSync(file)) return;
+  const marker = `IMPORT_JUSTIFICATIVAS_HBP_PAS_${year}_V1`;
+  const [done] = await db.select({ id: auditLog.id }).from(auditLog)
+    .where(eq(auditLog.action, marker)).limit(1);
+  if (done) return;
+
+  const source = JSON.parse(readFileSync(file, "utf-8")) as {
+    items: Array<{ directiveSlug: string; objectiveCode: string; code: string; period: "Q1" | "Q2" | "Q3" | "RAG"; text: string }>;
+  };
+  const officialFile = path.join(dataDir, `resultados_pas_${year}.json`);
+  const official = existsSync(officialFile)
+    ? (JSON.parse(readFileSync(officialFile, "utf-8")) as Array<{
+        code: string;
+        periods: Partial<Record<string, ImportedPeriod>>;
+      }>)
+    : [];
+  const cycleDirectives = await db.select().from(directives).where(eq(directives.cycle, `PAS_${year}`));
+  const cycleObjectives = cycleDirectives.length
+    ? await db.select().from(objectives)
+        .where(inArray(objectives.directiveId, cycleDirectives.map((d) => d.id)))
+    : [];
+
+  const written: string[] = [];
+  const kept: string[] = [];
+  const missing: string[] = [];
+  for (const item of source.items) {
+    const directive = cycleDirectives.find((d) => d.slug === `pas-${year}-${item.directiveSlug}`);
+    const objective = directive
+      ? cycleObjectives.find((o) => o.directiveId === directive.id && o.code === item.objectiveCode)
+      : undefined;
+    const matches = objective
+      ? await db.select().from(goalTemplates).where(and(
+          eq(goalTemplates.year, year),
+          eq(goalTemplates.objectiveId, objective.id),
+          eq(goalTemplates.metaNo, item.code),
+          isNull(goalTemplates.archivedAt),
+        ))
+      : [];
+    if (matches.length !== 1) {
+      missing.push(item.code);
+      continue;
+    }
+    const template = matches[0];
+    const [current] = await db.select().from(goalResults).where(and(
+      eq(goalResults.goalTemplateId, template.id),
+      eq(goalResults.year, year),
+      eq(goalResults.period, item.period),
+    )).limit(1);
+    const currentText = current?.justification.trim() || "";
+    const officialText = (official.find((o) => o.code === item.code)?.periods[item.period]?.justification || "").trim();
+    let next: string | null = null;
+    if (!currentText) next = item.text;
+    else if (currentText.includes(item.text)) next = null;
+    else if (officialText && currentText === officialText) next = `${currentText} | ${item.text}`;
+    if (next === null || next.length > 2000) {
+      kept.push(item.code);
+      continue;
+    }
+    if (current) {
+      await db.update(goalResults).set({ justification: next, updatedAt: new Date() })
+        .where(eq(goalResults.id, current.id));
+    } else {
+      await db.insert(goalResults).values({ goalTemplateId: template.id, year, period: item.period, justification: next });
+    }
+    written.push(item.code);
+  }
+  await db.insert(auditLog).values({
+    accountId: null,
+    year,
+    action: marker,
+    details: `Justificativas do relatório do Hospital Bom Pastor: gravadas em ${written.join(", ") || "nenhuma"}; mantidas sem mudança (texto da equipe ou relatório já presente) em ${kept.join(", ") || "nenhuma"}; não encontradas ${missing.join(", ") || "nenhuma"}.`,
+  });
+  console.log(`Justificativas HBP ${year}: ${written.length} gravadas, ${kept.length} mantidas.`);
 }
 
 /**
