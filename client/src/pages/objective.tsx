@@ -15,6 +15,10 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -185,6 +189,7 @@ export default function ObjectivePage() {
   const visiblePeriods = isPas ? (["Q1", "Q2", "Q3"] as const) : PERIODS;
   const { toast } = useToast();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [confirmFinalize, setConfirmFinalize] = useState(false);
   const [goalFormData, setGoalFormData] = useState<
     Record<string, Record<string, string>>
   >({});
@@ -215,7 +220,7 @@ export default function ObjectivePage() {
   const canEdit = canEditPermission && !isLocked;
   const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
-  const { saveStatus, markResultDirty, markNotesDirty, flushNow } = useAutosave({
+  const { saveStatus, markResultDirty, markNotesDirty, flushNow, saveAll } = useAutosave({
     objectiveId,
     enabled: canEdit,
     apiPrefix,
@@ -290,7 +295,7 @@ export default function ObjectivePage() {
 
   const finalizeMutation = useMutation({
     mutationFn: async () => {
-      await flushNow();
+      if (!await saveAll()) throw new Error("Há alterações que ainda não foram salvas. Confira sua conexão e tente de novo.");
       const res = await apiRequest(
         "POST",
           `${apiPrefix}/objectives/${objectiveId}/finalize`
@@ -306,8 +311,8 @@ export default function ObjectivePage() {
       });
       clearBackup(objectiveId, cycleKey);
       toast({
-        title: "Objetivo finalizado",
-        description: "Os resultados foram travados.",
+        title: "Objetivo finalizado e enviado",
+        description: "Ele aparece como finalizado para a conferência. Para mudar algo, use Desfazer finalização.",
       });
     },
     onError: (err: Error) => {
@@ -429,6 +434,18 @@ export default function ObjectivePage() {
   const statusInfo = OBJ_STATUS_LABELS[objStatus] || OBJ_STATUS_LABELS.DRAFT;
   const StatusIcon = statusInfo.icon;
 
+  const finalizeButton = (testId: string) => (
+    <Button
+      onClick={() => setConfirmFinalize(true)}
+      disabled={finalizeMutation.isPending}
+      className="h-11"
+      data-testid={testId}
+    >
+      {finalizeMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <LockKeyhole className="h-4 w-4 mr-1" />}
+      Finalizar e enviar objetivo
+    </Button>
+  );
+
   const mobileGoalCard = (tmpl: GoalTemplate) => {
     const vals = goalFormData[tmpl.id.toString()] || {};
 
@@ -545,6 +562,8 @@ export default function ObjectivePage() {
             disabled={!canEdit}
             onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
             onBlur={() => flushNow()}
+            onSave={saveAll}
+            saveStatus={<SaveStatusIndicator status={saveStatus} />}
           />
         </div>
       </Card>
@@ -669,6 +688,8 @@ export default function ObjectivePage() {
                         disabled={!canEdit}
                         onChange={(key, value) => updateGoalField(tmpl.id, key, value)}
                         onBlur={() => flushNow()}
+                        onSave={saveAll}
+                        saveStatus={<SaveStatusIndicator status={saveStatus} />}
                       />
                     </td>
                   </tr>
@@ -783,23 +804,7 @@ export default function ObjectivePage() {
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4 sm:mb-6"
             data-testid="status-actions"
           >
-            {objStatus === "DRAFT" && (
-              <Button
-                onClick={() => finalizeMutation.mutate()}
-                disabled={finalizeMutation.isPending}
-                variant="default"
-                size="sm"
-                className="h-11 sm:h-9"
-                data-testid="button-finalize"
-              >
-                {finalizeMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                ) : (
-                  <LockKeyhole className="h-4 w-4 mr-1" />
-                )}
-                Finalizar Objetivo
-              </Button>
-            )}
+            {objStatus === "DRAFT" && finalizeButton("button-finalize")}
             {objStatus === "FINALIZED" && (
               <>
                 <Button
@@ -989,6 +994,17 @@ export default function ObjectivePage() {
           </div>
         </Card>
 
+        {canEdit && (
+          <div className="mb-8 flex flex-col items-stretch justify-between gap-3 rounded-lg border-2 border-primary/50 bg-primary/10 p-4 sm:flex-row sm:items-center" data-testid="finalize-bar">
+            <div className="space-y-1">
+              <p className="font-bold text-primary">Terminou de preencher este objetivo?</p>
+              <p className="text-sm">Tudo é salvo automaticamente. Finalize só quando todas as metas estiverem prontas.</p>
+              <SaveStatusIndicator status={saveStatus} />
+            </div>
+            {finalizeButton("button-finalize-bottom")}
+          </div>
+        )}
+
         {isLocked && canEditPermission && (
           <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
             <Lock className="h-4 w-4 shrink-0" /> Objetivo finalizado/conferido.
@@ -1026,6 +1042,23 @@ export default function ObjectivePage() {
           Falha ao salvar — tentando novamente
         </div>
       )}
+
+      <AlertDialog open={confirmFinalize} onOpenChange={setConfirmFinalize}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Finalizar e enviar este objetivo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Todas as metas de {objective?.name} em {reportYear}, de todos os quadrimestres, ficam travadas para edição e o objetivo
+              aparece como finalizado para a conferência. Se precisar corrigir algo ou preencher o próximo quadrimestre,
+              use o botão Desfazer finalização.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Continuar preenchendo</AlertDialogCancel>
+            <AlertDialogAction onClick={() => finalizeMutation.mutate()} data-testid="button-confirm-finalize">Finalizar e enviar</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <LoginModal open={loginOpen} onOpenChange={setLoginOpen} />
     </>

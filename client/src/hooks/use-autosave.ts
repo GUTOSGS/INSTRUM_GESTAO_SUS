@@ -252,7 +252,19 @@ export function useAutosave({ objectiveId, enabled, apiPrefix = "/api", cycleKey
     }
   }, [doSave, hasDirtyData]);
 
+  /** Salva tudo e espera terminar, inclusive um salvamento já em andamento. Devolve false se algo ficou sem salvar. */
+  const saveAll = useCallback(async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      while (isSavingRef.current) await new Promise((resolve) => setTimeout(resolve, 100));
+      if (!hasDirtyData()) return true;
+      if (attempt > 0 && retryCountRef.current > 0) return false;
+      await flushNow();
+    }
+    return !hasDirtyData();
+  }, [flushNow, hasDirtyData]);
+
   return {
+    saveAll,
     saveStatus,
     markResultDirty,
     markNotesDirty,

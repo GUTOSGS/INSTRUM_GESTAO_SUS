@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,7 +7,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, MessageSquareText, AlertCircle, Paperclip } from "lucide-react";
+import { CheckCircle2, ChevronDown, ExternalLink, Loader2, MessageSquareText, AlertCircle, Paperclip } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { cleanLinks, splitLinks } from "@/lib/clean-links";
 import { GoalAttachments, useGoalAttachments } from "@/components/goal-attachments";
 import {
   GOAL_FOLLOW_UP_FIELDS,
@@ -33,6 +35,24 @@ const FIELD_HINTS: Record<GoalFollowUpField, string> = {
   evidencias: "Links ou números de processo que comprovam o resultado (Drive, SEI, portal).",
 };
 
+const LINK_CLASS = "break-all font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-blue-400";
+
+/** Links do campo de evidências, para abrir com um clique: dentro da caixa de texto eles não são clicáveis. */
+function EvidenceLinks({ value, id }: { value: string; id: string }) {
+  const links = splitLinks(cleanLinks(value)).filter((part) => part.href);
+  if (links.length === 0) return null;
+  return (
+    <ul className="space-y-1" aria-label="Links informados" data-testid={`links-${id}`}>
+      {links.map((link, index) => (
+        <li key={index} className="flex items-start gap-2 rounded border bg-background px-3 py-2 text-sm">
+          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400" />
+          <a href={link.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>{link.text}</a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Um período tem resultado preenchido mas ainda não tem justificativa. */
 export function periodNeedsJustification(
   values: Record<string, string>,
@@ -51,6 +71,8 @@ export function GoalFollowUp({
   disabled,
   onChange,
   onBlur,
+  onSave,
+  saveStatus,
 }: {
   /** Ano da PAS; null no ciclo histórico, que não tem anexos. */
   year: number | null;
@@ -61,7 +83,24 @@ export function GoalFollowUp({
   disabled: boolean;
   onChange: (key: string, value: string) => void;
   onBlur: () => void;
+  /** Salva tudo e espera; false se algo não foi salvo. */
+  onSave: () => Promise<boolean>;
+  saveStatus: ReactNode;
 }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const saveAndClose = async () => {
+    setSaving(true);
+    const saved = await onSave();
+    setSaving(false);
+    if (saved) {
+      setOpen(false);
+      toast({ title: "Meta salva", description: "Você pode voltar e alterar quando quiser, até finalizar o objetivo." });
+    } else {
+      toast({ title: "Ainda não foi salvo", description: "Confira sua conexão. O app continua tentando; não feche a página.", variant: "destructive" });
+    }
+  };
   const latestWithResult = [...periods].reverse().find((p) => (values[p] || "").trim() !== "");
   const [period, setPeriod] = useState<ResultPeriod>(latestWithResult ?? periods[0]);
 
@@ -73,7 +112,7 @@ export function GoalFollowUp({
   const missing = periods.filter((p) => periodNeedsJustification(values, p));
 
   return (
-    <Collapsible>
+    <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>
         <Button
           variant="ghost"
@@ -152,7 +191,10 @@ export function GoalFollowUp({
                   id={id}
                   value={value}
                   onChange={(e) => onChange(key, e.target.value.slice(0, maxLength))}
-                  onBlur={onBlur}
+                  onBlur={() => {
+                    if (field === "evidencias" && cleanLinks(value) !== value) onChange(key, cleanLinks(value));
+                    onBlur();
+                  }}
                   disabled={disabled}
                   rows={field === "justificativa" ? 3 : 2}
                   maxLength={maxLength}
@@ -164,6 +206,7 @@ export function GoalFollowUp({
                   <span>{FIELD_HINTS[field]}</span>
                   <span className="shrink-0 tabular-nums">{value.length}/{maxLength}</span>
                 </p>
+                {field === "evidencias" && <EvidenceLinks value={value} id={id} />}
               </div>
             );
           })}
@@ -179,6 +222,19 @@ export function GoalFollowUp({
               linkFieldId={`follow-up-${templateId}-${followUpKey(period, "evidencias")}`}
               disabled={disabled}
             />
+          )}
+
+          {!disabled && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3" data-testid={`save-bar-${templateId}`}>
+              <div className="space-y-1 text-sm">
+                <p>O que você escreve e anexa é salvo automaticamente.</p>
+                {saveStatus}
+              </div>
+              <Button type="button" className="h-11 w-full sm:w-auto" disabled={saving} onClick={() => void saveAndClose()} data-testid={`button-save-goal-${templateId}`}>
+                {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-1.5 h-4 w-4" />}
+                Salvar e fechar
+              </Button>
+            </div>
           )}
         </div>
       </CollapsibleContent>
@@ -205,7 +261,9 @@ export function FollowUpSummary({
       {items.map((item) => (
         <p key={item.field} className="whitespace-pre-wrap break-words">
           <span className="font-medium">{item.label}: </span>
-          {item.value}
+          {splitLinks(item.value).map((part, index) => part.href
+            ? <a key={index} href={part.href} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>{part.text}</a>
+            : part.text)}
         </p>
       ))}
     </div>
