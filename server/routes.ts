@@ -17,6 +17,7 @@ import { ensureSessionTable } from "./db";
 import { registerFileRoutes } from "./files";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
+import { hidesDraft, publicObjectiveView } from "./public-view";
 import { createAttemptLimiter, endSessions, isGuessablePassword } from "./security";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
@@ -697,10 +698,13 @@ export async function registerRoutes(
     const objectiveStatus = await storage.getObjectiveStatus(objectiveId, year);
     const canEdit = req.session.accountId ? await canEditObjective(req.session.accountId, objectiveId) : false;
     return res.json({
-      templates, results, canEdit,
-      objectiveStatus: objectiveStatus
-        ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
-        : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+      canEdit,
+      ...publicObjectiveView(Boolean(req.session.accountId), {
+        templates, results,
+        objectiveStatus: objectiveStatus
+          ? { status: objectiveStatus.status, finalizedAt: objectiveStatus.finalizedAt, reviewedAt: objectiveStatus.reviewedAt, notes: objectiveStatus.notes }
+          : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+      }),
     });
   });
 
@@ -723,7 +727,7 @@ export async function registerRoutes(
       storage.getAllGoalResultsForYear(year),
       storage.getAllObjectiveStatuses(year),
     ]);
-    const goals = buildDashboardGoals(tree, templates, results, statuses, year);
+    const goals = buildDashboardGoals(tree, templates, results, statuses, year, Boolean(req.session.accountId));
     res.setHeader("Cache-Control", "no-store");
     return res.json({ year, generatedAt: new Date().toISOString(), goals });
   });
@@ -779,15 +783,17 @@ export async function registerRoutes(
     }
 
     return res.json({
-      templates,
-      results,
       canEdit,
-      objectiveStatus: objStatus ? {
-        status: objStatus.status,
-        finalizedAt: objStatus.finalizedAt,
-        reviewedAt: objStatus.reviewedAt,
-        notes: objStatus.notes,
-      } : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+      ...publicObjectiveView(Boolean(req.session.accountId), {
+        templates,
+        results,
+        objectiveStatus: objStatus ? {
+          status: objStatus.status,
+          finalizedAt: objStatus.finalizedAt,
+          reviewedAt: objStatus.reviewedAt,
+          notes: objStatus.notes,
+        } : { status: "DRAFT", finalizedAt: null, reviewedAt: null, notes: null },
+      }),
     });
   });
 
@@ -876,7 +882,7 @@ export async function registerRoutes(
       status: objStatus.status,
       finalizedAt: objStatus.finalizedAt,
       reviewedAt: objStatus.reviewedAt,
-      notes: objStatus.notes,
+      notes: hidesDraft(Boolean(req.session.accountId), objStatus.status) ? null : objStatus.notes,
     } : {
       year: REPORT_YEAR,
       status: "DRAFT",

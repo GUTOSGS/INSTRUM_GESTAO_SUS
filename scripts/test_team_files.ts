@@ -3,7 +3,8 @@ import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "..
 import { objectStorage } from "../server/object-storage";
 import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
-import { createAccountSchema, documentLinksSchema } from "../shared/schema";
+import { createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
+import { publicObjectiveView } from "../server/public-view";
 import { fileExtension } from "../shared/files";
 import { contentSecurityPolicy, createAttemptLimiter, isGuessablePassword } from "../server/security";
 
@@ -53,6 +54,20 @@ assert.equal(limiter.take("a"), true);
 assert.equal(isGuessablePassword("semus_vs3", " SEMUS_VS3 "), true);
 assert.equal(isGuessablePassword("semus_vs3", "outra-senha"), false);
 assert.match(contentSecurityPolicy({ AWS_ENDPOINT_URL_S3: "https://s3.exemplo.com/x" } as NodeJS.ProcessEnv), /connect-src 'self' https:\/\/s3\.exemplo\.com;/);
+
+// Público: rascunho só com login
+const view = {
+  templates: [{ validationNotes: { Q1: "motivo" } }] as unknown as GoalTemplate[],
+  results: [{ resultValue: "10" }] as unknown as GoalResult[],
+  objectiveStatus: { status: "DRAFT", notes: "interno" as string | null },
+};
+const hiddenView = publicObjectiveView(false, view);
+assert.deepEqual([hiddenView.results, hiddenView.objectiveStatus.notes, hiddenView.resultsHidden], [[], null, true]);
+assert.deepEqual(hiddenView.templates[0].validationNotes, {});
+assert.equal(publicObjectiveView(true, view).results.length, 1);
+for (const status of ["FINALIZED", "REVIEWED"]) {
+  assert.equal(publicObjectiveView(false, { ...view, objectiveStatus: { status, notes: "ok" } }).results.length, 1);
+}
 
 console.log("test_team_files: OK");
 process.exit(0);

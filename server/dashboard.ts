@@ -1,4 +1,5 @@
 import { annualTargetFor, type Directive, type GoalResult, type GoalTemplate, type Objective } from "@shared/schema";
+import { hidesDraft } from "./public-view";
 import { classifyGoal, type Situation, type GoalNature } from "@shared/goal-classification";
 
 export const DASHBOARD_PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
@@ -32,6 +33,8 @@ export interface DashboardGoal {
   objectiveName: string;
   objectiveCode: string;
   objectiveStatus: string;
+  /** Objetivo em rascunho visto sem login: resultados não enviados. */
+  resultsHidden: boolean;
   periods: Record<DashboardPeriod, DashboardPeriodCell>;
 }
 
@@ -58,7 +61,8 @@ export function buildDashboardGoals(
   templates: GoalTemplate[],
   results: GoalResult[],
   statuses: Array<{ objectiveId: number; status: string }>,
-  year: number
+  year: number,
+  loggedIn: boolean
 ): DashboardGoal[] {
   const resultsByTemplate = new Map<number, GoalResult[]>();
   for (const result of results) {
@@ -90,7 +94,9 @@ export function buildDashboardGoals(
     const dNumber = directiveNumber.get(directive.id) ?? directiveIndex + 1;
     const oNumber = objectiveNumber.get(objective.id) ?? objective.code;
     const target = annualTargetFor(template, year);
-    const own = resultsByTemplate.get(template.id) ?? [];
+    const objectiveStatus = statuses.find((status) => status.objectiveId === objective.id)?.status ?? "DRAFT";
+    const resultsHidden = hidesDraft(loggedIn, objectiveStatus);
+    const own = resultsHidden ? [] : resultsByTemplate.get(template.id) ?? [];
     const periods = {} as Record<DashboardPeriod, DashboardPeriodCell>;
     let base: ReturnType<typeof classifyGoal> | null = null;
     for (const period of DASHBOARD_PERIODS) {
@@ -110,7 +116,8 @@ export function buildDashboardGoals(
       base = classification;
       periods[period] = {
         result: row?.resultValue ?? "",
-        situation: classification.situation,
+        // "Sem resultado" seria falso: o resultado pode existir e estar em rascunho.
+        situation: resultsHidden ? null : classification.situation,
         parameter: classification.parameter,
         justification: row?.justification ?? "",
         updatedAt: row?.updatedAt ? new Date(row.updatedAt).toISOString() : null,
@@ -135,7 +142,8 @@ export function buildDashboardGoals(
       objectiveCode: objective.code,
       objectiveLabel: String(oNumber),
       objectiveName: objective.name,
-      objectiveStatus: statuses.find((status) => status.objectiveId === objective.id)?.status ?? "DRAFT",
+      objectiveStatus,
+      resultsHidden,
       periods,
     });
   }

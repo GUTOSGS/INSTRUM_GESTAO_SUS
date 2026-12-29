@@ -52,9 +52,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       return res.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/directives"] });
+    onSuccess: (account: AuthUser) => {
+      queryClient.setQueryData(["/api/me"], account);
+      // O servidor mostra os rascunhos só a quem entrou: tudo é lido de novo.
+      queryClient.invalidateQueries();
     },
   });
 
@@ -63,8 +64,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await apiRequest("POST", "/api/auth/logout");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/directives"] });
+      queryClient.setQueryData(["/api/me"], null);
+      queryClient.invalidateQueries();
     },
   });
 

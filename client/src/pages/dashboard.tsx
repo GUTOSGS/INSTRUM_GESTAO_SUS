@@ -69,6 +69,8 @@ interface DashboardGoal {
   objectiveLabel: string;
   objectiveName: string;
   objectiveStatus: string;
+  /** Objetivo em rascunho visto sem login: resultados não enviados. */
+  resultsHidden: boolean;
   periods: Record<Period, PeriodCell>;
 }
 interface DashboardData {
@@ -116,7 +118,9 @@ function countSituations(goals: DashboardGoal[], period: Period) {
     programmed++;
     counts[situation]++;
   }
-  return { counts, programmed, total: goals.length, notProgrammed: goals.length - programmed };
+  // `programmed` conta só as que têm situação publicada; `planned`, todas as programadas.
+  const planned = goals.filter((goal) => goal.programmed).length;
+  return { counts, programmed, planned, total: goals.length, notProgrammed: goals.length - planned };
 }
 
 /** Linha de gráfico 100% empilhado: percentuais + contagens por situação. */
@@ -130,7 +134,10 @@ function stackedRow(name: string, goals: DashboardGoal[], period: Period, extra:
   return row;
 }
 
-function SituationBadge({ situation, programmed }: { situation: Situation | null; programmed: boolean }) {
+function SituationBadge({ situation, programmed, hidden }: { situation: Situation | null; programmed: boolean; hidden: boolean }) {
+  if (programmed && hidden) {
+    return <span className="inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">Em preenchimento</span>;
+  }
   if (!programmed || !situation) {
     return <span className="inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground">Não programada</span>;
   }
@@ -228,6 +235,7 @@ export default function DashboardPage() {
     refetchOnMount: "always",
   });
   const goals = data?.goals ?? [];
+  const hiddenGoals = goals.filter((g) => g.resultsHidden).length;
 
   // Abre no último período com algum resultado preenchido.
   useEffect(() => {
@@ -304,14 +312,14 @@ export default function DashboardPage() {
   }, [goals, filters]);
 
   const directiveRows = useMemo(() => {
-    const base = applyFilters(["directive", "objective", "situation"]);
+    const base = applyFilters(["directive", "objective", "situation"]).filter((g) => !g.resultsHidden);
     return directives.map((d) =>
       stackedRow(`${d.label}`, base.filter((g) => g.directiveId === d.id), filters.period, { id: d.id, fullName: `${d.label} · ${d.name}` })
     ).filter((row) => (row.n as number) > 0 || base.some((g) => g.directiveId === row.id));
   }, [goals, filters, directives]);
 
   const objectiveRows = useMemo(() => {
-    const base = applyFilters(["objective", "situation"]);
+    const base = applyFilters(["objective", "situation"]).filter((g) => !g.resultsHidden);
     return objectives
       .filter((o) => base.some((g) => g.objectiveId === o.id))
       .map((o) => {
@@ -352,7 +360,7 @@ export default function DashboardPage() {
       g.target, g.nature === "CUMULATIVA" ? "Cumulativa" : "Não cumulativa", g.lowerIsBetter ? "Sim" : "Não",
       ...PERIODS.flatMap((p) => {
         const cell = g.periods[p];
-        return [cell.result, fmtNum(cell.parameter), g.programmed ? (cell.situation ? SITUATION_LABELS[cell.situation] : "") : "Não programada", cell.justification];
+        return [cell.result, fmtNum(cell.parameter), g.programmed ? (cell.situation ? SITUATION_LABELS[cell.situation] : g.resultsHidden ? "Em preenchimento" : "") : "Não programada", cell.justification];
       }),
     ]);
     const csv = "﻿" + [header, ...lines].map((row) => row.map(csvEscape).join(";")).join("\r\n");
@@ -505,9 +513,19 @@ export default function DashboardPage() {
         )}
       </Card>
 
+      {hiddenGoals > 0 && (
+        <Card className="flex gap-2 p-3 text-sm" data-testid="banner-draft-hidden">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+          <p>
+            {hiddenGoals} de {goals.length} metas são de objetivos ainda em preenchimento. Os resultados delas aparecem aqui
+            quando o objetivo for finalizado e, até lá, ficam fora dos percentuais. Quem é da equipe vê tudo ao entrar.
+          </p>
+        </Card>
+      )}
+
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        <KpiTile testId="kpi-total" label="Metas" value={String(kpi.total)} sub={`${kpi.programmed} programadas (${fmtPct(pct(kpi.programmed, kpi.total))})`} />
+        <KpiTile testId="kpi-total" label="Metas" value={String(kpi.total)} sub={`${kpi.planned} programadas (${fmtPct(pct(kpi.planned, kpi.total))})`} />
         <KpiTile
           testId="kpi-nao-programadas" label="Não programadas" value={String(kpi.notProgrammed)} sub={fmtPct(pct(kpi.notProgrammed, kpi.total))}
           active={filters.situation === "NAO_PROGRAMADA"} onClick={() => toggle("situation", "NAO_PROGRAMADA")}
@@ -547,7 +565,7 @@ export default function DashboardPage() {
                 </Bar>
               ))}
               <Bar dataKey="vazio" stackId="a" fill={MUTED} isAnimationActive={false} onClick={(row: any) => setPeriod(row.period)} className="cursor-pointer">
-                <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? "Ainda sem resultados lançados" : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
+                <LabelList dataKey="vazio" position="center" formatter={(v: number) => (v ? (hiddenGoals ? "Ainda sem resultados publicados" : "Ainda sem resultados lançados") : "")} style={{ fill: "#4b5560", fontSize: 11 }} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -687,7 +705,7 @@ export default function DashboardPage() {
                     </td>
                     <td className="py-2 pr-2 tabular-nums">{fmtNum(cell.parameter) || "—"}</td>
                     <td className="py-2 pr-2">{cell.result || <span className="text-muted-foreground">—</span>}</td>
-                    <td className="py-2 pr-2"><SituationBadge situation={cell.situation} programmed={g.programmed} /></td>
+                    <td className="py-2 pr-2"><SituationBadge situation={cell.situation} programmed={g.programmed} hidden={g.resultsHidden} /></td>
                     <td className="max-w-xs py-2 text-xs text-muted-foreground"><p className="line-clamp-3">{cell.justification}</p></td>
                   </tr>
                 );
