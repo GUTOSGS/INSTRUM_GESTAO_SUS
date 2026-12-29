@@ -74,6 +74,14 @@ Outras variáveis: `ATTACHMENTS_BUCKET` (se o nome não for `anexos`) e `FILES_S
 O mesmo código funciona com o Cloudflare R2 (`AWS_REGION=auto`).
 Não remova as variáveis depois de haver anexos no bucket: eles deixam de abrir.
 
+## O que aparece sem login
+
+Qualquer pessoa vê as metas pactuadas, os documentos oficiais e a tela Financeiro. Resultados, justificativas e observações
+só aparecem ao público quando o objetivo está **finalizado** ou conferido; ao desfazer a finalização, somem de novo.
+Os RDQAs já entregues no DigiSUS (`data/resultados_pas_<ano>.json`, hoje RDQA 1 e 2 de 2026) continuam públicos com o valor
+entregue, mesmo em rascunho: uma alteração feita no app só aparece ao público quando o objetivo é finalizado.
+Anexos e exportações sempre exigem login. Quem entra vê também os rascunhos.
+
 ## Primeiro acesso dos usuários
 
 - A senha inicial é a da planilha de acessos. Senha igual ao nome de usuário não é aceita: nas contas antigas em grupo, use **Resetar**.

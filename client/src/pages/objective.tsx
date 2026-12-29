@@ -73,6 +73,8 @@ interface GoalsData {
   templates: GoalTemplate[];
   results: GoalResult[];
   canEdit: boolean;
+  /** Rascunho visto sem login: o servidor não envia resultados nem textos. */
+  resultsHidden?: boolean;
   objectiveStatus: {
     status: "DRAFT" | "FINALIZED" | "REVIEWED";
     finalizedAt: string | null;
@@ -198,6 +200,7 @@ export default function ObjectivePage() {
   const initialDataRef = useRef<string>("");
   const isMobile = useIsMobile();
   const dataLoadedRef = useRef(false);
+  const loadedHiddenRef = useRef(false);
 
   const { data: tree } = useQuery<DirectiveTree[]>({
     queryKey: [`${apiPrefix}/directives`],
@@ -217,7 +220,8 @@ export default function ObjectivePage() {
   const canEditPermission = user ? userCanEdit(objectiveId) : false;
   const objStatus = goalsData?.objectiveStatus?.status || "DRAFT";
   const isLocked = objStatus !== "DRAFT";
-  const canEdit = canEditPermission && !isLocked;
+  const resultsHidden = goalsData?.resultsHidden === true;
+  const canEdit = canEditPermission && !isLocked && !resultsHidden;
   const hasGoals = (goalsData?.templates?.length ?? 0) > 0;
 
   const { saveStatus, markResultDirty, markNotesDirty, flushNow, saveAll } = useAutosave({
@@ -228,8 +232,10 @@ export default function ObjectivePage() {
   });
 
   useEffect(() => {
-    if (goalsData?.templates && !dataLoadedRef.current) {
+    // Ao entrar ou sair com a página aberta, o formulário é montado de novo.
+    if (goalsData?.templates && (!dataLoadedRef.current || loadedHiddenRef.current !== resultsHidden)) {
       dataLoadedRef.current = true;
+      loadedHiddenRef.current = resultsHidden;
       const map: Record<string, Record<string, string>> = {};
       for (const tmpl of goalsData.templates) {
         const key = tmpl.id.toString();
@@ -257,7 +263,7 @@ export default function ObjectivePage() {
         }
       }
     }
-  }, [goalsData, canEdit, objectiveId, cycleKey]);
+  }, [goalsData, canEdit, resultsHidden, objectiveId, cycleKey]);
 
   useEffect(() => {
     dataLoadedRef.current = false;
@@ -783,6 +789,18 @@ export default function ObjectivePage() {
                 <FileDown className="mr-1 h-4 w-4" /> {format === "xlsx" ? "Excel" : "PDF"}
               </Button>
             ))}
+          </div>
+        )}
+
+        {resultsHidden && (
+          <div className="mb-4 flex flex-col gap-3 rounded-lg border bg-muted/50 p-3 text-sm sm:flex-row sm:items-center" data-testid="banner-draft-hidden">
+            <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="flex-1">
+              {goalsData?.results.length
+                ? "Este objetivo ainda está em preenchimento. Aparecem aqui os resultados já prestados nos RDQAs; o restante e as justificativas ficam públicos quando ele for finalizado."
+                : "Este objetivo ainda está em preenchimento. Os resultados e as justificativas aparecem ao público quando ele for finalizado."}
+            </span>
+            <Button variant="outline" size="sm" onClick={() => setLoginOpen(true)}>Sou da equipe: entrar</Button>
           </div>
         )}
 
