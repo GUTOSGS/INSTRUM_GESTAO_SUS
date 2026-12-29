@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "../server/files";
 import { objectStorage } from "../server/object-storage";
+import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
 import { createAccountSchema, documentLinksSchema } from "../shared/schema";
 import { fileExtension } from "../shared/files";
@@ -32,5 +33,14 @@ assert.equal(createAccountSchema.safeParse({ username: "a b", password: "1234567
 
 assert.equal(documentLinksSchema.safeParse({ pmsUrl: "/api/documentos-oficiais/3" }).success, true);
 assert.equal(documentLinksSchema.safeParse({ pmsUrl: "javascript:alert(1)" }).success, false);
+assert.equal(cleanLinks("Pasta: https://www.google.com/url?q=https://drive.google.com/drive/folders/abc_&source=gmail&ust=1&sa=E fim"), "Pasta: https://drive.google.com/drive/folders/abc_ fim");
+assert.equal(cleanLinks("https://www.google.com/url?q=https%3A%2F%2Fa.br%2F%3Fx%3D1%26y%3D2&sa=D"), "https://a.br/?x=1&y=2");
+assert.equal(cleanLinks("https://drive.google.com/x?q=1 SEI 123"), "https://drive.google.com/x?q=1 SEI 123");
+assert.equal(cleanLinks("https://www.google.com/url?q=javascript:alert(1)"), "https://www.google.com/url?q=javascript:alert(1)");
+assert.deepEqual(splitLinks("Ata: https://a.br/x?y=1, e www.b.br."), [
+  { text: "Ata: " }, { text: "https://a.br/x?y=1", href: "https://a.br/x?y=1" }, { text: ", e " },
+  { text: "www.b.br", href: "https://www.b.br" }, { text: "." },
+]);
+assert.deepEqual(splitLinks("javascript:alert(1) SEI 12"), [{ text: "javascript:alert(1) SEI 12" }]);
 console.log("test_team_files: OK");
 process.exit(0);
