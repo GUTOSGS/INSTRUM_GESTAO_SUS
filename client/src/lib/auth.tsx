@@ -6,7 +6,8 @@ import { getQueryFn } from "./queryClient";
 interface AuthUser {
   id: number;
   username: string;
-  role: "ADMIN" | "EDITOR";
+  displayName: string;
+  role: "ADMIN" | "EDITOR" | "VIEWER";
   permissions: number[];
   mustChangePassword: boolean;
 }
@@ -83,6 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const canEdit = useCallback(
     (objectiveId: number) => {
       if (isAdmin) return true;
+      if (user?.role === "VIEWER") return false;
       return user?.permissions?.includes(objectiveId) ?? false;
     },
     [user, isAdmin]

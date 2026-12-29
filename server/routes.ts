@@ -13,6 +13,9 @@ import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
 import { buildDashboardGoals } from "./dashboard";
 import { registerFinanceRoutes, startSiopsScheduler } from "./financeiro";
 import { ensureSessionTable } from "./db";
+import { registerFileRoutes } from "./files";
+import { registerTeamRoutes } from "./team";
+import { registerPasExportRoutes } from "./pas-export";
 
 type ArchivedGoalHistory = Awaited<ReturnType<typeof storage.getArchivedGoalHistory>>;
 
@@ -310,7 +313,8 @@ async function requireAuth(req: any): Promise<number | null> {
 
 async function canEditObjective(accountId: number, objectiveId: number): Promise<boolean> {
   const account = await storage.getAccountById(accountId);
-  if (account?.role === "ADMIN") return true;
+  if (!account || account.role === "VIEWER") return false;
+  if (account.role === "ADMIN") return true;
   const perms = await storage.getPermissionsByAccountId(accountId);
   return perms.some((p) => p.objectiveId === objectiveId);
 }
@@ -369,11 +373,15 @@ export async function registerRoutes(
   // Quem ainda usa a senha inicial (ou teve a senha resetada) precisa trocá-la
   // antes de gravar qualquer dado. Leitura continua liberada.
   app.use("/api", async (req, res, next) => {
-    if (req.method === "GET" || req.path.startsWith("/auth/") || !req.session.accountId) {
+    if (!req.session.accountId) return next();
+    const account = await storage.getAccountById(req.session.accountId);
+    // Conta desativada pelo administrador: a sessão aberta deixa de valer.
+    if (!account || account.active !== 1) {
+      delete req.session.accountId;
       return next();
     }
-    const account = await storage.getAccountById(req.session.accountId);
-    if (account?.mustChangePassword === 1) {
+    if (req.method === "GET" || req.path.startsWith("/auth/")) return next();
+    if (account.mustChangePassword === 1) {
       return res.status(428).json({
         message: "Troque sua senha antes de continuar. Use a opção Trocar senha.",
         mustChangePassword: true,
@@ -397,12 +405,16 @@ export async function registerRoutes(
     if (!valid) {
       return res.status(401).json({ message: "Credenciais inválidas." });
     }
+    if (account.active !== 1) {
+      return res.status(403).json({ message: "Este usuário foi desativado. Fale com o administrador." });
+    }
 
     req.session.accountId = account.id;
     const perms = await storage.getPermissionsByAccountId(account.id);
     return res.json({
       id: account.id,
       username: account.username,
+      displayName: account.displayName,
       role: account.role,
       permissions: perms.map((p) => p.objectiveId),
       mustChangePassword: account.mustChangePassword === 1,
@@ -428,6 +440,7 @@ export async function registerRoutes(
     return res.json({
       id: account.id,
       username: account.username,
+      displayName: account.displayName,
       role: account.role,
       permissions: perms.map((p) => p.objectiveId),
       mustChangePassword: account.mustChangePassword === 1,
@@ -470,18 +483,6 @@ export async function registerRoutes(
     });
 
     return res.json({ ok: true });
-  });
-
-  app.get("/api/admin/accounts", async (req, res) => {
-    if (!req.session.accountId) {
-      return res.status(401).json({ message: "Não autenticado." });
-    }
-    const account = await storage.getAccountById(req.session.accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso negado." });
-    }
-    const allAccounts = await storage.getAllAccounts();
-    return res.json(allAccounts);
   });
 
   app.post("/api/admin/reset-password", async (req, res) => {
@@ -618,6 +619,15 @@ export async function registerRoutes(
     const tree = await storage.getDirectivesWithObjectives(pasCycleFor(year));
     return tree.flatMap((directive) => directive.objectives).find((objective) => objective.id === objectiveId);
   };
+
+  registerTeamRoutes(app, { requireAdminAccount });
+  registerFileRoutes(app, {
+    requireAdminAccount,
+    resolvePasYear,
+    objectiveExists: async (year, objectiveId) => Boolean(await getPasObjective(year, objectiveId)),
+    canEdit: canEditObjective,
+  });
+  registerPasExportRoutes(app, { resolvePasYear });
 
   app.get("/api/pas-:year/directives", async (req, res) => {
     const year = await resolvePasYear(req, res);

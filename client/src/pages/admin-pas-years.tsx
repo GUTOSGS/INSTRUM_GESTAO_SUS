@@ -4,6 +4,8 @@ import { CalendarPlus, CalendarRange, ExternalLink, Loader2, Save, Star } from "
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { usePasYears, type PasYearInfo } from "@/lib/pas-years";
+import { UploadOfficialPdf } from "@/components/upload-official-pdf";
+import { errorText } from "@/lib/upload";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,15 +14,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const NO_COPY = "none";
-
-function errorText(error: Error) {
-  const raw = error.message.replace(/^\d+:\s*/, "");
-  try {
-    return (JSON.parse(raw) as { message?: string }).message || raw;
-  } catch {
-    return raw;
-  }
-}
 
 function refreshPasYears() {
   queryClient.invalidateQueries({ queryKey: ["/api/pas-years"] });
@@ -73,18 +66,17 @@ function PasYearRow({ item }: { item: PasYearInfo }) {
         }}
       >
         <div className="flex-1 space-y-1">
-          <Label htmlFor={`pas-link-${item.year}`} className="text-xs">Link do documento da PAS {item.year}</Label>
+          <Label htmlFor={`pas-link-${item.year}`} className="text-xs">Documento da PAS {item.year} (PDF ou link)</Label>
           <Input
             id={`pas-link-${item.year}`}
-            type="url"
-            inputMode="url"
             placeholder="https://drive.google.com/..."
             value={documentUrl}
             onChange={(event) => setDocumentUrl(event.target.value)}
             data-testid={`input-pas-link-${item.year}`}
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <UploadOfficialPdf target={item.year} label={`PAS ${item.year}`} />
           {item.documentUrl && (
             <Button type="button" size="sm" variant="ghost" asChild>
               <a href={item.documentUrl} target="_blank" rel="noreferrer">Abrir <ExternalLink className="ml-1 h-3.5 w-3.5" /></a>

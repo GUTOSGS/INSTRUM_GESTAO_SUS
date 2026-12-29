@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, pgEnum, unique, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, pgEnum, unique, jsonb, customType } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import type { SiopsReport } from "./siops";
@@ -21,7 +21,11 @@ export const objectiveStatusEnum = pgEnum("objective_status", [
 export const accountRoleEnum = pgEnum("account_role", [
   "ADMIN",
   "EDITOR",
+  /** Consulta: vê e exporta tudo, não grava (Secretário de Saúde, Auditoria). */
+  "VIEWER",
 ]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 export const directives = pgTable("directives", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
@@ -45,6 +49,11 @@ export const accounts = pgTable("accounts", {
   passwordHash: text("password_hash").notNull(),
   role: accountRoleEnum("role").notNull().default("EDITOR"),
   mustChangePassword: integer("must_change_password").notNull().default(1),
+  /** Nome de quem usa ou do setor ("2.2 Saúde Bucal"). */
+  displayName: text("display_name").notNull().default(""),
+  active: integer("active").notNull().default(1),
+  /** 1 = permissões definidas pelo administrador; a carga inicial não mexe mais nelas. */
+  managedByAdmin: integer("managed_by_admin").notNull().default(0),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
@@ -178,6 +187,33 @@ export const objectiveStatuses = pgTable(
   ]
 );
 
+/**
+ * Arquivos enviados pelo app. O conteúdo fica no banco (storage "DB") ou num
+ * disco permanente (storage "DISK", quando FILES_DIR está definido).
+ */
+export const storedFiles = pgTable("stored_files", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  fileName: text("file_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  storage: text("storage").notNull().default("DB"),
+  diskName: text("disk_name"),
+  content: bytea("content"),
+  /** 1 = documento oficial, aberto sem login (PMS e PAS). */
+  isPublic: integer("is_public").notNull().default(0),
+  uploadedByAccountId: integer("uploaded_by_account_id").references(() => accounts.id),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/** Documentos e fotos que comprovam o resultado de uma meta num período. */
+export const goalAttachments = pgTable("goal_attachments", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  goalTemplateId: integer("goal_template_id").notNull().references(() => goalTemplates.id),
+  year: integer("year").notNull(),
+  period: periodEnum("period").notNull(),
+  fileId: integer("file_id").notNull().references(() => storedFiles.id),
+});
+
 /** Anexo 12 do RREO (saúde) coletado do SIOPS, um registro por município, ano e bimestre. */
 export const siopsReports = pgTable(
   "siops_reports",
@@ -206,12 +242,13 @@ export const upsertEntrySchema = z.object({
 
 export const MAX_OBJECTIVE_NOTES_LENGTH = 10000;
 
-export const documentLinksSchema = z.object({
-  pmsUrl: z.string().trim().max(2000).refine(
-    (value) => !value || /^https?:\/\//i.test(value),
-    "Informe um link válido iniciado por http:// ou https://."
-  ),
-});
+/** Link externo ou documento guardado no próprio app. */
+const optionalUrl = z.string().trim().max(2000).refine(
+  (value) => !value || /^(https?:\/\/|\/documentos\/|\/api\/documentos-oficiais\/)/i.test(value),
+  "Informe um link válido iniciado por http:// ou https://."
+);
+
+export const documentLinksSchema = z.object({ pmsUrl: optionalUrl });
 
 export const MIN_PAS_YEAR = 2020;
 export const MAX_PAS_YEAR = 2099;
@@ -235,11 +272,6 @@ export function annualTargetFor(
   return "";
 }
 
-const optionalUrl = z.string().trim().max(2000).refine(
-  (value) => !value || /^https?:\/\//i.test(value),
-  "Informe um link válido iniciado por http:// ou https://."
-);
-
 export const createPasYearSchema = z.object({
   year: z.number().int().min(MIN_PAS_YEAR).max(MAX_PAS_YEAR),
   copyFromYear: z.number().int().min(MIN_PAS_YEAR).max(MAX_PAS_YEAR).nullable().optional(),
@@ -255,6 +287,28 @@ export const loginSchema = z.object({
   username: z.string().min(1),
   password: z.string().min(1),
 });
+
+export const ACCOUNT_ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const;
+export type AccountRole = typeof ACCOUNT_ROLES[number];
+
+const accountFields = {
+  displayName: z.string().trim().max(120),
+  role: z.enum(ACCOUNT_ROLES),
+  /** Objetivos da PAS em foco; o servidor repete a permissão nos outros anos da PAS. */
+  objectiveIds: z.array(z.number().int()).max(500),
+};
+
+export const createAccountSchema = z.object({
+  ...accountFields,
+  username: z.string().trim().toLowerCase().regex(
+    /^[a-z0-9._-]{3,40}$/,
+    "O usuário deve ter de 3 a 40 letras minúsculas, números, ponto, hífen ou sublinhado."
+  ),
+  password: z.string().min(8, "A senha provisória deve ter pelo menos 8 caracteres."),
+});
+export const updateAccountSchema = z.object({ ...accountFields, active: z.boolean() }).partial();
+export type CreateAccountInput = z.infer<typeof createAccountSchema>;
+export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 
 export const RESULT_PERIODS = ["Q1", "Q2", "Q3", "RAG"] as const;
 export type ResultPeriod = typeof RESULT_PERIODS[number];

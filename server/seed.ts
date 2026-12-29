@@ -256,6 +256,7 @@ async function runSeed() {
     await migratePasswordsToUsernames();
     await seedGoalTemplates();
     await seedAllPasYears();
+    await seedOfficialDocuments();
     return;
   }
 
@@ -315,6 +316,7 @@ async function runSeed() {
   await migratePasswordsToUsernames();
   await seedGoalTemplates();
   await seedAllPasYears();
+  await seedOfficialDocuments();
 }
 
 /** Anos que têm arquivo data/pas_<ano>.json (a PAS original de cada ano). */
@@ -490,6 +492,26 @@ async function ensurePasYearRegistry(dataYears: number[]) {
     where annual_targets = '{}'::jsonb
       and (coalesce(btrim(annual_target_2026), '') <> '' or coalesce(btrim(annual_target_2027), '') <> '')
   `);
+}
+
+const OFFICIAL_DOCUMENTS_MARKER = "SEED_OFFICIAL_DOCUMENTS_V1";
+
+/**
+ * Preenche, uma única vez, os documentos oficiais que ainda estão sem link com
+ * os PDFs do DigiSUS que vão junto com o site (client/public/documentos). Não
+ * troca um link que o administrador já tenha colocado.
+ */
+async function seedOfficialDocuments() {
+  const [done] = await db.select({ id: auditLog.id }).from(auditLog)
+    .where(eq(auditLog.action, OFFICIAL_DOCUMENTS_MARKER)).limit(1);
+  if (done) return;
+  const pmsUrl = "/documentos/pms-2026-2029-digisus.pdf";
+  const [links] = await db.select().from(documentLinks).limit(1);
+  if (!links) await db.insert(documentLinks).values({ pmsUrl });
+  else if (!links.pmsUrl) await db.update(documentLinks).set({ pmsUrl }).where(eq(documentLinks.id, links.id));
+  await db.update(pasYears).set({ documentUrl: "/documentos/pas-2026-digisus.pdf" })
+    .where(and(eq(pasYears.year, 2026), eq(pasYears.documentUrl, "")));
+  await db.insert(auditLog).values({ accountId: null, action: OFFICIAL_DOCUMENTS_MARKER });
 }
 
 async function migratePasswordsToUsernames() {
@@ -939,7 +961,7 @@ async function synchronizePas(year: number) {
   for (const accountMapping of ACCOUNTS) {
     const account = allAccounts.find((item) => item.username === accountMapping.username);
     const originalDirectiveId = originalDirectives.get(accountMapping.directiveSlug);
-    if (!account) continue;
+    if (!account || account.managedByAdmin === 1) continue;
 
     const desiredPasObjectiveIds = new Set<number>();
     const pasTargets = accountMapping.pasTargets || [{
@@ -1010,7 +1032,7 @@ async function synchronizePas(year: number) {
 
   const sanitationAccount = allAccounts.find((account) => account.username === "semus_vs5");
   const sanitationObjective = objectiveMap.get("vigilancia-sanitaria:OBJ1");
-  if (sanitationAccount && sanitationObjective) {
+  if (sanitationAccount && sanitationAccount.managedByAdmin !== 1 && sanitationObjective) {
     const [existingPermission] = await db
       .select()
       .from(permissions)

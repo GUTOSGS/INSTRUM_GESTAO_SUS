@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UploadOfficialPdf } from "@/components/upload-official-pdf";
 import AdminPasYearsPanel from "./admin-pas-years";
 
 interface OfficialDocumentLinks {
@@ -61,7 +62,7 @@ export default function AdminDocumentLinksPanel() {
         <div>
           <h3 className="font-semibold">Documentos oficiais</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cole os links de compartilhamento do Google Drive. Eles ficarão visíveis para todos na página inicial.
+            Envie o PDF ou cole um link do Google Drive. O documento fica visível para todos na página inicial.
           </p>
         </div>
       </div>
@@ -77,8 +78,6 @@ export default function AdminDocumentLinksPanel() {
           <Label htmlFor="pms-link">Plano Municipal de Saúde (PMS)</Label>
           <Input
             id="pms-link"
-            type="url"
-            inputMode="url"
             placeholder="https://drive.google.com/..."
             value={pmsUrl}
             onChange={(event) => setPmsUrl(event.target.value)}
@@ -86,10 +85,10 @@ export default function AdminDocumentLinksPanel() {
           />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-muted-foreground">Use links com permissão de visualização para os usuários.</p>
+          <UploadOfficialPdf target="pms" label="Plano Municipal de Saúde" />
           <Button type="submit" disabled={saveMutation.isPending} data-testid="button-save-document-links">
             {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-            Salvar links
+            Salvar link
           </Button>
         </div>
       </form>
@@ -99,7 +98,7 @@ export default function AdminDocumentLinksPanel() {
           <Button variant="outline" size="sm" asChild><a href={links.pmsUrl} target="_blank" rel="noreferrer">Abrir PMS <ExternalLink className="ml-1.5 h-3.5 w-3.5" /></a></Button>
         </div>
       )}
-      <p className="mt-4 text-xs text-muted-foreground">O link de cada PAS fica no quadro "Anos da PAS", abaixo.</p>
+      <p className="mt-4 text-xs text-muted-foreground">O documento de cada PAS (2026, 2027...) fica no quadro "Anos da PAS", abaixo.</p>
     </Card>
     <AdminPasYearsPanel />
     </div>
