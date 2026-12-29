@@ -50,12 +50,26 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 
 ## Anexos e documentos oficiais
 
-- Cada meta aceita documentos e fotos por período, até 10 MB por arquivo. Fotos grandes são reduzidas antes do envio.
+- Cada meta aceita até 10 documentos ou fotos por período, de até 10 MB cada (100 MB com o armazenamento abaixo). Fotos grandes são reduzidas antes do envio.
 - Os arquivos ficam **no banco (Neon)**, que é permanente. O disco do Render gratuito é apagado a cada reinício.
 - O app para de aceitar anexos ao chegar a 600 MB, para não encher o banco gratuito (1 GB). Variável: `FILES_DB_LIMIT_MB`.
 - Se contratar um disco permanente no Render, defina `FILES_DIR` com o caminho dele: os arquivos novos vão para o disco,
   e os que já estão no banco continuam abrindo. Não remova `FILES_DIR` depois.
 - O PMS e a PAS de cada ano são trocados na aba **Documentos**, com **Enviar PDF**.
+
+### Arquivos de até 100 MB (Neon Object Storage, 5 GB grátis)
+
+1. No [Neon](https://console.neon.tech), abra o projeto, escolha o branch principal e entre em **Object storage**.
+2. Clique em **Create bucket**, com o nome `anexos` e visibilidade **Private**.
+3. Clique em **Connect**, no alto do menu lateral, abra a aba **Storage** e escolha **Parameters only**. Clique em **Reveal credential**.
+4. No Render, em **Environment**, cole os quatro valores que aparecem lá, com os mesmos nomes (`AWS_ENDPOINT_URL_S3`,
+   `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` e `AWS_REGION`), e salve.
+   Nunca mande essas chaves por chat ou e-mail.
+
+O site passa sozinho a aceitar 100 MB. Os anexos novos vão para o bucket; os antigos continuam no banco.
+Outras variáveis: `ATTACHMENTS_BUCKET` (se o nome não for `anexos`) e `FILES_S3_LIMIT_MB` (4800 por padrão).
+O mesmo código funciona com o Cloudflare R2 (`AWS_REGION=auto`).
+Não remova as variáveis depois de haver anexos no bucket: eles deixam de abrir.
 
 ## Primeiro acesso dos usuários
 

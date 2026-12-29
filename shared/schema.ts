@@ -189,7 +189,9 @@ export const objectiveStatuses = pgTable(
 
 /**
  * Arquivos enviados pelo app. O conteúdo fica no banco (storage "DB") ou num
- * disco permanente (storage "DISK", quando FILES_DIR está definido).
+ * disco permanente (storage "DISK", quando FILES_DIR está definido) ou num
+ * armazenamento S3 (storage "S3"; "S3_PENDING" enquanto o envio não termina).
+ * Em DISK e S3, disk_name é o nome do arquivo lá.
  */
 export const storedFiles = pgTable("stored_files", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
