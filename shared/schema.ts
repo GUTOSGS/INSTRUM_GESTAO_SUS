@@ -286,8 +286,8 @@ export const updatePasYearSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  username: z.string().min(1),
-  password: z.string().min(1),
+  username: z.string().min(1).max(100),
+  password: z.string().min(1).max(200),
 });
 
 export const ACCOUNT_ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const;

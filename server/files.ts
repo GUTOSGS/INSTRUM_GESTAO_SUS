@@ -315,7 +315,7 @@ export function registerFileRoutes(app: Express, deps: {
         }).returning({ id: storedFiles.id });
         return file.id;
       });
-      // Pelo cabeçalho, e não no JSON: o registro do servidor guarda as respostas JSON.
+      // Pelo cabeçalho, e não no JSON: o link vale como senha e não deve ir para registros.
       res.setHeader("X-Upload-Url", await store.uploadUrl(key));
       res.setHeader("Cache-Control", "no-store");
       return res.status(201).json({ fileId });

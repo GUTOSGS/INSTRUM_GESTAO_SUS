@@ -31,13 +31,14 @@ Se preferir começar do zero, pule este passo: o app cria as tabelas e carrega a
 2. Clique em **New → Blueprint** e escolha o repositório `INSTRUM_GESTAO_SUS`.
 3. O Render lê o arquivo `render.yaml` e pede o valor de `DATABASE_URL`: cole a connection string do Neon.
 4. A variável `SESSION_SECRET` é criada sozinha. Não apague.
+   Em banco novo, crie também `ADMIN_INITIAL_PASSWORD` com a primeira senha do `semus_admin` (12 caracteres ou mais); sem ela ninguém entra.
 5. Clique em **Apply**. Em alguns minutos o Render mostra o endereço do site (algo como `https://semus-prestacao-contas.onrender.com`).
 
 A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova versão sozinho.
 
 ## Liberar o acesso da equipe
 
-1. Entre como administrador (`semus_admin`) e **troque a senha dele antes de tudo**: a senha inicial é igual ao nome de usuário.
+1. Entre como administrador (`semus_admin`). No primeiro acesso o app pede a troca da senha.
 2. Na aba **Usuários**, clique em **Criar acessos e baixar a planilha**. O app cria um usuário por objetivo da PAS em foco
    (`semus_1_1`, `semus_2_2`...), um para o Secretário de Saúde e um para a Auditoria, com senhas provisórias aleatórias.
 3. Entregue a cada pessoa só a linha dela. A senha não aparece de novo; se alguém perder, use **Resetar**.
@@ -75,7 +76,10 @@ Não remova as variáveis depois de haver anexos no bucket: eles deixam de abrir
 
 ## Primeiro acesso dos usuários
 
-- A senha inicial é a da planilha de acessos (nas contas antigas em grupo, é o próprio nome de usuário).
+- A senha inicial é a da planilha de acessos. Senha igual ao nome de usuário não é aceita: nas contas antigas em grupo, use **Resetar**.
+- Depois de 10 senhas erradas seguidas, aquele usuário espera 15 minutos para tentar de novo.
+- Trocar ou resetar a senha encerra as sessões abertas daquela conta nos outros aparelhos.
+- Se a senha do `semus_admin` for perdida, defina `ADMIN_INITIAL_PASSWORD` no Render com uma senha nova (12 caracteres ou mais). Cada valor vale uma vez; apague a variável depois.
 - No primeiro acesso o app **obriga** a trocar a senha antes de gravar qualquer dado.
 - O administrador pode resetar a senha de alguém na aba **Usuários**; a pessoa troca de novo no próximo acesso.
 

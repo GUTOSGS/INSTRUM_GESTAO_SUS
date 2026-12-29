@@ -104,6 +104,6 @@ Web application for collecting health management report results by period (Q1, Q
 3. **REVIEWED**: Editing locked. User can export TXT/PDF or unfinalize.
 
 ## Default Credentials
-All accounts use password: `saude123` (must change on first login)
+There are no default passwords. Accounts are created without a known password; the first admin password comes from `ADMIN_INITIAL_PASSWORD` (see DEPLOY.md). A password equal to the username is always refused.
 - **Admin**: semus_admin (role: ADMIN)
 - **Editors**: semus_ab13, semus_ab2, semus_mac123, semus_mac4, semus_mac5, semus_mac6, semus_mac7, semus_mac8, semus_af1, semus_vs124, semus_vs3, semus_vs5, semus_adm1
