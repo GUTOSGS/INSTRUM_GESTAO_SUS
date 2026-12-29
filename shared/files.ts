@@ -1,6 +1,10 @@
 /** Regras dos arquivos anexados, usadas no navegador e no servidor. */
 export const MAX_FILE_MB = 10;
 export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+/** Anexos por meta e período. */
+export const MAX_FILES_PER_PERIOD = 5;
+
+export interface AttachmentLimits { maxFileMb: number; direct: boolean }
 
 const OFFICE = "application/vnd.openxmlformats-officedocument";
 export const FILE_TYPES: Record<string, string> = {

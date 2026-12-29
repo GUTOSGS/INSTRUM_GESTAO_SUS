@@ -176,6 +176,7 @@ export function GoalFollowUp({
               period={period}
               periodLabel={PERIOD_LABELS[period]}
               attachments={attachments}
+              linkFieldId={`follow-up-${templateId}-${followUpKey(period, "evidencias")}`}
               disabled={disabled}
             />
           )}

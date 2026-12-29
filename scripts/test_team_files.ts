@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { checkFile, contentMatchesExtension, FileError } from "../server/files";
+import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "../server/files";
+import { objectStorage } from "../server/object-storage";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
 import { createAccountSchema, documentLinksSchema } from "../shared/schema";
 import { fileExtension } from "../shared/files";
@@ -12,6 +13,10 @@ for (const [name, content] of [
 ] as Array<[unknown, Buffer]>) {
   assert.throws(() => checkFile(name, content), FileError, String(name));
 }
+assert.equal(checkFileInfo("a.pdf", 10 * 1024 * 1024).fileName, "a.pdf");
+assert.throws(() => checkFileInfo("a.pdf", 10 * 1024 * 1024 + 1), FileError);
+assert.throws(() => checkFileInfo("a.pdf", NaN), FileError);
+assert.equal(objectStorage({} as NodeJS.ProcessEnv), null);
 assert.equal(contentMatchesExtension(Buffer.from([0xff, 0xd8, 0xff, 0xe0]), "jpg"), true);
 assert.equal(contentMatchesExtension(Buffer.from("a;b\n1;2"), "csv"), true);
 assert.equal(fileExtension("a.b.DOCX"), "docx");
