@@ -43,6 +43,32 @@ const MIGRATIONS: string[] = [
      fetched_at timestamp NOT NULL DEFAULT now(),
      CONSTRAINT siops_report_unique UNIQUE (ibge, year, bimester)
    )`,
+  // Usuários da equipe: perfil de consulta, nome, situação
+  `ALTER TYPE account_role ADD VALUE IF NOT EXISTS 'VIEWER'`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT ''`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS active integer NOT NULL DEFAULT 1`,
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS managed_by_admin integer NOT NULL DEFAULT 0`,
+  // Anexos das metas e documentos oficiais
+  `CREATE TABLE IF NOT EXISTS stored_files (
+     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+     file_name text NOT NULL,
+     mime_type text NOT NULL,
+     size_bytes integer NOT NULL,
+     storage text NOT NULL DEFAULT 'DB',
+     disk_name text,
+     content bytea,
+     is_public integer NOT NULL DEFAULT 0,
+     uploaded_by_account_id integer REFERENCES accounts(id),
+     created_at timestamp NOT NULL DEFAULT now()
+   )`,
+  `CREATE TABLE IF NOT EXISTS goal_attachments (
+     id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+     goal_template_id integer NOT NULL REFERENCES goal_templates(id),
+     year integer NOT NULL,
+     period period NOT NULL,
+     file_id integer NOT NULL REFERENCES stored_files(id)
+   )`,
+  `CREATE INDEX IF NOT EXISTS goal_attachments_goal_idx ON goal_attachments (goal_template_id, year)`,
   // Sessões de login (o pacote não consegue criar a tabela no build de produção)
   ...SESSION_TABLE_SQL,
 ];

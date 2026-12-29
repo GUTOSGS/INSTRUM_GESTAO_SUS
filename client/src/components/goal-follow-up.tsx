@@ -7,7 +7,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, MessageSquareText, AlertCircle } from "lucide-react";
+import { ChevronDown, MessageSquareText, AlertCircle, Paperclip } from "lucide-react";
+import { GoalAttachments, useGoalAttachments } from "@/components/goal-attachments";
 import {
   GOAL_FOLLOW_UP_FIELDS,
   GOAL_FOLLOW_UP_FIELD_NAMES,
@@ -42,6 +43,8 @@ export function periodNeedsJustification(
 }
 
 export function GoalFollowUp({
+  year,
+  objectiveId,
   templateId,
   periods,
   values,
@@ -49,6 +52,9 @@ export function GoalFollowUp({
   onChange,
   onBlur,
 }: {
+  /** Ano da PAS; null no ciclo histórico, que não tem anexos. */
+  year: number | null;
+  objectiveId: number;
   templateId: number;
   periods: readonly ResultPeriod[];
   values: Record<string, string>;
@@ -58,6 +64,8 @@ export function GoalFollowUp({
 }) {
   const latestWithResult = [...periods].reverse().find((p) => (values[p] || "").trim() !== "");
   const [period, setPeriod] = useState<ResultPeriod>(latestWithResult ?? periods[0]);
+
+  const attachments = useGoalAttachments(year, objectiveId, templateId);
 
   const justified = periods.filter(
     (p) => (values[followUpKey(p, "justificativa")] || "").trim() !== ""
@@ -79,6 +87,11 @@ export function GoalFollowUp({
             <span className="text-muted-foreground">
               ({justified} de {periods.length} {periods.length === 1 ? "período" : "períodos"})
             </span>
+            {attachments.length > 0 && (
+              <span className="flex items-center gap-1 text-primary" data-testid={`count-attachments-${templateId}`}>
+                <Paperclip className="h-3 w-3" /> {attachments.length} {attachments.length === 1 ? "anexo" : "anexos"}
+              </span>
+            )}
             {missing.length > 0 && (
               <span
                 className="flex items-center gap-1 text-amber-600"
@@ -154,6 +167,18 @@ export function GoalFollowUp({
               </div>
             );
           })}
+
+          {year !== null && (
+            <GoalAttachments
+              year={year}
+              objectiveId={objectiveId}
+              templateId={templateId}
+              period={period}
+              periodLabel={PERIOD_LABELS[period]}
+              attachments={attachments}
+              disabled={disabled}
+            />
+          )}
         </div>
       </CollapsibleContent>
     </Collapsible>

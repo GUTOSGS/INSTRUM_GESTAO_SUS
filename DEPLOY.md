@@ -35,9 +35,31 @@ Se preferir começar do zero, pule este passo: o app cria as tabelas e carrega a
 
 A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova versão sozinho.
 
+## Liberar o acesso da equipe
+
+1. Entre como administrador (`semus_admin`) e **troque a senha dele antes de tudo**: a senha inicial é igual ao nome de usuário.
+2. Na aba **Usuários**, clique em **Criar acessos e baixar a planilha**. O app cria um usuário por objetivo da PAS em foco
+   (`semus_1_1`, `semus_2_2`...), um para o Secretário de Saúde e um para a Auditoria, com senhas provisórias aleatórias.
+3. Entregue a cada pessoa só a linha dela. A senha não aparece de novo; se alguém perder, use **Resetar**.
+
+| Perfil | O que faz |
+| --- | --- |
+| Preenchimento | Preenche, justifica, anexa e exporta os objetivos marcados para ele |
+| Consulta | Vê e exporta tudo, sem editar (Secretário de Saúde e Auditoria) |
+| Administrador | Faz tudo, inclusive criar usuários e trocar perfis |
+
+## Anexos e documentos oficiais
+
+- Cada meta aceita documentos e fotos por período, até 10 MB por arquivo. Fotos grandes são reduzidas antes do envio.
+- Os arquivos ficam **no banco (Neon)**, que é permanente. O disco do Render gratuito é apagado a cada reinício.
+- O app para de aceitar anexos ao chegar a 600 MB, para não encher o banco gratuito (1 GB). Variável: `FILES_DB_LIMIT_MB`.
+- Se contratar um disco permanente no Render, defina `FILES_DIR` com o caminho dele: os arquivos novos vão para o disco,
+  e os que já estão no banco continuam abrindo. Não remova `FILES_DIR` depois.
+- O PMS e a PAS de cada ano são trocados na aba **Documentos**, com **Enviar PDF**.
+
 ## Primeiro acesso dos usuários
 
-- A senha inicial de cada usuário é o próprio nome de usuário (por exemplo, `semus_ab13`).
+- A senha inicial é a da planilha de acessos (nas contas antigas em grupo, é o próprio nome de usuário).
 - No primeiro acesso o app **obriga** a trocar a senha antes de gravar qualquer dado.
 - O administrador pode resetar a senha de alguém na aba **Usuários**; a pessoa troca de novo no próximo acesso.
 

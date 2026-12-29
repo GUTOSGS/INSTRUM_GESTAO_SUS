@@ -103,7 +103,7 @@ export interface IStorage {
     q2: GoalResult | null;
   }>>;
   updateAccountPassword(accountId: number, passwordHash: string): Promise<void>;
-  getAllAccounts(): Promise<Array<{ id: number; username: string; role: string; mustChangePassword: number }>>;
+  getAllAccounts(): Promise<Array<{ id: number; username: string; displayName: string }>>;
   resetAccountPassword(accountId: number, passwordHash: string): Promise<void>;
   getDocumentLinks(): Promise<Pick<DocumentLink, "pmsUrl">>;
   upsertDocumentLinks(data: DocumentLinksInput): Promise<DocumentLink>;
@@ -521,8 +521,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: accounts.id,
         username: accounts.username,
-        role: accounts.role,
-        mustChangePassword: accounts.mustChangePassword,
+        displayName: accounts.displayName,
       })
       .from(accounts)
       .orderBy(asc(accounts.username));

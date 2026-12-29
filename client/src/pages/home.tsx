@@ -286,6 +286,19 @@ export default function Home() {
           <Button size="sm" className="mt-3" onClick={() => navigate(`/painel?ano=${activeCycle}`)} data-testid="button-open-dashboard">
             <BarChart3 className="h-4 w-4 mr-1" /> Abrir painel de metas (BI)
           </Button>
+          {user && (
+            <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="pas-exports-home">
+              <span className="text-xs text-muted-foreground">
+                {user.role === "EDITOR" ? "Baixar o que preenchi:" : "Baixar todos os objetivos:"}
+              </span>
+              <Button size="sm" variant="outline" asChild>
+                <a href={`/api/pas-${activeCycle}/export/xlsx`} data-testid="link-export-pas-xlsx"><FileDown className="h-4 w-4 mr-1" /> Excel</a>
+              </Button>
+              <Button size="sm" variant="outline" asChild>
+                <a href={`/api/pas-${activeCycle}/export/pdf`} data-testid="link-export-pas-pdf"><FileDown className="h-4 w-4 mr-1" /> PDF</a>
+              </Button>
+            </div>
+          )}
         </Card>
       )}
       {activeCycle === "rdqa" && <Introducao />}

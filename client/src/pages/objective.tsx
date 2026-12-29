@@ -537,6 +537,8 @@ export default function ObjectivePage() {
         </div>
         <div className="mt-3 border-t pt-2">
           <GoalFollowUp
+            year={pasYear}
+            objectiveId={objectiveId}
             templateId={tmpl.id}
             periods={visiblePeriods}
             values={vals}
@@ -659,6 +661,8 @@ export default function ObjectivePage() {
                   <tr className="border-b" data-testid={`row-follow-up-${tmpl.id}`}>
                     <td colSpan={5 + visiblePeriods.length} className="px-3 pb-2 pt-0">
                       <GoalFollowUp
+                        year={pasYear}
+                        objectiveId={objectiveId}
                         templateId={tmpl.id}
                         periods={visiblePeriods}
                         values={vals}
@@ -740,6 +744,26 @@ export default function ObjectivePage() {
             </div>
           )}
         </div>
+
+        {isPas && user && (
+          <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="pas-exports">
+            <span className="text-xs text-muted-foreground">Baixar o que foi preenchido:</span>
+            {(["xlsx", "pdf"] as const).map((format) => (
+              <Button
+                key={format}
+                size="sm"
+                variant="outline"
+                onClick={async () => {
+                  await flushNow();
+                  window.location.assign(`${apiPrefix}/objectives/${objectiveId}/export/${format}`);
+                }}
+                data-testid={`button-export-pas-${format}`}
+              >
+                <FileDown className="mr-1 h-4 w-4" /> {format === "xlsx" ? "Excel" : "PDF"}
+              </Button>
+            ))}
+          </div>
+        )}
 
         {showRestoreBanner && canEdit && (
           <div className="flex items-center gap-2 mb-4 p-3 border rounded-lg bg-amber-50 dark:bg-amber-950/30 text-sm" data-testid="banner-restore">
@@ -988,8 +1012,10 @@ export default function ObjectivePage() {
 
         {!canEditPermission && user && (
           <div className="flex items-center justify-center gap-2 py-4 mb-8 border rounded-lg text-sm text-muted-foreground px-3 text-center">
-            <Lock className="h-4 w-4 shrink-0" /> Você não tem permissão para
-            editar este objetivo.
+            <Lock className="h-4 w-4 shrink-0" />{" "}
+            {user.role === "VIEWER"
+              ? "Seu perfil é de consulta: você vê e exporta, sem editar."
+              : "Você não tem permissão para editar este objetivo."}
           </div>
         )}
       </div>

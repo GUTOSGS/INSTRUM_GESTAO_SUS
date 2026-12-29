@@ -63,7 +63,7 @@ export function Header() {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <User className="h-4 w-4" />
-                  <span data-testid="text-username">{user.username}</span>
+                  <span data-testid="text-username">{user.displayName || user.username}</span>
                   {isAdmin && (
                     <Badge
                       variant="default"
@@ -133,7 +133,7 @@ export function Header() {
                     <div className="flex items-center gap-2 text-sm">
                       <User className="h-4 w-4 text-muted-foreground" />
                       <span data-testid="text-username-mobile">
-                        {user.username}
+                        {user.displayName || user.username}
                       </span>
                     </div>
                     {isAdmin && (
