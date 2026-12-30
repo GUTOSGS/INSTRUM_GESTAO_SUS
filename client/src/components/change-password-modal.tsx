@@ -137,7 +137,7 @@ export function ChangePasswordModal({ open, onOpenChange, forced }: ChangePasswo
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-0 top-0 h-full px-3"
+                className="!absolute right-0 top-0 h-full px-3"
                 onClick={() => setShowCurrent(!showCurrent)}
                 tabIndex={-1}
                 data-testid="button-toggle-current"
@@ -162,7 +162,7 @@ export function ChangePasswordModal({ open, onOpenChange, forced }: ChangePasswo
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-0 top-0 h-full px-3"
+                className="!absolute right-0 top-0 h-full px-3"
                 onClick={() => setShowNew(!showNew)}
                 tabIndex={-1}
                 data-testid="button-toggle-new"
@@ -187,7 +187,7 @@ export function ChangePasswordModal({ open, onOpenChange, forced }: ChangePasswo
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-0 top-0 h-full px-3"
+                className="!absolute right-0 top-0 h-full px-3"
                 onClick={() => setShowConfirm(!showConfirm)}
                 tabIndex={-1}
                 data-testid="button-toggle-confirm"
