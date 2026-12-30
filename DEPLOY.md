@@ -42,6 +42,8 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 2. Na aba **Usuários**, clique em **Criar acessos e baixar a planilha**. O app cria um usuário por objetivo da PAS em foco
    (`semus_1_1`, `semus_2_2`...), um para o Secretário de Saúde e um para a Auditoria, com senhas provisórias aleatórias.
 3. Entregue a cada pessoa só a linha dela. A senha não aparece de novo; se alguém perder, use **Resetar**.
+   Se perdeu a planilha inteira, marque **Gerar senhas novas para quem ainda não trocou a provisória** e baixe outra:
+   quem já trocou a senha não é afetado, e as senhas provisórias anteriores deixam de valer.
 
 | Perfil | O que faz |
 | --- | --- |
