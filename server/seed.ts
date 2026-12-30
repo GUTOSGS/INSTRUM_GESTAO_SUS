@@ -335,6 +335,7 @@ async function seedAllPasYears() {
   await ensurePasYearRegistry(years);
   for (const year of years) await importPasResults(year);
   for (const year of years) await importHospitalReportJustifications(year);
+  await removeDigisusEvidence();
 }
 
 type ImportedPeriod = {
@@ -452,6 +453,32 @@ export async function importPasResults(year: number, dataDir = path.resolve("dat
     details: `Resultados oficiais (DigiSUS) carregados: ${written} gravados, ${kept} já preenchidos no app e mantidos, ${missing.length} metas não encontradas.`,
   });
   console.log(`Import PAS ${year}: ${written} resultados gravados, ${kept} mantidos.`);
+}
+
+/**
+ * Retira, uma única vez, a referência ao relatório do DigiSUS que a primeira
+ * carga gravou no campo "Evidências / links" dos RDQAs de 2026. Só apaga quando
+ * o campo é exatamente esse texto: o que a equipe escreveu fica como está, assim
+ * como os resultados, o autor e a data do preenchimento.
+ */
+export async function removeDigisusEvidence() {
+  const marker = "REMOVE_EVIDENCIA_DIGISUS_2026_V1";
+  const [done] = await db.select({ id: auditLog.id }).from(auditLog)
+    .where(eq(auditLog.action, marker)).limit(1);
+  if (done) return;
+  await db.transaction(async (tx) => {
+    const cleared = await tx.update(goalResults).set({ evidence: "" }).where(and(
+      eq(goalResults.year, 2026),
+      sql`btrim(${goalResults.evidence}) ~ ${"^DigiSUS RDQA [12]/2026, quadro 7[.]1 [(]PAS[)](, p[.] [0-9]+)?[.]$"}`,
+    )).returning({ id: goalResults.id });
+    await tx.insert(auditLog).values({
+      accountId: null,
+      year: 2026,
+      action: marker,
+      details: `Referência ao DigiSUS retirada do campo Evidências / links em ${cleared.length} resultados.`,
+    });
+    console.log(`Evidências do DigiSUS: ${cleared.length} retiradas.`);
+  });
 }
 
 /**
