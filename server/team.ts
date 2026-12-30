@@ -173,7 +173,9 @@ export function registerTeamRoutes(app: Express, deps: {
 
   /**
    * Cria os acessos que faltam e devolve a planilha com as senhas provisórias.
-   * As senhas só aparecem nessa planilha: o banco guarda apenas o hash.
+   * As senhas só aparecem nessa planilha: o banco guarda apenas o hash. Com
+   * `renewUnused`, quem ainda está com a senha provisória recebe outra, para
+   * quando a primeira planilha se perdeu. Quem já trocou a senha não é tocado.
    */
   app.post("/api/admin/accounts/equipe", async (req, res) => {
     const admin = await deps.requireAdminAccount(req, res);
@@ -183,18 +185,36 @@ export function registerTeamRoutes(app: Express, deps: {
     const focus = all.filter((item) => item.year === year);
     if (!focus.length) return res.status(400).json({ message: "Cadastre a PAS antes de criar os acessos." });
     const plan = planTeamAccounts(focus);
-    const existing = new Set((await db.select({ username: accounts.username }).from(accounts)
-      .where(inArray(accounts.username, plan.map((item) => item.username)))).map((row) => row.username));
+    const existing = new Map((await db.select({
+      id: accounts.id, username: accounts.username, role: accounts.role,
+      active: accounts.active, mustChangePassword: accounts.mustChangePassword,
+    }).from(accounts).where(inArray(accounts.username, plan.map((item) => item.username))))
+      .map((row) => [row.username, row]));
     const created = await Promise.all(plan.filter((item) => !existing.has(item.username)).map(async (item) => {
       const password = temporaryPassword();
       return { ...item, password, passwordHash: await bcrypt.hash(password, 10) };
     }));
+    const unused = req.body?.renewUnused === true
+      ? Array.from(existing.values()).filter((row) => row.active === 1 && row.mustChangePassword === 1 && row.role !== "ADMIN")
+      : [];
+    const candidates = await Promise.all(unused.map(async ({ id, username }) => {
+      const password = temporaryPassword();
+      return { id, username, password, passwordHash: await bcrypt.hash(password, 10) };
+    }));
+    const renewed: typeof candidates = [];
 
     const deactivated = await db.transaction(async (tx) => {
       for (const { username, displayName, role, passwordHash, objectiveIds } of created) {
         const [row] = await tx.insert(accounts)
           .values({ username, displayName, role, passwordHash, managedByAdmin: 1 }).returning({ id: accounts.id });
         await setPasPermissions(tx, row.id, all, objectiveIds);
+      }
+      for (const item of candidates) {
+        // Repete a condição: a pessoa pode ter trocado a senha neste intervalo.
+        const rows = await tx.update(accounts).set({ passwordHash: item.passwordHash, updatedAt: new Date() })
+          .where(and(eq(accounts.id, item.id), eq(accounts.mustChangePassword, 1), eq(accounts.active, 1)))
+          .returning({ id: accounts.id });
+        if (rows.length) renewed.push(item);
       }
       if (req.body?.deactivateUnused !== true) return [];
       // Contas antigas em grupo que nunca trocaram a senha inicial (igual ao nome de usuário).
@@ -203,10 +223,12 @@ export function registerTeamRoutes(app: Express, deps: {
         eq(accounts.mustChangePassword, 1), eq(accounts.active, 1)
       )).returning({ username: accounts.username });
     });
+    for (const item of renewed) await endSessions(item.id);
     await storage.createAuditLog({
       accountId: admin.id, year, action: "ADMIN_CREATE_TEAM",
       details: JSON.stringify({
         created: created.map((item) => item.username), deactivated: deactivated.map((item) => item.username),
+        renewed: renewed.map((item) => item.username),
       }),
     });
 
@@ -219,7 +241,7 @@ export function registerTeamRoutes(app: Express, deps: {
       { header: "O que pode fazer", width: 44 }, { header: "Endereço do site", width: 48 },
     ];
     for (const item of plan) {
-      const password = created.find((row) => row.username === item.username)?.password;
+      const password = [...created, ...renewed].find((row) => row.username === item.username)?.password;
       sheet.addRow([
         item.displayName, "", item.username,
         password ?? "já existia (use Resetar)",
@@ -237,6 +259,7 @@ export function registerTeamRoutes(app: Express, deps: {
     res.setHeader("Content-Disposition", `attachment; filename="acessos_semus_${year}.xlsx"`);
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Created", String(created.length));
+    res.setHeader("X-Renewed", String(renewed.length));
     res.setHeader("X-Deactivated", String(deactivated.length));
     return res.send(Buffer.from(content));
   });

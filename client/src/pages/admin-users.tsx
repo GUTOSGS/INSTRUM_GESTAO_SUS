@@ -188,18 +188,21 @@ function ResetDialog({ account, onClose }: { account: AccountInfo; onClose: () =
 function TeamCard({ data }: { data: AccountsData }) {
   const { toast } = useToast();
   const [deactivateUnused, setDeactivateUnused] = useState(true);
+  const [renewUnused, setRenewUnused] = useState(false);
   const create = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/admin/accounts/equipe", { deactivateUnused });
-      const counts = { created: response.headers.get("X-Created"), deactivated: response.headers.get("X-Deactivated") };
+      const response = await apiRequest("POST", "/api/admin/accounts/equipe", { deactivateUnused, renewUnused });
+      const counts = { created: response.headers.get("X-Created"), renewed: response.headers.get("X-Renewed"), deactivated: response.headers.get("X-Deactivated") };
       await saveResponse(response, "acessos_semus.xlsx");
       return counts;
     },
-    onSuccess: ({ created, deactivated }) => {
+    onSuccess: ({ created, renewed, deactivated }) => {
+      setRenewUnused(false);
+      const withPassword = Number(created) + Number(renewed);
       queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
       toast({
-        title: `${created} acessos criados`,
-        description: `A planilha com as senhas provisórias foi baixada.${Number(deactivated) ? ` ${deactivated} contas antigas foram desativadas.` : ""}`,
+        title: `${created} acessos criados${Number(renewed) ? ` e ${renewed} senhas novas` : ""}`,
+        description: `${withPassword ? "A planilha com as senhas provisórias foi baixada. Guarde-a: as senhas não aparecem de novo." : "Todos os acessos já existiam, então a planilha foi baixada sem senhas."}${Number(deactivated) ? ` ${deactivated} contas antigas foram desativadas.` : ""}`,
       });
     },
     onError: (error: Error) => toast({ title: "Não foi possível criar os acessos", description: errorText(error), variant: "destructive" }),
@@ -216,6 +219,10 @@ function TeamCard({ data }: { data: AccountsData }) {
       <label className="flex items-start gap-2 text-sm">
         <Checkbox checked={deactivateUnused} onCheckedChange={(checked) => setDeactivateUnused(checked === true)} data-testid="checkbox-deactivate-unused" />
         <span>Desativar as contas antigas em grupo que ainda usam a senha inicial (igual ao nome de usuário)</span>
+      </label>
+      <label className="flex items-start gap-2 text-sm">
+        <Checkbox checked={renewUnused} onCheckedChange={(checked) => setRenewUnused(checked === true)} data-testid="checkbox-renew-unused" />
+        <span>Gerar senhas novas para quem ainda não trocou a provisória (use se perdeu a planilha: as senhas anteriores deixam de valer)</span>
       </label>
       <Button onClick={() => create.mutate()} disabled={create.isPending || !data.objectives.length} data-testid="button-create-team">
         {create.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
