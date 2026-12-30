@@ -48,6 +48,17 @@ const MIGRATIONS: string[] = [
   `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS display_name text NOT NULL DEFAULT ''`,
   `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS active integer NOT NULL DEFAULT 1`,
   `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS managed_by_admin integer NOT NULL DEFAULT 0`,
+  // Secretário de Saúde passa de Consulta para Preenchimento geral. Só uma vez (o registro
+  // em audit_log marca a troca): se o administrador mudar o perfil depois, vale o dele.
+  `ALTER TYPE account_role ADD VALUE IF NOT EXISTS 'MANAGER'`,
+  `WITH troca AS (
+     INSERT INTO audit_log (action, details)
+     SELECT 'SECRETARIO_PREENCHIMENTO_GERAL', '{"username":"secretario_saude","role":"MANAGER"}'
+     WHERE NOT EXISTS (SELECT 1 FROM audit_log WHERE action = 'SECRETARIO_PREENCHIMENTO_GERAL')
+     RETURNING id
+   )
+   UPDATE accounts SET role = 'MANAGER', managed_by_admin = 1, updated_at = now()
+   WHERE username = 'secretario_saude' AND role = 'VIEWER' AND EXISTS (SELECT 1 FROM troca)`,
   // Anexos das metas e documentos oficiais
   `CREATE TABLE IF NOT EXISTS stored_files (
      id integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY,

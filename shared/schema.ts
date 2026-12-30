@@ -21,8 +21,10 @@ export const objectiveStatusEnum = pgEnum("objective_status", [
 export const accountRoleEnum = pgEnum("account_role", [
   "ADMIN",
   "EDITOR",
-  /** Consulta: vê e exporta tudo, não grava (Secretário de Saúde, Auditoria). */
+  /** Consulta: vê e exporta tudo, não grava (Auditoria). */
   "VIEWER",
+  /** Preenchimento geral: preenche todos os objetivos e vê tudo, sem usuários, senhas e cadastros (Secretário de Saúde). */
+  "MANAGER",
 ]);
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
@@ -301,7 +303,7 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
-export const ACCOUNT_ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const;
+export const ACCOUNT_ROLES = ["ADMIN", "MANAGER", "EDITOR", "VIEWER"] as const;
 export type AccountRole = typeof ACCOUNT_ROLES[number];
 
 const accountFields = {
@@ -411,7 +413,9 @@ export function periodStatus(
   return (period === "RAG" ? status?.ragStatus : status?.status) ?? "DRAFT";
 }
 /** Quem consulta o ciclo 2021–2025 e o histórico arquivado: administração, Secretário e Auditoria. */
-export const canSeeHistory = (role: AccountRole | null | undefined) => role === "ADMIN" || role === "VIEWER";
+export const canSeeHistory = (role: AccountRole | null | undefined) => role === "ADMIN" || role === "MANAGER" || role === "VIEWER";
+/** Quem preenche qualquer objetivo, sem depender da lista de objetivos marcados. */
+export const canEditAll = (role: AccountRole | null | undefined) => role === "ADMIN" || role === "MANAGER";
 export type InsertEntry = Omit<typeof entries.$inferInsert, "id" | "updatedAt">;
 export type UpsertEntry = z.infer<typeof upsertEntrySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

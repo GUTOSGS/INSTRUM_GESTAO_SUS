@@ -2,13 +2,13 @@ import { createContext, useContext, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "./queryClient";
 import { getQueryFn } from "./queryClient";
-import { canSeeHistory } from "@shared/schema";
+import { canEditAll, canSeeHistory, type AccountRole } from "@shared/schema";
 
 interface AuthUser {
   id: number;
   username: string;
   displayName: string;
-  role: "ADMIN" | "EDITOR" | "VIEWER";
+  role: AccountRole;
   permissions: number[];
   mustChangePassword: boolean;
 }
@@ -88,11 +88,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const canEdit = useCallback(
     (objectiveId: number) => {
-      if (isAdmin) return true;
+      if (canEditAll(user?.role)) return true;
       if (user?.role === "VIEWER") return false;
       return user?.permissions?.includes(objectiveId) ?? false;
     },
-    [user, isAdmin]
+    [user]
   );
 
   const mustChangePassword = user?.mustChangePassword ?? false;

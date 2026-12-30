@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { canEditAll } from "@shared/schema";
 import { useAuth } from "@/lib/auth";
 import { LoginModal } from "@/components/login-modal";
 import { Card } from "@/components/ui/card";
@@ -129,7 +130,9 @@ export default function Home() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTab, setActiveTab] = useState("objetivos");
-  const activeTab = isAdmin || selectedTab === "arquivadas" ? selectedTab : "objetivos";
+  // Exportações: administração e Secretário. Usuários e Documentos: só administração.
+  const exportsAll = canEditAll(user?.role);
+  const activeTab = isAdmin || selectedTab === "arquivadas" || (exportsAll && selectedTab === "exportacoes") ? selectedTab : "objetivos";
   const { data: pasYears, isLoading: pasYearsLoading } = usePasYears();
   const focusYear = currentPasYear(pasYears);
   // "rdqa" = ciclo histórico 2021–2025; número = ano da PAS aberta.
@@ -517,7 +520,7 @@ export default function Home() {
                   <SelectItem value="objetivos">
                     Objetivos
                   </SelectItem>
-                  {isAdmin && <SelectItem value="exportacoes">Exportações</SelectItem>}
+                  {exportsAll && <SelectItem value="exportacoes">Exportações</SelectItem>}
                   <SelectItem value="arquivadas">
                     Histórico arquivado
                   </SelectItem>
@@ -533,7 +536,7 @@ export default function Home() {
                   <TabsTrigger value="objetivos" data-testid="tab-objetivos">
                     <ClipboardList className="h-4 w-4 mr-1" /> Objetivos
                   </TabsTrigger>
-                  {isAdmin && <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
+                  {exportsAll && <TabsTrigger value="exportacoes" data-testid="tab-exportacoes">
                     <FileDown className="h-4 w-4 mr-1" /> Exportações
                   </TabsTrigger>}
                   <TabsTrigger value="arquivadas" data-testid="tab-arquivadas">
@@ -550,7 +553,7 @@ export default function Home() {
             </div>
 
             {activeTab === "objetivos" && objectivesContent}
-            {isAdmin && activeTab === "exportacoes" && (
+            {exportsAll && activeTab === "exportacoes" && (
               <AdminExportPanel
                 year={typeof activeCycle === "number" ? activeCycle : 2025}
               />

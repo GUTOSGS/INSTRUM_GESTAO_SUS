@@ -46,12 +46,13 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 | Perfil | O que faz |
 | --- | --- |
 | Preenchimento | Preenche, justifica, anexa e exporta os objetivos marcados para ele |
-| Consulta | Vê e exporta tudo, sem editar, inclusive o ciclo 2021–2025 e o histórico arquivado (Secretário de Saúde e Auditoria) |
+| Preenchimento geral | Preenche, finaliza e exporta todos os objetivos, usa a aba Exportações e consulta o ciclo 2021–2025 e o histórico; não cria usuários, não troca a senha dos outros e não altera cadastros nem documentos oficiais (Secretário de Saúde) |
+| Consulta | Vê e exporta tudo, sem editar, inclusive o ciclo 2021–2025 e o histórico arquivado (Auditoria) |
 | Administrador | Faz tudo, inclusive criar usuários e trocar perfis |
 
 ## Apresentação do Conselho
 
-Administrador e perfil Consulta veem, na página inicial, o botão **Gerar apresentação do Conselho** (`/apresentacao`).
+Administrador e os perfis Preenchimento geral e Consulta veem, na página inicial, o botão **Gerar apresentação do Conselho** (`/apresentacao`).
 
 - Monta os slides do RDQA 1, 2, 3 ou do RAG com o que foi preenchido, em uma página que abre no navegador, pode ser baixada (HTML, funciona sem login) ou salva em PDF.
 - Entram só os objetivos finalizados e os valores já entregues no DigiSUS. Os rascunhos entram se a opção for marcada, e os slides saem como prévia.

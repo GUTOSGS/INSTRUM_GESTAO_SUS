@@ -1,6 +1,6 @@
 /**
  * Apresentação do Conselho: quais dados entram e quem pode gerar
- * (administração e perfis de consulta, como o do Secretário de Saúde).
+ * (administração e perfis Preenchimento geral e Consulta).
  */
 import type { Express, Request, Response } from "express";
 import { and, asc, eq, lte } from "drizzle-orm";

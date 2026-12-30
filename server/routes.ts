@@ -1,7 +1,7 @@
 import type { Express, Request, RequestHandler, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage, PasYearError } from "./storage";
-import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, canSeeHistory, periodStatus, type GoalResult, type GoalTemplate, type ObjectiveStatus, type ResultPeriod } from "@shared/schema";
+import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, canEditAll, MAX_OBJECTIVE_NOTES_LENGTH, canSeeHistory, periodStatus, type GoalResult, type GoalTemplate, type ObjectiveStatus, type ResultPeriod } from "@shared/schema";
 import type { AttachmentInfo } from "@shared/files";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
@@ -328,7 +328,7 @@ async function requireAuth(req: any): Promise<number | null> {
 async function canEditObjective(accountId: number, objectiveId: number): Promise<boolean> {
   const account = await storage.getAccountById(accountId);
   if (!account || account.role === "VIEWER") return false;
-  if (account.role === "ADMIN") return true;
+  if (canEditAll(account.role)) return true;
   const perms = await storage.getPermissionsByAccountId(accountId);
   return perms.some((p) => p.objectiveId === objectiveId);
 }
@@ -643,13 +643,11 @@ export async function registerRoutes(
   app.get("/api/directives", async (req, res) => {
     const tree = await storage.getDirectivesWithObjectives();
     let editableObjectiveIds: number[] = [];
-    let isAdmin = false;
+    let editsAll = false;
 
     if (req.session.accountId) {
       const account = await storage.getAccountById(req.session.accountId);
-      if (account?.role === "ADMIN") {
-        isAdmin = true;
-      }
+      editsAll = canEditAll(account?.role);
       const perms = await storage.getPermissionsByAccountId(req.session.accountId);
       editableObjectiveIds = perms.map((p) => p.objectiveId);
     }
@@ -658,7 +656,7 @@ export async function registerRoutes(
       ...d,
       objectives: d.objectives.map((o) => ({
         ...o,
-        canEdit: isAdmin || editableObjectiveIds.includes(o.id),
+        canEdit: editsAll || editableObjectiveIds.includes(o.id),
       })),
     }));
 
@@ -732,10 +730,10 @@ export async function registerRoutes(
     if (year === null) return;
     const tree = await storage.getDirectivesWithObjectives(pasCycleFor(year));
     let editableObjectiveIds: number[] = [];
-    let isAdmin = false;
+    let editsAll = false;
     if (req.session.accountId) {
       const account = await storage.getAccountById(req.session.accountId);
-      isAdmin = account?.role === "ADMIN";
+      editsAll = canEditAll(account?.role);
       const permissions = await storage.getPermissionsByAccountId(req.session.accountId);
       editableObjectiveIds = permissions.map((permission) => permission.objectiveId);
     }
@@ -743,7 +741,7 @@ export async function registerRoutes(
       ...directive,
       objectives: directive.objectives.map((objective) => ({
         ...objective,
-        canEdit: isAdmin || editableObjectiveIds.includes(objective.id),
+        canEdit: editsAll || editableObjectiveIds.includes(objective.id),
       })),
     })));
   });
@@ -1204,7 +1202,7 @@ export async function registerRoutes(
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
     const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
+    if (!canEditAll(account?.role)) return res.status(403).json({ message: "Acesso restrito à administração e ao Secretário de Saúde." });
 
     const reportYear = await getAdminReportYear(req.query.year);
     const tree = await storage.getDirectivesWithObjectives(getCycleForReportYear(reportYear));
@@ -1373,8 +1371,8 @@ export async function registerRoutes(
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
     const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    if (!canEditAll(account?.role)) {
+      return res.status(403).json({ message: "Acesso restrito à administração e ao Secretário de Saúde." });
     }
     const rows = await storage.getQuarterlyActionReportRows();
     const workbook = buildQuarterlyActionReportWorkbook(rows);
@@ -1395,7 +1393,7 @@ export async function registerRoutes(
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
     const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
+    if (!canEditAll(account?.role)) return res.status(403).json({ message: "Acesso restrito à administração e ao Secretário de Saúde." });
 
     const reportYear = await getAdminReportYear(req.query.year);
     const includeDraft = req.query.includeDraft === "1";
@@ -1468,8 +1466,8 @@ export async function registerRoutes(
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
     const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") {
-      return res.status(403).json({ message: "Acesso restrito a administradores." });
+    if (!canEditAll(account?.role)) {
+      return res.status(403).json({ message: "Acesso restrito à administração e ao Secretário de Saúde." });
     }
 
     const reportYear = await getAdminReportYear(req.query.year);
@@ -1576,7 +1574,7 @@ export async function registerRoutes(
     const accountId = await requireAuth(req);
     if (!accountId) return res.status(401).json({ message: "Não autenticado." });
     const account = await storage.getAccountById(accountId);
-    if (!account || account.role !== "ADMIN") return res.status(403).json({ message: "Acesso restrito a administradores." });
+    if (!canEditAll(account?.role)) return res.status(403).json({ message: "Acesso restrito à administração e ao Secretário de Saúde." });
 
     const reportYear = await getAdminReportYear(req.query.year);
     const includeDraft = req.query.includeDraft === "1";
