@@ -17,6 +17,7 @@ import { ensureSessionTable } from "./db";
 import { registerFileRoutes } from "./files";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
+import { registerPresentationRoutes } from "./presentation";
 import { deliveredResults, publicObjectiveView } from "./public-view";
 import { createAttemptLimiter, endSessions, isGuessablePassword } from "./security";
 
@@ -708,6 +709,7 @@ export async function registerRoutes(
     canEdit: canEditObjective,
   });
   registerPasExportRoutes(app, { resolvePasYear });
+  registerPresentationRoutes(app, { resolvePasYear });
 
   app.get("/api/pas-:year/directives", async (req, res) => {
     const year = await resolvePasYear(req, res);
