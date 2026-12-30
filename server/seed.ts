@@ -580,7 +580,7 @@ export async function applyPasCorrections(year: number, dataDir = path.resolve("
     .where(eq(auditLog.action, marker)).limit(1);
   if (done) return;
 
-  type Values = { result: string; justification: string };
+  type Values = { result: string; justification: string; pendingIssues?: string };
   const source = JSON.parse(readFileSync(file, "utf-8")) as {
     items: Array<{
       directiveSlug: string; objectiveCode: string; code: string;
@@ -609,14 +609,20 @@ export async function applyPasCorrections(year: number, dataDir = path.resolve("
       const current = rows.length === 1 ? rows[0].result : undefined;
       const has = (values: Values) => current !== undefined
         && current.resultValue.trim() === values.result
-        && current.justification.trim() === values.justification;
+        && current.justification.trim() === values.justification
+        && (values.pendingIssues === undefined || current.pendingIssues.trim() === values.pendingIssues);
       if (has(item.to)) continue;
       if (!current || !has(item.from)) {
         kept.push(label);
         continue;
       }
       await tx.update(goalResults)
-        .set({ resultValue: item.to.result, justification: item.to.justification, updatedAt: new Date() })
+        .set({
+          resultValue: item.to.result,
+          justification: item.to.justification,
+          ...(item.to.pendingIssues === undefined ? {} : { pendingIssues: item.to.pendingIssues }),
+          updatedAt: new Date(),
+        })
         .where(eq(goalResults.id, current.id));
       changed.push(label);
     }

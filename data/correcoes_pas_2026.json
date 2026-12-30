@@ -47,6 +47,20 @@
       "directiveSlug": "assistencia-farmaceutica",
       "objectiveCode": "OBJ1",
       "code": "4.1.3",
+      "period": "Q1",
+      "from": {
+        "result": "30,00",
+        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado."
+      },
+      "to": {
+        "result": "30,00",
+        "justification": ""
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.3",
       "period": "Q2",
       "from": {
         "result": "Sem Apuração",
@@ -54,7 +68,7 @@
       },
       "to": {
         "result": "70,00",
-        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado."
+        "justification": ""
       }
     },
     {
@@ -69,6 +83,22 @@
       "to": {
         "result": "0",
         "justification": "Não conseguiu-se a nomeação dos farmacêuticos e auxiliares de farmácia para promover tal ação."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.6",
+      "period": "Q1",
+      "from": {
+        "result": "1,00",
+        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
+        "pendingIssues": "Número de reuniões e unidade das informações complementares sem confirmação."
+      },
+      "to": {
+        "result": "1,00",
+        "justification": "A comissão foi retomada com uma nomenclatura diferente.",
+        "pendingIssues": ""
       }
     },
     {

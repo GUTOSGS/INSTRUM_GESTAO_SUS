@@ -84,7 +84,7 @@ assert.equal(s({ unit: "Percentual", target: "60", result: "Sem Apuração", val
     }
   }
   assert.equal(rows, 330);
-  assert.deepEqual(totals.Q1, { ATINGIDA: 130, NAO_ATINGIDA: 133, SEM_APURACAO: 15, POSSIVEL_NSA: 9, REQUER_VALIDACAO: 16, NAO_PROGRAMADA: 27 });
+  assert.deepEqual(totals.Q1, { ATINGIDA: 131, NAO_ATINGIDA: 133, SEM_APURACAO: 15, POSSIVEL_NSA: 9, REQUER_VALIDACAO: 15, NAO_PROGRAMADA: 27 });
   assert.deepEqual(totals.Q2, { ATINGIDA: 138, NAO_ATINGIDA: 106, SEM_APURACAO: 30, POSSIVEL_NSA: 8, SEM_RESULTADO: 9, REQUER_VALIDACAO: 12, NAO_PROGRAMADA: 27 });
 }
 

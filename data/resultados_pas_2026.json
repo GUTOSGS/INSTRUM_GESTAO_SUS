@@ -3361,12 +3361,12 @@
     "periods": {
       "Q1": {
         "result": "30,00",
-        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "justification": "",
         "pendingIssues": ""
       },
       "Q2": {
         "result": "70,00",
-        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "justification": "",
         "pendingIssues": ""
       }
     }
@@ -3412,8 +3412,8 @@
     "periods": {
       "Q1": {
         "result": "1,00",
-        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
-        "pendingIssues": "Número de reuniões e unidade das informações complementares sem confirmação."
+        "justification": "A comissão foi retomada com uma nomenclatura diferente.",
+        "pendingIssues": ""
       },
       "Q2": {
         "result": "1,00",
