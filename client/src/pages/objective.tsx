@@ -1193,7 +1193,7 @@ export default function ObjectivePage() {
               ) : (
                 <>
                   Todas as metas de {objective?.name} em {reportYear}, de todos os quadrimestres, ficam travadas para edição e o objetivo
-                  aparece como finalizado para a conferência.{isPas && ` O RAG ${reportYear} continua aberto na aba dele.`} Se precisar corrigir algo
+                  aparece como finalizado para a conferência.{isPas && " Os resultados, as justificativas e os links ficam visíveis ao público, sem login. Os arquivos anexados, não."}{isPas && ` O RAG ${reportYear} continua aberto na aba dele.`} Se precisar corrigir algo
                   ou preencher o próximo quadrimestre, use o botão Desfazer finalização.
                 </>
               )}
