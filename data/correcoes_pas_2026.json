@@ -1,0 +1,117 @@
+{
+  "source": "Consolidado PAS/RDQA 2026 ajustado pela SEMUS em 30/12/2026, objetivo 4.1 (Assistência Farmacêutica)",
+  "items": [
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.1",
+      "period": "Q1",
+      "from": {
+        "result": "85,00",
+        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado."
+      },
+      "to": {
+        "result": "85,00",
+        "justification": "Não se atingiu 100% uma vez que a indústria ficou sem insumos no período para alguns medicamentos."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.1",
+      "period": "Q2",
+      "from": {
+        "result": "Sem Apuração",
+        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado."
+      },
+      "to": {
+        "result": "90,00",
+        "justification": "Não se atingiu 100% uma vez que a indústria ficou sem insumos no período para alguns medicamentos."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.2",
+      "period": "Q2",
+      "from": {
+        "result": "0",
+        "justification": ""
+      },
+      "to": {
+        "result": "0",
+        "justification": "O município possui REMUME mas apenas não atualizou. O MS publicou no último quadrimestre um novo RENAME o que vai levar a AF a fazer o novo RENAME."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.3",
+      "period": "Q2",
+      "from": {
+        "result": "Sem Apuração",
+        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado."
+      },
+      "to": {
+        "result": "70,00",
+        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.4",
+      "period": "Q2",
+      "from": {
+        "result": "0",
+        "justification": ""
+      },
+      "to": {
+        "result": "0",
+        "justification": "Não conseguiu-se a nomeação dos farmacêuticos e auxiliares de farmácia para promover tal ação."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.6",
+      "period": "Q2",
+      "from": {
+        "result": "Sem Apuração",
+        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação."
+      },
+      "to": {
+        "result": "1,00",
+        "justification": "A comissão foi retomada com uma nomenclatura diferente."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.7",
+      "period": "Q2",
+      "from": {
+        "result": "Sem Apuração",
+        "justification": ""
+      },
+      "to": {
+        "result": "Sem Apuração",
+        "justification": "No 3 quadrimestre há a previsão de inauguração de mais farmácias para as unidades básicas."
+      }
+    },
+    {
+      "directiveSlug": "assistencia-farmaceutica",
+      "objectiveCode": "OBJ1",
+      "code": "4.1.8",
+      "period": "Q2",
+      "from": {
+        "result": "0",
+        "justification": ""
+      },
+      "to": {
+        "result": "1,00",
+        "justification": "Descentralização está em andamento."
+      }
+    }
+  ]
+}

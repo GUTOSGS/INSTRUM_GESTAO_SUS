@@ -335,6 +335,7 @@ async function seedAllPasYears() {
   await ensurePasYearRegistry(years);
   for (const year of years) await importPasResults(year);
   for (const year of years) await importHospitalReportJustifications(year);
+  for (const year of years) await applyPasCorrections(year);
   await removeDigisusEvidence();
 }
 
@@ -563,6 +564,70 @@ export async function importHospitalReportJustifications(year: number, dataDir =
     details: `Justificativas do relatório do Hospital Bom Pastor: gravadas em ${written.join(", ") || "nenhuma"}; mantidas sem mudança (texto da equipe ou relatório já presente) em ${kept.join(", ") || "nenhuma"}; não encontradas ${missing.join(", ") || "nenhuma"}.`,
   });
   console.log(`Justificativas HBP ${year}: ${written.length} gravadas, ${kept.length} mantidas.`);
+}
+
+/**
+ * Aplica, uma única vez, correções pedidas pela gestão em resultados que já
+ * estavam carregados (data/correcoes_pas_<ano>.json). Cada item diz o valor
+ * anterior e o novo: a troca só acontece se o app ainda tiver o anterior. Se a
+ * equipe já mexeu no período, o texto dela fica e a meta é citada no registro.
+ */
+export async function applyPasCorrections(year: number, dataDir = path.resolve("data")) {
+  const file = path.join(dataDir, `correcoes_pas_${year}.json`);
+  if (!existsSync(file)) return;
+  const marker = `CORRECOES_PAS_${year}_V1`;
+  const [done] = await db.select({ id: auditLog.id }).from(auditLog)
+    .where(eq(auditLog.action, marker)).limit(1);
+  if (done) return;
+
+  type Values = { result: string; justification: string };
+  const source = JSON.parse(readFileSync(file, "utf-8")) as {
+    items: Array<{
+      directiveSlug: string; objectiveCode: string; code: string;
+      period: "Q1" | "Q2" | "Q3" | "RAG"; from: Values; to: Values;
+    }>;
+  };
+  const changed: string[] = [];
+  const kept: string[] = [];
+  await db.transaction(async (tx) => {
+    for (const item of source.items) {
+      const label = `${item.code} ${item.period}`;
+      const rows = await tx.select({ result: goalResults }).from(goalResults)
+        .innerJoin(goalTemplates, eq(goalResults.goalTemplateId, goalTemplates.id))
+        .innerJoin(objectives, eq(goalTemplates.objectiveId, objectives.id))
+        .innerJoin(directives, eq(objectives.directiveId, directives.id))
+        .where(and(
+          eq(directives.cycle, `PAS_${year}`),
+          eq(directives.slug, `pas-${year}-${item.directiveSlug}`),
+          eq(objectives.code, item.objectiveCode),
+          eq(goalTemplates.year, year),
+          eq(goalTemplates.metaNo, item.code),
+          isNull(goalTemplates.archivedAt),
+          eq(goalResults.year, year),
+          eq(goalResults.period, item.period),
+        ));
+      const current = rows.length === 1 ? rows[0].result : undefined;
+      const has = (values: Values) => current !== undefined
+        && current.resultValue.trim() === values.result
+        && current.justification.trim() === values.justification;
+      if (has(item.to)) continue;
+      if (!current || !has(item.from)) {
+        kept.push(label);
+        continue;
+      }
+      await tx.update(goalResults)
+        .set({ resultValue: item.to.result, justification: item.to.justification, updatedAt: new Date() })
+        .where(eq(goalResults.id, current.id));
+      changed.push(label);
+    }
+    await tx.insert(auditLog).values({
+      accountId: null,
+      year,
+      action: marker,
+      details: `Correções da gestão aplicadas em ${changed.join(", ") || "nenhuma"}; mantidas como estavam, porque o app já tinha outro conteúdo, em ${kept.join(", ") || "nenhuma"}.`,
+    });
+  });
+  console.log(`Correções PAS ${year}: ${changed.length} aplicadas, ${kept.length} mantidas.`);
 }
 
 /**
