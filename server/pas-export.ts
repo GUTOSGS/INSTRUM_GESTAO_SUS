@@ -1,6 +1,6 @@
 /**
  * Exportação da PAS com tudo o que foi preenchido: resultados, justificativas,
- * acompanhamento e a relação de anexos, em Excel ou PDF. Pode ser usada a
+ * acompanhamento, links, fotos e demais anexos, em Excel ou PDF. Pode ser usada a
  * qualquer momento, sem precisar finalizar o objetivo.
  */
 import type { Express, Request, Response } from "express";
@@ -10,12 +10,14 @@ import {
   GOAL_FOLLOW_UP_FIELDS, GOAL_FOLLOW_UP_FIELD_NAMES, annualTargetFor, pasCycleFor,
   type GoalResult, type GoalTemplate, type ResultPeriod,
 } from "@shared/schema";
-import { formatFileSize, type AttachmentInfo } from "@shared/files";
+import type { AttachmentInfo } from "@shared/files";
+import {
+  PERIOD_LABELS, addEvidenceSheets, brDate, linkCell, linksIn, photoLoader, renderPdfAttachments, writeWithLinks, type PhotoLoader,
+} from "./export-evidence";
 import { listAttachments } from "./files";
 import { storage } from "./storage";
 
 const PERIODS: ResultPeriod[] = ["Q1", "Q2", "Q3", "RAG"];
-const PERIOD_LABELS: Record<ResultPeriod, string> = { Q1: "RDQA 1", Q2: "RDQA 2", Q3: "RDQA 3", RAG: "RAG" };
 const STATUS_LABELS = { DRAFT: "Em edição", FINALIZED: "Finalizado", REVIEWED: "Conferido" };
 
 export interface PasExportSection {
@@ -35,8 +37,6 @@ export interface PasExportData {
   authors: Map<number, string>;
 }
 
-const brDate = (value: Date | string | null | undefined) =>
-  value ? new Date(value).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" }) : "";
 const hasFollowUp = (result: GoalResult) =>
   GOAL_FOLLOW_UP_FIELD_NAMES.some((name) => result[GOAL_FOLLOW_UP_FIELDS[name].column].trim() !== "");
 const isFilled = (result: GoalResult) => result.resultValue.trim() !== "" || hasFollowUp(result);
@@ -52,7 +52,7 @@ function addSheet(workbook: ExcelJS.Workbook, name: string, columns: Array<[stri
   return sheet;
 }
 
-export function buildPasWorkbook(data: PasExportData) {
+export async function buildPasWorkbook(data: PasExportData, loadPhoto: PhotoLoader) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "SEMUS Varginha";
   const results = addSheet(workbook, "Resultados", [
@@ -66,12 +66,8 @@ export function buildPasWorkbook(data: PasExportData) {
     ...GOAL_FOLLOW_UP_FIELD_NAMES.map((name): [string, number] => [GOAL_FOLLOW_UP_FIELDS[name].label, 44]),
     ["Preenchido por", 24], ["Atualizado em", 18],
   ]);
-  const files = addSheet(workbook, "Anexos", [
-    ["Objetivo", 30], ["Nº", 9], ["Meta", 46], ["Período", 10], ["Arquivo (abre com login)", 46], ["Tamanho", 12],
-    ["Enviado por", 24], ["Enviado em", 18],
-  ]);
   for (const section of data.sections) {
-    for (const { template, results: goalResults, attachments } of section.goals) {
+    for (const { template, results: goalResults } of section.goals) {
       const metaNo = template.metaNo || "";
       results.addRow([
         section.directive, section.objective, STATUS_LABELS[section.status], metaNo, template.metaDescription,
@@ -82,27 +78,29 @@ export function buildPasWorkbook(data: PasExportData) {
       for (const period of PERIODS) {
         const result = goalResults.find((item) => item.period === period);
         if (result && isFilled(result)) {
-          followUp.addRow([
+          const row = followUp.addRow([
             section.objective, metaNo, template.metaDescription, PERIOD_LABELS[period], result.resultValue,
             ...GOAL_FOLLOW_UP_FIELD_NAMES.map((name) => result[GOAL_FOLLOW_UP_FIELDS[name].column]),
             data.authors.get(result.updatedByAccountId ?? 0) || "", brDate(result.updatedAt),
           ]);
+          // Uma célula do Excel aceita um link só; com mais de um, a aba Links traz todos.
+          GOAL_FOLLOW_UP_FIELD_NAMES.forEach((name, index) => {
+            const text = result[GOAL_FOLLOW_UP_FIELDS[name].column];
+            const links = linksIn(text);
+            if (links.length === 1) linkCell(row.getCell(6 + index), text, links[0]);
+          });
         }
-      }
-      for (const file of attachments) {
-        const row = files.addRow([
-          section.objective, metaNo, template.metaDescription, PERIOD_LABELS[file.period], "",
-          formatFileSize(file.sizeBytes), file.uploadedBy, brDate(file.createdAt),
-        ]);
-        row.getCell(5).value = { text: file.fileName, hyperlink: `${data.site}/api/anexos/${file.id}` };
-        row.getCell(5).font = { color: { argb: "FF0563C1" }, underline: true };
       }
     }
   }
+  await addEvidenceSheets(workbook, (name, columns) => addSheet(workbook, name, columns), {
+    goals: data.sections.flatMap((section) => section.goals.map((goal) => ({ ...goal, objective: section.objective }))),
+    periods: PERIODS, site: data.site, loadPhoto,
+  });
   return workbook;
 }
 
-export function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData) {
+export async function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData, loadPhoto: PhotoLoader) {
   const left = doc.page.margins.left;
   const width = doc.page.width - left - doc.page.margins.right;
   const bottom = () => doc.page.height - doc.page.margins.bottom;
@@ -110,21 +108,21 @@ export function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData) {
   const line = (label: string, value: string) => {
     if (!value.trim()) return;
     space(24);
-    doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#333").text(`${label}: `, left + 8, doc.y, { continued: true, width: width - 8 })
-      .font("Helvetica").text(value.replace(/\r/g, "").trim());
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#333").text(`${label}: `, left + 8, doc.y, { continued: true, width: width - 8 });
+    writeWithLinks(doc.font("Helvetica"), value.replace(/\r/g, "").trim(), width - 8);
   };
 
   doc.font("Helvetica-Bold").fontSize(15).fillColor("#004552").text(`Programação Anual de Saúde ${data.year}`, left, doc.y, { width });
   doc.font("Helvetica").fontSize(9).fillColor("#555")
     .text(`Secretaria Municipal de Saúde de Varginha. Resultados e justificativas exportados em ${brDate(new Date())}.`, { width });
 
-  data.sections.forEach((section, index) => {
+  for (const [index, section] of Array.from(data.sections.entries())) {
     if (index > 0) doc.addPage(); else doc.moveDown(1);
     doc.font("Helvetica").fontSize(9).fillColor("#555").text(section.directive, left, doc.y, { width });
     doc.font("Helvetica-Bold").fontSize(13).fillColor("#004552").text(section.objective, { width });
     doc.font("Helvetica").fontSize(9).fillColor("#555").text(`Situação dos RDQAs: ${STATUS_LABELS[section.status]}. Situação do RAG: ${STATUS_LABELS[section.ragStatus]}.`, { width });
-    if (section.notes.trim()) doc.fillColor("#333").text(`Observações: ${section.notes.trim()}`, { width });
-    if (section.ragNotes.trim()) doc.fillColor("#333").text(`Observações do RAG: ${section.ragNotes.trim()}`, { width });
+    if (section.notes.trim()) writeWithLinks(doc, `Observações: ${section.notes.trim()}`, width);
+    if (section.ragNotes.trim()) writeWithLinks(doc, `Observações do RAG: ${section.ragNotes.trim()}`, width);
 
     for (const { template, results, attachments } of section.goals) {
       const title = `${template.metaNo ? `${template.metaNo}  ` : ""}${template.metaDescription}`;
@@ -151,10 +149,12 @@ export function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData) {
         if (result) for (const name of GOAL_FOLLOW_UP_FIELD_NAMES) {
           line(GOAL_FOLLOW_UP_FIELDS[name].label, result[GOAL_FOLLOW_UP_FIELDS[name].column]);
         }
-        if (periodFiles.length) line("Anexos", periodFiles.map((file) => file.fileName).join("; "));
+        if (periodFiles.length) {
+          await renderPdfAttachments(doc, { files: periodFiles, site: data.site, loadPhoto, left: left + 8, width: width - 8 });
+        }
       }
     }
-  });
+  }
 }
 
 async function collect(year: number, site: string, include: (objectiveId: number) => boolean): Promise<PasExportData> {
@@ -208,15 +208,16 @@ export function registerPasExportRoutes(app: Express, deps: {
     await storage.createAuditLog({ accountId: account.id, objectiveId, year, action: "EXPORT_PAS", details: JSON.stringify({ format }) });
     res.setHeader("Content-Disposition", `attachment; filename="pas_${year}${slug}.${format}"`);
     res.setHeader("Cache-Control", "no-store");
+    const loadPhoto = photoLoader(() => res.destroyed);
     if (format === "xlsx") {
-      const content = await buildPasWorkbook(data).xlsx.writeBuffer();
+      const content = await (await buildPasWorkbook(data, loadPhoto)).xlsx.writeBuffer();
       res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
       return res.send(Buffer.from(content));
     }
     res.setHeader("Content-Type", "application/pdf");
     const doc = new PDFDocument({ size: "A4", margin: 40 });
     doc.pipe(res);
-    renderPasPdf(doc, data);
+    await renderPasPdf(doc, data, loadPhoto);
     doc.end();
   };
   app.get("/api/pas-:year/objectives/:id/export/:format", handle);

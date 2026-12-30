@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "../server/files";
 import { objectStorage } from "../server/object-storage";
-import { cleanLinks, splitLinks } from "../client/src/lib/clean-links";
+import { cleanLinks, splitLinks } from "../shared/links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
 import { canSeeHistory, createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
 import { deliveredResults, publicObjectiveView } from "../server/public-view";

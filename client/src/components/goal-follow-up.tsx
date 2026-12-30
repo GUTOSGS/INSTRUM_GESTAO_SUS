@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/collapsible";
 import { CheckCircle2, ChevronDown, ExternalLink, Loader2, MessageSquareText, AlertCircle, Paperclip } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { cleanLinks, splitLinks } from "@/lib/clean-links";
+import { cleanLinks, splitLinks } from "@shared/links";
 import { GoalAttachments, useGoalAttachments } from "@/components/goal-attachments";
 import {
   GOAL_FOLLOW_UP_FIELDS,
