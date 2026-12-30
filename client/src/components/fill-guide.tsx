@@ -19,7 +19,7 @@ function stored(storage: () => Storage, key: string, value?: string) {
 
 const STEPS = [
   { icon: CloudUpload, title: "Tudo é salvo automaticamente", text: "O que você escreve e anexa fica gravado sozinho. O botão Salvar e fechar serve para confirmar e fechar a meta." },
-  { icon: LockKeyhole, title: "Finalizar trava o objetivo inteiro", text: "Ao finalizar, todas as metas ficam travadas, com os três quadrimestres. O RAG fica em outra aba e é finalizado em separado." },
+  { icon: LockKeyhole, title: "Finalizar trava o objetivo inteiro", text: "Ao finalizar, todas as metas ficam travadas, com os três quadrimestres, e os resultados, justificativas e links ficam visíveis ao público. O RAG fica em outra aba e é finalizado em separado." },
   { icon: Undo2, title: "Precisa corrigir ou preencher o próximo quadrimestre?", text: "Você ou o administrador clica em Desfazer finalização, no alto da página do objetivo, e a edição volta." },
   { icon: BellOff, title: "O app não avisa ninguém por e-mail", text: "Quando finalizar, avise a equipe de planejamento por conta própria." },
 ];

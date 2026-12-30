@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { securityHeaders } from "./security";
+import { STARTING_PAGE } from "./starting-page";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -31,9 +32,13 @@ app.use(express.urlencoded({ extended: false }));
 // synchronization can take longer than the readiness window on a large
 // production dataset, so keep the port and root health check available while
 // routes are being initialized.
-app.get("/", (_req, res, next) => {
+app.use((req, res, next) => {
   if (appReady) return next();
-  return res.status(200).send("Aplicação iniciando...");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.path.startsWith("/api")) {
+    return res.status(503).json({ message: "O sistema está abrindo. Tente de novo em instantes." });
+  }
+  return res.status(200).type("html").send(STARTING_PAGE);
 });
 
 export function log(message: string, source = "express") {
