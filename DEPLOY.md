@@ -49,6 +49,14 @@ A cada mudança aprovada no GitHub (branch `main`), o Render publica a nova vers
 | Consulta | Vê e exporta tudo, sem editar, inclusive o ciclo 2021–2025 e o histórico arquivado (Secretário de Saúde e Auditoria) |
 | Administrador | Faz tudo, inclusive criar usuários e trocar perfis |
 
+## Apresentação do Conselho
+
+Administrador e perfil Consulta veem, na página inicial, o botão **Gerar apresentação do Conselho** (`/apresentacao`).
+
+- Monta os slides do RDQA 1, 2, 3 ou do RAG com o que foi preenchido, em uma página que abre no navegador, pode ser baixada (HTML, funciona sem login) ou salva em PDF.
+- Entram só os objetivos finalizados e os valores já entregues no DigiSUS. Os rascunhos entram se a opção for marcada, e os slides saem como prévia.
+- As fotos são colocadas no arquivo pelo navegador de quem baixa, sem pesar no servidor.
+
 ## Anexos e documentos oficiais
 
 - Cada meta aceita até 5 documentos ou fotos por período, de até 10 MB cada. Fotos grandes são reduzidas antes do envio. O quadro orienta a anexar apenas o essencial, preferir links e conferir se eles abrem para outras pessoas.

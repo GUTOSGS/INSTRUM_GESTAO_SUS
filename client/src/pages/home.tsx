@@ -55,6 +55,7 @@ import {
   FileText,
   Archive,
   BarChart3,
+  Presentation,
 } from "lucide-react";
 import AdminExportPanel from "./admin-exports";
 import AdminUsersPanel from "./admin-users";
@@ -309,6 +310,11 @@ export default function Home() {
           <Button size="sm" className="mt-3" onClick={() => navigate(`/painel?ano=${activeCycle}${showRag ? "&periodo=RAG" : ""}`)} data-testid="button-open-dashboard">
             <BarChart3 className="h-4 w-4 mr-1" /> Abrir painel de metas (BI)
           </Button>
+          {seesHistory && (
+            <Button size="sm" variant="outline" className="mt-3 sm:ml-2" onClick={() => navigate(`/apresentacao?ano=${activeCycle}${showRag ? "&periodo=RAG" : ""}`)} data-testid="button-open-presentation">
+              <Presentation className="h-4 w-4 mr-1" /> Gerar apresentação do Conselho
+            </Button>
+          )}
           {user && (
             <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="pas-exports-home">
               <span className="text-xs text-muted-foreground">
