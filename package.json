@@ -7,8 +7,8 @@
     "dev": "NODE_ENV=development tsx server/index.ts",
     "build": "tsc && tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
-    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification && npm run test:rag && npm run test:siops && npm run test:team-files && npm run test:seed:integration:if-available",
-    "check:build": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification && npm run test:rag && npm run test:siops && npm run test:team-files",
+    "check": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification && npm run test:rag && npm run test:siops && npm run test:team-files && npm run test:exports && npm run test:seed:integration:if-available",
+    "check:build": "tsc && npm run test:pas && npm run test:seed && npm run test:follow-up && npm run test:pas-years && npm run test:classification && npm run test:rag && npm run test:siops && npm run test:team-files && npm run test:exports",
     "test:pas": "python -m unittest discover -s scripts -p 'test_*.py'",
     "test:seed": "tsx scripts/test_seed_match.ts",
     "test:seed:integration": "tsx scripts/test_seed_concurrency.ts",
@@ -23,6 +23,7 @@
     "test:rag": "tsx scripts/test_rag.ts",
     "test:siops": "tsx scripts/test_siops_parser.ts",
     "test:team-files": "tsx scripts/test_team_files.ts",
+    "test:exports": "tsx scripts/test_export_evidence.ts",
     "deploy:db": "tsx script/migrate-db.ts"
   },
   "dependencies": {
@@ -88,6 +89,7 @@
     "react-icons": "^5.4.0",
     "react-resizable-panels": "^2.1.7",
     "recharts": "^2.15.4",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tw-animate-css": "^1.2.5",

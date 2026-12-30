@@ -320,6 +320,9 @@ export default function Home() {
               <Button size="sm" variant="outline" asChild>
                 <a href={`/api/pas-${activeCycle}/export/pdf`} data-testid="link-export-pas-pdf"><FileDown className="h-4 w-4 mr-1" /> PDF</a>
               </Button>
+              <span className="w-full text-xs text-muted-foreground">
+                Com as fotos, os links e a lista dos demais arquivos. Com muitas fotos, o arquivo pode levar alguns minutos para ficar pronto.
+              </span>
             </div>
           )}
         </Card>

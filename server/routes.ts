@@ -1,7 +1,8 @@
 import type { Express, Request, RequestHandler, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage, PasYearError } from "./storage";
-import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, canSeeHistory, periodStatus, type GoalResult, type ObjectiveStatus } from "@shared/schema";
+import { goalResultUpdateSchema, parseResultKey, GOAL_FOLLOW_UP_FIELDS, loginSchema, changePasswordSchema, documentLinksSchema, createPasYearSchema, updatePasYearSchema, pasCycleFor, MAX_OBJECTIVE_NOTES_LENGTH, canSeeHistory, periodStatus, type GoalResult, type GoalTemplate, type ObjectiveStatus, type ResultPeriod } from "@shared/schema";
+import type { AttachmentInfo } from "@shared/files";
 import { REPORT_YEAR } from "@shared/config";
 import bcrypt from "bcrypt";
 import { randomUUID } from "node:crypto";
@@ -14,7 +15,8 @@ import { buildQuarterlyActionReportWorkbook } from "./quarterly-action-report";
 import { buildDashboardGoals } from "./dashboard";
 import { registerFinanceRoutes, startSiopsScheduler } from "./financeiro";
 import { ensureSessionTable } from "./db";
-import { registerFileRoutes } from "./files";
+import { listAttachments, registerFileRoutes } from "./files";
+import { addEvidenceSheets, attachmentUrl, photoLoader, renderGoalEvidence, resultLinks, type GoalEvidence } from "./export-evidence";
 import { registerTeamRoutes } from "./team";
 import { registerPasExportRoutes } from "./pas-export";
 import { deliveredResults, publicObjectiveView } from "./public-view";
@@ -354,17 +356,31 @@ async function loadAdminExport(year: number, includeDraft: boolean, period?: str
     storage.getAllGoalTemplatesForYear(year),
     storage.getAllGoalResultsForYear(year),
   ]);
-  if (year === REPORT_YEAR) return { tree, allStatuses: statuses, allTemplates, allResults: results };
+  if (year === REPORT_YEAR) return { tree, allStatuses: statuses, allTemplates, allResults: results, allAttachments: [] };
   const ragDone = new Set(statuses.filter((item) => item.ragStatus !== "DRAFT").map((item) => item.objectiveId));
   const ragTemplates = new Set(allTemplates.filter((item) => ragDone.has(item.objectiveId)).map((item) => item.id));
+  const included = <T extends { period: string; goalTemplateId: number }>(items: T[]) =>
+    includeDraft ? items : items.filter((item) => item.period !== "RAG" || ragTemplates.has(item.goalTemplateId));
   return {
     tree,
     allTemplates,
     allStatuses: period === "RAG"
       ? statuses.map((item) => ({ ...item, status: item.ragStatus, notes: item.ragNotes }))
       : statuses,
-    allResults: includeDraft ? results : results.filter((item) => item.period !== "RAG" || ragTemplates.has(item.goalTemplateId)),
+    allResults: included(results),
+    allAttachments: included(await listAttachments(allTemplates.map((item) => item.id), year)),
   };
+}
+
+const siteUrl = (req: Request) => `${req.protocol}://${req.get("host")}`;
+
+/** Metas de um objetivo com resultados e anexos, para as fotos e os links da exportação. */
+function goalEvidence(objective: string, templates: GoalTemplate[], results: GoalResult[], attachments: AttachmentInfo[]): GoalEvidence[] {
+  return templates.map((template) => ({
+    objective, template,
+    results: results.filter((item) => item.goalTemplateId === template.id),
+    attachments: attachments.filter((item) => item.goalTemplateId === template.id),
+  }));
 }
 
 /** Lê o ano de "/api/pas-<ano>/..." e confere se a PAS está cadastrada. */
@@ -1384,7 +1400,7 @@ export async function registerRoutes(
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
+    const { tree, allStatuses, allTemplates, allResults, allAttachments } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
 
     const lines: string[] = [];
     lines.push(`RELATÓRIOS DE GESTÃO — ${reportYear} (EXPORTAÇÃO ADMIN)`);
@@ -1399,7 +1415,7 @@ export async function registerRoutes(
       "Diretriz", "Objetivo", "Status", "Nº", "Order",
       "Descrição da Meta", "Ações", "Indicador monitoramento",
       "Indicador (Linha-Base)", "Meta Plano (2022-2025)",
-      "Unidade de Medida", ...periodCols, "Observações Objetivo"
+      "Unidade de Medida", ...periodCols, "Observações Objetivo", "Links e anexos"
     ];
     lines.push(headers.join("\t"));
 
@@ -1421,13 +1437,19 @@ export async function registerRoutes(
             return sanitize(r?.resultValue || "");
           });
 
+          const evidence = [
+            ...allResults.filter((item) => item.goalTemplateId === tmpl.id && periodCols.includes(item.period))
+              .flatMap((item) => resultLinks(item).map(({ url }) => url)),
+            ...allAttachments.filter((item) => item.goalTemplateId === tmpl.id && periodCols.includes(item.period))
+              .map((item) => `${item.fileName}: ${attachmentUrl(siteUrl(req), item)}`),
+          ];
           const row = [
             sanitize(d.name), sanitize(o.name), statusLabel,
             sanitize(tmpl.metaNo || ""), String(tmpl.orderNum),
             sanitize(tmpl.metaDescription), sanitize(tmpl.actions),
             sanitize(tmpl.monitoringIndicator), sanitize(tmpl.baselineIndicator),
             sanitize(tmpl.planTarget), sanitize(tmpl.unitOfMeasure),
-            ...periodValues, sanitize(notes),
+            ...periodValues, sanitize(notes), sanitize(evidence.join(" | ")),
           ];
           lines.push(row.join("\t"));
         }
@@ -1457,7 +1479,7 @@ export async function registerRoutes(
       return res.status(400).json({ message: "Período inválido para exportação." });
     }
 
-    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
+    const { tree, allStatuses, allTemplates, allResults, allAttachments } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
     const periodCols = mode === "period"
       ? [periodFilter as string]
       : validPeriods;
@@ -1473,6 +1495,7 @@ export async function registerRoutes(
       ...periodCols, "Observações do objetivo",
     ]);
 
+    const evidence: GoalEvidence[] = [];
     let exportedRows = 0;
     for (const directive of tree) {
       for (const objective of directive.objectives) {
@@ -1484,6 +1507,7 @@ export async function registerRoutes(
           status === "DRAFT" ? "RASCUNHO" :
             status === "FINALIZED" ? "FINALIZADO" : "CONFERIDO";
         const templates = allTemplates.filter((template) => template.objectiveId === objective.id);
+        evidence.push(...goalEvidence(objective.name, templates, allResults, allAttachments));
         for (const template of templates) {
           const periodValues = periodCols.map((period) =>
             allResults.find((result) =>
@@ -1513,6 +1537,18 @@ export async function registerRoutes(
       28, 32, 16, 14, 10, 52, 52, 40, 24, 24, 18,
       ...periodCols.map(() => 24), 52,
     ]);
+    if (reportYear !== REPORT_YEAR) {
+      const evidenceSheets: Array<{ sheet: ExcelJS.Worksheet; widths: number[] }> = [];
+      await addEvidenceSheets(workbook, (name, columns) => {
+        const sheet = workbook.addWorksheet(name);
+        sheet.addRow(columns.map(([header]) => header));
+        evidenceSheets.push({ sheet, widths: columns.map(([, width]) => width) });
+        return sheet;
+      }, {
+        goals: evidence, periods: periodCols as ResultPeriod[], site: siteUrl(req), loadPhoto: photoLoader(() => res.destroyed),
+      });
+      for (const { sheet, widths } of evidenceSheets) styleExportWorksheet(sheet, widths);
+    }
 
     await storage.createAuditLog({
       accountId,
@@ -1545,8 +1581,9 @@ export async function registerRoutes(
     const mode = (req.query.mode as string) || "full";
     const periodFilter = req.query.period as string | undefined;
 
-    const { tree, allStatuses, allTemplates, allResults } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
+    const { tree, allStatuses, allTemplates, allResults, allAttachments } = await loadAdminExport(reportYear, includeDraft, mode === "period" ? periodFilter : undefined);
 
+    const loadPhoto = photoLoader(() => res.destroyed);
     const doc = new PDFDocument({ size: "A4", layout: "landscape", margin: 30 });
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="relatorios_gestao_${reportYear}_admin.pdf"`);
@@ -1589,6 +1626,11 @@ export async function registerRoutes(
 
         doc.addPage();
         renderObjectivePdf(doc, d, o, statusLabel, st?.notes || null, templates, objResults, mode, periodFilter, reportYear);
+        await renderGoalEvidence(doc, {
+          goals: goalEvidence(o.name, templates, objResults, allAttachments),
+          periods: (mode === "period" && periodFilter ? [periodFilter] : ["Q1", "Q2", "Q3", "RAG"]) as ResultPeriod[],
+          site: siteUrl(req), loadPhoto,
+        });
       }
     }
 
@@ -1675,4 +1717,6 @@ function renderObjectivePdf(
 
     currentY += actualHeight;
   }
+  doc.x = tableLeft;
+  doc.y = currentY;
 }

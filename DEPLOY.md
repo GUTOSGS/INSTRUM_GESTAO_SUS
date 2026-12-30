@@ -81,6 +81,8 @@ só aparecem ao público quando o objetivo está **finalizado** ou conferido; ao
 Os RDQAs já entregues no DigiSUS (`data/resultados_pas_<ano>.json`, hoje RDQA 1 e 2 de 2026) continuam públicos com o valor
 entregue, mesmo em rascunho: uma alteração feita no app só aparece ao público quando o objetivo é finalizado.
 Anexos e exportações sempre exigem login. Quem entra vê também os rascunhos.
+As fotos vão dentro do Excel e do PDF exportados (reduzidas, até cerca de 40 MB por arquivo; as que passarem disso saem como link).
+Os demais arquivos saem como link, que pede login. Quem receber o arquivo exportado vê as fotos sem login: confira a situação antes de repassar.
 
 ## Primeiro acesso dos usuários
 
