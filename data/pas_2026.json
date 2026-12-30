@@ -3382,9 +3382,7 @@
         "target2026": "1",
         "nature": "CUMULATIVA",
         "lowerIsBetter": false,
-        "validationNotes": {
-          "Q1": "Número de reuniões e unidade das informações complementares sem confirmação."
-        }
+        "validationNotes": {}
       },
       {
         "code": "4.1.7",

@@ -61,7 +61,7 @@ assert.equal(s({ code: "1.1.12", unit: "Número", target: "27", result: "40", lo
 assert.equal(s({ unit: "Percentual", target: "60", result: "60", validationNote: "Ação e indicador divergem", period: "Q1" }), "REQUER_VALIDACAO");
 assert.equal(s({ unit: "Percentual", target: "60", result: "Sem Apuração", validationNote: "x", period: "Q1" }), "SEM_APURACAO");
 
-// Os dados oficiais de 2026 reproduzem o resumo do Consolidado PAS 2026.
+// Os dados de 2026 reproduzem o resumo do Consolidado PAS 2026 (4.1 ajustado em 30/12/2026).
 {
   const pas = JSON.parse(readFileSync(path.resolve("data/pas_2026.json"), "utf-8"));
   const results = JSON.parse(readFileSync(path.resolve("data/resultados_pas_2026.json"), "utf-8"));
@@ -84,8 +84,8 @@ assert.equal(s({ unit: "Percentual", target: "60", result: "Sem Apuração", val
     }
   }
   assert.equal(rows, 330);
-  assert.deepEqual(totals.Q1, { ATINGIDA: 130, NAO_ATINGIDA: 133, SEM_APURACAO: 15, POSSIVEL_NSA: 9, REQUER_VALIDACAO: 16, NAO_PROGRAMADA: 27 });
-  assert.deepEqual(totals.Q2, { ATINGIDA: 135, NAO_ATINGIDA: 106, SEM_APURACAO: 33, POSSIVEL_NSA: 8, SEM_RESULTADO: 9, REQUER_VALIDACAO: 12, NAO_PROGRAMADA: 27 });
+  assert.deepEqual(totals.Q1, { ATINGIDA: 131, NAO_ATINGIDA: 133, SEM_APURACAO: 15, POSSIVEL_NSA: 9, REQUER_VALIDACAO: 15, NAO_PROGRAMADA: 27 });
+  assert.deepEqual(totals.Q2, { ATINGIDA: 138, NAO_ATINGIDA: 106, SEM_APURACAO: 30, POSSIVEL_NSA: 8, SEM_RESULTADO: 9, REQUER_VALIDACAO: 12, NAO_PROGRAMADA: 27 });
 }
 
 console.log("test_goal_classification: OK");

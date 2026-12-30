@@ -3327,12 +3327,12 @@
     "periods": {
       "Q1": {
         "result": "85,00",
-        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado.",
+        "justification": "Não se atingiu 100% uma vez que a indústria ficou sem insumos no período para alguns medicamentos.",
         "pendingIssues": ""
       },
       "Q2": {
-        "result": "Sem Apuração",
-        "justification": "O resultado agregado no RDQA 2 está sem apuração. As informações sobre os componentes não equivalem ao cálculo do indicador agregado.",
+        "result": "90,00",
+        "justification": "Não se atingiu 100% uma vez que a indústria ficou sem insumos no período para alguns medicamentos.",
         "pendingIssues": ""
       }
     }
@@ -3349,7 +3349,7 @@
       },
       "Q2": {
         "result": "0",
-        "justification": "",
+        "justification": "O município possui REMUME mas apenas não atualizou. O MS publicou no último quadrimestre um novo RENAME o que vai levar a AF a fazer o novo RENAME.",
         "pendingIssues": ""
       }
     }
@@ -3361,12 +3361,12 @@
     "periods": {
       "Q1": {
         "result": "30,00",
-        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "justification": "",
         "pendingIssues": ""
       },
       "Q2": {
-        "result": "Sem Apuração",
-        "justification": "Estoque e capacitação são componentes diferentes. O maior percentual de um componente não representa o resultado agregado.",
+        "result": "70,00",
+        "justification": "",
         "pendingIssues": ""
       }
     }
@@ -3383,7 +3383,7 @@
       },
       "Q2": {
         "result": "0",
-        "justification": "",
+        "justification": "Não conseguiu-se a nomeação dos farmacêuticos e auxiliares de farmácia para promover tal ação.",
         "pendingIssues": ""
       }
     }
@@ -3412,12 +3412,12 @@
     "periods": {
       "Q1": {
         "result": "1,00",
-        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
-        "pendingIssues": "Número de reuniões e unidade das informações complementares sem confirmação."
+        "justification": "A comissão foi retomada com uma nomenclatura diferente.",
+        "pendingIssues": ""
       },
       "Q2": {
-        "result": "Sem Apuração",
-        "justification": "O número de reuniões e a unidade das informações complementares requerem confirmação.",
+        "result": "1,00",
+        "justification": "A comissão foi retomada com uma nomenclatura diferente.",
         "pendingIssues": ""
       }
     }
@@ -3434,7 +3434,7 @@
       },
       "Q2": {
         "result": "Sem Apuração",
-        "justification": "",
+        "justification": "No 3 quadrimestre há a previsão de inauguração de mais farmácias para as unidades básicas.",
         "pendingIssues": ""
       }
     }
@@ -3450,8 +3450,8 @@
         "pendingIssues": ""
       },
       "Q2": {
-        "result": "0",
-        "justification": "",
+        "result": "1,00",
+        "justification": "Descentralização está em andamento.",
         "pendingIssues": ""
       }
     }
