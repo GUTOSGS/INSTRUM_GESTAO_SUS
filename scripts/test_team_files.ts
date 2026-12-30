@@ -3,7 +3,7 @@ import { checkFile, checkFileInfo, contentMatchesExtension, FileError } from "..
 import { objectStorage } from "../server/object-storage";
 import { cleanLinks, splitLinks } from "../shared/links";
 import { expandObjectives, planTeamAccounts, temporaryPassword } from "../server/team";
-import { canSeeHistory, createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
+import { canEditAll, canSeeHistory, createAccountSchema, documentLinksSchema, type GoalResult, type GoalTemplate } from "../shared/schema";
 import { deliveredResults, publicObjectiveView } from "../server/public-view";
 import { fileExtension } from "../shared/files";
 import { contentSecurityPolicy, createAttemptLimiter, isGuessablePassword } from "../server/security";
@@ -27,7 +27,7 @@ assert.equal(fileExtension("a.b.DOCX"), "docx");
 const plan = planTeamAccounts([{ id: 7, name: "Saúde Bucal", number: "2.2" }, { id: 8, name: "Novo", number: "" }]);
 assert.deepEqual(plan.map((item) => [item.username, item.role, item.objectiveIds]), [
   ["semus_2_2", "EDITOR", [7]], ["semus_obj2", "EDITOR", [8]],
-  ["secretario_saude", "VIEWER", []], ["auditoria", "VIEWER", []],
+  ["secretario_saude", "MANAGER", []], ["auditoria", "VIEWER", []],
 ]);
 assert.deepEqual(expandObjectives([{ id: 1, key: "a" }, { id: 2, key: "b" }, { id: 3, key: "a" }], [1]), [1, 3]);
 assert.match(temporaryPassword(), /^[a-z2-9]{10}$/);
@@ -80,7 +80,9 @@ assert.deepEqual(publicPeriods("DRAFT", "DRAFT"), ["", null, null]);
 assert.deepEqual(publicPeriods("FINALIZED", "DRAFT"), ["Q3", "interno", null]);
 assert.deepEqual(publicPeriods("DRAFT", "FINALIZED"), ["RAG", null, "interno RAG"]);
 assert.deepEqual(publicPeriods("REVIEWED", "REVIEWED"), ["Q3,RAG", "interno", "interno RAG"]);
-assert.deepEqual(["ADMIN", "VIEWER", "EDITOR", null].map((role) => canSeeHistory(role as "ADMIN")), [true, true, false, false]);
+const roles = ["ADMIN", "MANAGER", "VIEWER", "EDITOR", null] as const;
+assert.deepEqual(roles.map((role) => canSeeHistory(role)), [true, true, true, false, false]);
+assert.deepEqual(roles.map((role) => canEditAll(role)), [true, true, false, false, false]);
 
 // RDQA já entregue continua público, com o valor entregue e sem os textos do banco
 const official = deliveredResults(2026);

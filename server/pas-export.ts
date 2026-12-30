@@ -195,7 +195,7 @@ export function registerPasExportRoutes(app: Express, deps: {
     if (year === null) return;
     const account = req.session.accountId ? await storage.getAccountById(req.session.accountId) : undefined;
     if (!account) return res.status(401).json({ message: "Faça login para exportar." });
-    // Um objetivo: qualquer usuário. A PAS inteira: administração e consulta; os demais baixam os seus.
+    // Um objetivo: qualquer usuário. A PAS inteira: administração, Secretário e consulta; os demais baixam os seus.
     const objectiveId = req.params.id === undefined ? null : Number(req.params.id);
     const own = new Set((await storage.getPermissionsByAccountId(account.id)).map((item) => item.objectiveId));
     const data = await collect(year, `${req.protocol}://${req.get("host")}`, (id) =>

@@ -70,7 +70,13 @@ async function currentPasYear() {
   return years.find((item) => item.isCurrent === 1)?.year ?? years[years.length - 1]?.year ?? null;
 }
 
-type NewAccount = { username: string; displayName: string; role: "EDITOR" | "VIEWER"; objectiveIds: number[] };
+type NewAccount = { username: string; displayName: string; role: "EDITOR" | "MANAGER" | "VIEWER"; objectiveIds: number[] };
+
+const TEAM_ROLE_TEXT: Record<NewAccount["role"], string> = {
+  EDITOR: "Preenche este objetivo e exporta",
+  MANAGER: "Preenche e exporta todos os objetivos",
+  VIEWER: "Consulta e exporta tudo, sem editar",
+};
 
 /** Os acessos da equipe para uma PAS. Exportado para teste. */
 export function planTeamAccounts(focus: Array<{ id: number; name: string; number: string }>): NewAccount[] {
@@ -81,7 +87,7 @@ export function planTeamAccounts(focus: Array<{ id: number; name: string; number
       role: "EDITOR" as const,
       objectiveIds: [objective.id],
     })),
-    { username: "secretario_saude", displayName: "Secretário de Saúde", role: "VIEWER", objectiveIds: [] },
+    { username: "secretario_saude", displayName: "Secretário de Saúde", role: "MANAGER", objectiveIds: [] },
     { username: "auditoria", displayName: "Auditoria", role: "VIEWER", objectiveIds: [] },
   ];
 }
@@ -223,7 +229,7 @@ export function registerTeamRoutes(app: Express, deps: {
       sheet.addRow([
         item.displayName, "", item.username,
         password ?? "já existia (use Resetar)",
-        item.role === "EDITOR" ? "Preenche este objetivo e exporta" : "Consulta e exporta tudo, sem editar",
+        TEAM_ROLE_TEXT[item.role],
         site,
       ]);
     }

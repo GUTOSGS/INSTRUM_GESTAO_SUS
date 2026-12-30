@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Eye, FileSpreadsheet, KeyRound, Loader2, Pencil, RefreshCw, ShieldCheck, User, UserPlus } from "lucide-react";
+import { Eye, FileSpreadsheet, KeyRound, Loader2, Pencil, RefreshCw, ShieldCheck, User, UserPen, UserPlus } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { errorText, saveResponse } from "@/lib/upload";
 import { Card } from "@/components/ui/card";
@@ -31,6 +31,7 @@ interface AccountsData { year: number | null; objectives: ObjectiveOption[]; acc
 const ACCOUNTS_KEY = ["/api/admin/accounts"];
 const ROLES: Record<AccountRole, { label: string; hint: string; icon: typeof User }> = {
   EDITOR: { label: "Preenchimento", hint: "Preenche os objetivos marcados, anexa arquivos e exporta.", icon: User },
+  MANAGER: { label: "Preenchimento geral", hint: "Preenche, finaliza e exporta todos os objetivos. Não mexe em usuários, senhas dos outros nem documentos oficiais.", icon: UserPen },
   VIEWER: { label: "Consulta", hint: "Vê e exporta tudo, sem editar nada.", icon: Eye },
   ADMIN: { label: "Administrador", hint: "Faz tudo, inclusive criar usuários.", icon: ShieldCheck },
 };
@@ -209,8 +210,8 @@ function TeamCard({ data }: { data: AccountsData }) {
       <div>
         <h3 className="font-semibold">Acessos da equipe</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Cria um usuário para cada um dos {data.objectives.length} objetivos da PAS {data.year}, mais um de consulta para o Secretário de Saúde
-          e um para a Auditoria. Baixa uma planilha com usuário e senha provisória de cada um. Quem já existe não é alterado.
+          Cria um usuário para cada um dos {data.objectives.length} objetivos da PAS {data.year}, mais um para o Secretário de Saúde, que preenche todos,
+          e um de consulta para a Auditoria. Baixa uma planilha com usuário e senha provisória de cada um. Quem já existe não é alterado.
         </p>
       </div>
       <label className="flex items-start gap-2 text-sm">
