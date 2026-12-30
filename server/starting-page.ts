@@ -9,6 +9,8 @@ export const STARTING_PAGE = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="4">
 <title>SEMUS - Abrindo o sistema</title>
+<meta property="og:title" content="SEMUS VARGINHA / INSTRUMENTOS DE GESTÃO">
+<meta property="og:description" content="Sistema de coleta de resultados por período - RDQAs e RAG">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f5;color:#1f2937;font-family:system-ui,sans-serif}
 main{max-width:26rem;padding:2rem;text-align:center}
