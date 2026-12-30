@@ -85,7 +85,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="absolute right-0 top-0 h-full px-3"
+                className="!absolute right-0 top-0 h-full px-3"
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
                 data-testid="button-toggle-password"
