@@ -240,7 +240,8 @@ export async function renderGoalEvidence(doc: PDFKit.PDFDocument, options: {
       }
       const title = `${template.metaNo || ""} ${template.metaDescription}`.trim();
       doc.font("Helvetica-Bold").fontSize(9);
-      space(doc.heightOfString(title, { width }) + 40);
+      // O título não fica sozinho no pé da página, separado das fotos.
+      space(doc.heightOfString(title, { width }) + (files.some(isPhoto) ? 230 : 40));
       doc.moveDown(0.5);
       doc.fillColor("#111").text(title, left, doc.y, { width });
       doc.fontSize(8.5).fillColor("#004552").text(PERIOD_LABELS[period], left, doc.y, { width });

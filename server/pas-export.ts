@@ -143,7 +143,7 @@ export async function renderPasPdf(doc: PDFKit.PDFDocument, data: PasExportData,
         const result = results.find((item) => item.period === period);
         const periodFiles = attachments.filter((file) => file.period === period);
         if ((!result || !hasFollowUp(result)) && periodFiles.length === 0) continue;
-        space(30);
+        space(periodFiles.length && !(result && hasFollowUp(result)) ? 220 : 30);
         doc.moveDown(0.3);
         doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#004552").text(PERIOD_LABELS[period], left, doc.y, { width });
         if (result) for (const name of GOAL_FOLLOW_UP_FIELD_NAMES) {
