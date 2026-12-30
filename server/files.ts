@@ -18,7 +18,7 @@ import {
   periodStatus,
 } from "@shared/schema";
 import {
-  ATTACHMENT_PERIODS, FILE_TYPES, MAX_FILES_PER_PERIOD, MAX_FILE_BYTES, MAX_FILE_MB, fileExtension,
+  ATTACHMENT_PERIODS, FILE_TYPES, MAX_FILES_PER_PERIOD, MAX_FILE_BYTES, MAX_FILE_MB, attachmentPagePath, fileExtension,
   type AttachmentInfo, type AttachmentLimits,
 } from "@shared/files";
 import { db } from "./db";
@@ -134,6 +134,22 @@ async function removeStoredFile(fileId: number) {
   }
 }
 
+/** Conteúdo guardado no banco ou no disco. */
+async function localContent(file: typeof storedFiles.$inferSelect) {
+  if (file.storage !== "DISK") return file.content;
+  return readFile(path.join(process.env.FILES_DIR || "", file.diskName || "")).catch(() => null);
+}
+
+/** Conteúdo de um anexo, de onde quer que esteja guardado; null se não for encontrado. */
+export async function readAttachment(attachmentId: number): Promise<Buffer | null> {
+  const [row] = await db.select({ file: storedFiles }).from(goalAttachments)
+    .innerJoin(storedFiles, eq(storedFiles.id, goalAttachments.fileId))
+    .where(eq(goalAttachments.id, attachmentId));
+  if (!row) return null;
+  if (row.file.storage !== "S3") return localContent(row.file);
+  return (row.file.diskName && await objectStorage()?.read(row.file.diskName)) || null;
+}
+
 async function sendStoredFile(res: Response, fileId: number, isPublic: boolean) {
   const [file] = await db.select().from(storedFiles).where(eq(storedFiles.id, fileId));
   if (!file) return res.status(404).json({ message: "Arquivo não encontrado." });
@@ -147,10 +163,7 @@ async function sendStoredFile(res: Response, fileId: number, isPublic: boolean) 
     res.setHeader("Cache-Control", "no-store");
     return res.redirect(302, await store.downloadUrl(file.diskName, file.mimeType, disposition));
   }
-  let content = file.content;
-  if (file.storage === "DISK") {
-    content = await readFile(path.join(process.env.FILES_DIR || "", file.diskName || "")).catch(() => null);
-  }
+  const content = await localContent(file);
   if (!content) return res.status(404).json({ message: "O conteúdo do arquivo não foi encontrado." });
   res.setHeader("Content-Type", file.mimeType);
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -363,6 +376,10 @@ export function registerFileRoutes(app: Express, deps: {
   });
 
   app.get("/api/anexos/:id", async (req, res) => {
+    // Link aberto no navegador sem login: vai para a tela de entrada e, depois, para o arquivo.
+    if (!req.session.accountId && /^\d+$/.test(req.params.id) && req.get("accept")?.includes("text/html")) {
+      return res.redirect(302, attachmentPagePath(Number(req.params.id)));
+    }
     if (!requireLogin(req, res)) return;
     const id = Number(req.params.id);
     const [attachment] = Number.isInteger(id)

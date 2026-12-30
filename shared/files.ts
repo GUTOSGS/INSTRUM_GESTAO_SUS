@@ -42,6 +42,14 @@ export function formatFileSize(bytes: number) {
     : `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("pt-BR")} KB`;
 }
 
+/**
+ * Endereço do anexo para usar fora do app (exportações). Abre a página do app,
+ * que pede o login se preciso e segue para o arquivo. O Excel consulta o link
+ * sem a sessão do navegador, por isso não pode ser o endereço direto.
+ */
+export const ATTACHMENT_PARAM = "anexo";
+export const attachmentPagePath = (id: number) => `/?${ATTACHMENT_PARAM}=${id}`;
+
 export interface AttachmentInfo {
   id: number;
   goalTemplateId: number;

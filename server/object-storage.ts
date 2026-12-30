@@ -25,6 +25,13 @@ export function objectStorage(env: NodeJS.ProcessEnv = process.env) {
     uploadUrl: (key: string) => presign("PUT", key),
     downloadUrl: (key: string, contentType: string, disposition: string) =>
       presign("GET", key, { "response-content-type": contentType, "response-content-disposition": disposition }),
+    /** Conteúdo inteiro; null se o arquivo não existe. */
+    async read(key: string): Promise<Buffer | null> {
+      const response = await client.fetch(objectUrl(key), { signal: AbortSignal.timeout(30_000) });
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error(`Armazenamento de anexos respondeu ${response.status}.`);
+      return Buffer.from(await response.arrayBuffer());
+    },
     /** Tamanho real e primeiros bytes; null se o arquivo não chegou. */
     async inspect(key: string): Promise<{ size: number; head: Buffer } | null> {
       const response = await client.fetch(objectUrl(key), { headers: { Range: "bytes=0-4095" } });

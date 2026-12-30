@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -15,9 +15,10 @@ import {
 } from "@/components/ui/sheet";
 import { LogIn, LogOut, User, Shield, ShieldCheck, Menu, KeyRound, BarChart3, CircleHelp, Landmark } from "lucide-react";
 import { pasYearFromPath } from "@/lib/pas-years";
+import { ATTACHMENT_PARAM } from "@shared/files";
 
 export function Header() {
-  const { user, logout, isAdmin, mustChangePassword } = useAuth();
+  const { user, isLoading, logout, isAdmin, mustChangePassword } = useAuth();
   const [loginOpen, setLoginOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -25,6 +26,15 @@ export function Header() {
   const showGuide = Boolean(user) && user?.role !== "VIEWER";
   const [, navigate] = useLocation();
   const pasYear = pasYearFromPath(window.location.pathname);
+
+  // Link de anexo vindo de um arquivo exportado: pede o login, se preciso, e abre o arquivo.
+  useEffect(() => {
+    const attachmentId = new URLSearchParams(window.location.search).get(ATTACHMENT_PARAM);
+    if (isLoading || mustChangePassword || !attachmentId || !/^\d+$/.test(attachmentId)) return;
+    if (!user) return setLoginOpen(true);
+    window.history.replaceState(null, "", "/");
+    window.location.assign(`/api/anexos/${attachmentId}`);
+  }, [user, isLoading, mustChangePassword]);
 
   const handleLogout = async () => {
     setMenuOpen(false);
