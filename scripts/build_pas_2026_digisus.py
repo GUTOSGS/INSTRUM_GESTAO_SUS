@@ -7,7 +7,7 @@ oficiais da PAS 2026 de Varginha:
     e lista de metas que requerem validação);
   - PAS_2026_RDQA1_RDQA2_Conselho_..._DigiSUS.docx (ação do RDQA e natureza
     de cada meta: C = cumulativa, NC = não cumulativa);
-  - 1_rdaq_ 2026.pdf e 2_rdqa_2026.pdf (DigiSUS, quadro 7.1: linha de base,
+  - 1_rdaq_ 2026.pdf (DigiSUS, quadro 7.1: linha de base,
     meta do plano e página de cada resultado).
 
 Uso:
@@ -123,7 +123,6 @@ def main():
     consolidado, validation = read_consolidado(find(folder, "Consolidado_PAS_RDQA_2026*.docx"))
     conselho = read_conselho(find(folder, "PAS_2026_RDQA1_RDQA2_Conselho*.docx"))
     pdf1 = read_pdf(find(folder, "1_rd*2026.pdf"))
-    pdf2 = read_pdf(find(folder, "2_rdqa_2026.pdf"))
     assert len(consolidado) == 330, len(consolidado)
 
     # Diretrizes e objetivos do app (permissões dependem deles): mesma ordem
@@ -159,16 +158,14 @@ def main():
             "validationNotes": validation.get(code, {}),
         })
         periods = {}
-        for period, pdf, label in (("Q1", pdf1, "RDQA 1/2026"), ("Q2", pdf2, "RDQA 2/2026")):
+        for period in ("Q1", "Q2"):
             value = row[period]
             if value in ("", "Campo vazio"):
                 continue  # campo vazio no DigiSUS: fica sem resultado
-            page = pdf.get(code, {}).get("page")
             periods[period] = {
                 "result": value,
                 "justification": row["justification"],
                 "pendingIssues": validation.get(code, {}).get(period, ""),
-                "evidence": f"DigiSUS {label}, quadro 7.1 (PAS), p. {page}." if page else f"DigiSUS {label}, quadro 7.1 (PAS).",
             }
         results.append({**{k: sections[key][k] for k in ("directiveSlug", "objectiveCode")}, "code": code, "periods": periods})
 
